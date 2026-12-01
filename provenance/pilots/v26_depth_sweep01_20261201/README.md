@@ -19,3 +19,20 @@
     a retirement Ryō approves and runs.
   - The tokenized input bundle must be prepared on Furnace and its manifest
     committed before sealing.
+
+## Inputs (prepared 2026-12-01 on Furnace, tokenizer only)
+
+- **Bundle:** `latent-v26-depth-inputs01-20261201/INPUTS.json.gz`, 1,545,046 B,
+  SHA-256 `1d3ed93b…659ee30f`. Its manifest is committed as
+  [MANIFEST.json](../../../configs/v26/depth_sweep_20261201/MANIFEST.json),
+  prepared at `cedde5b5` with Furnace's Python 3.12.14 and transformers
+  5.15.0.
+- **BoolQ:** 3,270 items, 2,938 distinct passages, 2,033 labelled yes. Every
+  item's closed, inline and latent prompts and its memory equal the β bench's.
+- **SQuAD:** 1,000 items from 48 articles.
+- **Lengths:** the longest memory is 1,313 tokens and the longest query 1,350,
+  within the frozen bounds, so nothing is truncated. 1,685 BoolQ and 178 SQuAD
+  memories are at most 128 tokens.
+- **Qualification preview:** run outside any seal at `cedde5b5`, the 203 cases
+  pass on Furnace's CPU and CUDA with no skips, matching the plan's count.
+
