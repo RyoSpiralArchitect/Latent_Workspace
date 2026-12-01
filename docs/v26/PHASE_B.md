@@ -155,15 +155,30 @@ J_w = Σ_{C} CE / N_w                       V22's rows; N_w as in V23
   positions. The scale (1,536 D rows, about 58% of the role time limit) is the
   design's recommendation, covered by Ryō's "all as recommended".
 - **New receipts:** per row the CE, P-KL and D-KL sums and scaled terms and
-  the native gradient norm before spill (per-role gradient shares); per window
-  the pre-clip norm and clip coefficient.
+  the native gradient norm before spill; per window the pre-clip norm and clip
+  coefficient.
+- **Gradient shares (frozen in the plan's `world_gradient_share` before the
+  seal):** per arm over its 32 windows, the sum of squared row gradient norms
+  over V22's world rows divided by the same sum over all 2,259 rows (world,
+  P-eligible CE and KL-only D). World rows are the CE rows without a P term,
+  because every instruction, prose and code row is P-eligible; on V23's P-on
+  receipts over the same windows that is exactly V22's 636 world rows (4,097
+  tokens). The training summary computes it after both arms finish, checks
+  the row and token census, and reports every role's share. This is the
+  rule's WORLD_DOMINANCE input, fixed before any arm's receipts exist: on the
+  same receipts the sum of plain norms, or a CE-only denominator, can land on
+  the other side of the 2× ratio.
 
 ## Sealed run: one seal, two gated phases
 
 `scripts/run_v26_phase_b.py`, a `SealedRun` with isolated qualification and
 the V24 FT04 `dispatch-checks` / `dispatch-training` phase gate, ported from
 `SpiralReality/v25-1-register-ft`. One commit binds the banks and the training
-contract.
+contract. The CPU qualification uses FT03/FT04's external observer
+(`qualification_isolation_v2`, ported verbatim from `09addc85`): V24 FT02's v1
+monitor sampled `ps` and `nvidia-smi` inside the pytest process, and a sample
+that landed while `test_v22_recovery01` had `subprocess.Popen` mocked failed
+an all-passing qualification (about 3% per run).
 
 - **Checks** (stop at first failure, no retry): `teacher` (both banks,
   sentinels, per-cut gap); `canary_A` (2 updates at cut 4, no save);
@@ -171,7 +186,12 @@ contract.
   restores step 1, redoes step 2; rows, gradients, state and the whole payload
   must match exactly). Then fail closed on peak CUDA reserved ≤ 30.5 GiB at
   both cuts and on time: `2,259 × row_s(cut) + 32 × step_s + 600 ≤ 11,520 s`
-  per arm from the measured canary timings.
+  per arm from the measured canary timings. The canary under-measures a
+  training row by about 0.4 s: the owner rehashes the P bank once per D row in
+  the window (2 D rows per canary window, 48 per training window), and a
+  window's first row, which has no merge, weighs more in a canary step. That
+  is about 1,000 s per arm; an admitted forecast of at most 11,520 s still
+  leaves about 2,900 s to the 14,400-s role limit.
 - **Gate:** a published ledger, and Ryō retires the B canary.
 - **Training:** `arm_A`, then `arm_B` (the proven cut first, so A survives a B
   failure). Each: load the original, record its initial state and dev panels,
@@ -183,8 +203,9 @@ contract.
   `contention_reserve_bytes` of 7 GiB on every role admission, because other
   projects move tens of GiB.
 - **Qualification:** V23's 19 files plus the natural-memory, evaluation,
-  snapshot-admission and new Phase B tests, CPU then CUDA, no skips; the exact
-  case count is frozen at implementation. Must-pass, all now in
+  snapshot-admission, external-observer and new Phase B tests (34 files,
+  1,282 cases at the runner commit), CPU then CUDA, no skips; the exact case
+  count is frozen into the plan at the seal. Must-pass, all now in
   `tests/test_distillation_owner.py`: a 17-layer tiny Mistral updating, saving
   and restoring with D rows at cuts {2, 4, 6, 8, 12, 16}, in process and in a
   fresh process; λ_D = 0 with D rows equals no D rows (`torch.equal`); D rows
@@ -219,7 +240,13 @@ A separate `EvaluationRun`, sealed after the training receipts are published:
     content gaps are reported beside them.
   - **Uncertainty:** a cluster bootstrap (10,000 resamples, seed 20261202;
     BoolQ passages, SQuAD articles; one set of draws per task) with fixed
-    order-statistic bounds.
+    order-statistic bounds. **The replication panel's clusters (decided
+    before training):** its partition components, the `group` each panel item
+    carries (`contamination.passage_groups` for BoolQ, `article_groups` for
+    SQuAD). Linked texts are not independent, and each component contains
+    whole passages and titles (round-1 dry run: 685 passages in 667 BoolQ
+    components, 42 titles in 37 SQuAD components), so the panel bootstrap is
+    the conservative one. The readout plan uses these labels and states it.
   - **Admissible arm:** G0, complete (every training role finished with the
     planned cursors, replay exact, readout complete; computed by the readout
     from receipts; an incomplete arm needs nothing else); G1, content lower
@@ -243,7 +270,8 @@ A separate `EvaluationRun`, sealed after the training receipts are published:
     needed. The panel is smaller, so failing to re-prove is not a
     contradiction); FORMAT_SENSITIVE
     (SQuAD containment instead of F1 changes the winner or code);
-    WORLD_DOMINANCE (B's world-row gradient share above twice A's);
+    WORLD_DOMINANCE (B's world-row gradient share above twice A's, the
+    share as frozen in the plan and computed by the training summary);
     ANCHOR_DRIFT (an arm's own latent_empty rises above 0.25 G);
     PHASE_B_RESTATES_PHASE_A (no detectable gain for any arm);
     PRESERVATION_REGRESSION; SENTINEL_MISMATCH; UNDERPOWERED (computed from
@@ -301,19 +329,30 @@ adversarially reviewed and fixed with regression tests:
 | Window extension | `phase_b_schedule.py` | `666e0123` |
 | Rendering and row layouts; contamination guard and partition; teacher targets; distillation bank; train export; FT04 snapshot admission | `natural_rows.py`, `contamination.py`, `teacher_targets.py`, `distillation_targets.py`, `scripts/export_v26_train.py`, `scripts/native_snapshot_admission.py` | `eee4676f` |
 | Owner v3 (CE + P KL + KL-only D) | `native_owner.py`, `distillation_objective.py` | `ea4feab5` |
+| The sealed Phase B run: plan (`arms.B.cut = 8` bound to Phase A's terminal receipt), row preparation, gated runner, launchers, external-observer qualification | `configs/v26/PHASE_B_FT_01.json`, `scripts/prepare_v26_phase_b_rows.py`, `scripts/run_v26_phase_b.py`, `scripts/launch_v26_phase_b_{checks,training}.sh`, `scripts/qualification_isolation_v2.py` | `c570f275` |
 
-The full suite at `eee4676f` passed except the three failures already present
-on `main`. Disk: Ryō executed the
-[L1 retirement](../../provenance/inventory/v26_v24_ft04_finals_20261201/README.md);
-Furnace has 129.51 GiB free, above the 120.1 GiB the training phase needs.
-Phase A named b = 8 and its power pre-check passed.
+The runner had two review rounds (training numerics, teacher, gate and
+failure modes, design conformance; every finding verified independently).
+Three defects were confirmed and fixed with regression tests: the train
+exporter pin named an uncommitted pre-fix exporter; the CPU qualification used
+V24 FT02's in-process monitor; the world gradient share had no frozen formula.
+A non-binding Mac dry run of the preparation (a stand-in tokenizer) selected
+1,796 D rows with 6,769 target positions, and the runner's own teacher role
+ran end to end on it with a tiny 17-layer host. The full suite at `c570f275`
+passed except the three failures already present on `main`.
 
-Next: the Phase B runner and launchers with FT04's phase gate (teacher,
-canaries, replay, arms, receipts), the row preparation script and the plan
-with `arms.B.cut = 8` bound to Phase A's terminal receipt; then the
-tokenizer-only preparation on Furnace, the exact qualification count and the
-seal. After training: the
+Next, at `c570f275`: the tokenizer-only preparation on Furnace into
+`latent-v26-phase-b-rows01-20261202`, its manifest committed as
+`configs/v26/phase_b_rows_20261202/MANIFEST.json`, and `prepared` and
+`qualification_cases` filled (the seal commit). Then `dispatch-checks`, the
+canary ledger and Ryō's retirement of the canary, `dispatch-training`, and the
 readout plan, pinned to the checkpoint receipts and the rule's byte hashes.
+
+**Waiting (2026-12-02 04:16 JST):** one launch owner (Ryō), a 10-hour GPU
+window, and disk. Phase A finished with 129.51 GiB free; other projects'
+downloads and temporary builds have since taken Furnace to **76.53 GiB**,
+below the checks phase's first admission (93.75 GiB) and the whole flow's
+120.1 GiB.
 
 ## Not adopted here (candidate v1.0 factors)
 
