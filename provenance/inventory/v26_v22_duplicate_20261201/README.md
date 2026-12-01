@@ -39,3 +39,11 @@ Evidence on Furnace:
 `/home/ryospiralarchitect/spiralreality/SpiralReality/latent-v26-v22-duplicate-retirement01-20261201/`
 (`retire.py`, sha256 `d3a2bea1…`, and `evidence/INVENTORY.json`, sha256
 `da6991ec…`).
+
+**Executed 2026-12-01 11:14 UTC by Ryō.** The [terminal receipt](DELETE_FINISHED.json)
+confirms the one exact file was deleted after ledger commit
+`987e0e7948e3db006c66896b98ab5813b0d2c6a1` was pushed; the
+[start receipt](DELETE_STARTED.json) pins the ledger digest and a script hash
+(`d3a2bea1…`) equal to the published [retire.py](retire.py). Both bodies were
+rehashed again before the unlink. Free disk rose from 48.53 to 75.54 GiB
+(filesystem snapshots, not a quota).
