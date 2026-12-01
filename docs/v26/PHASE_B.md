@@ -1,6 +1,8 @@
 # V26 Phase B: cut 4 against branch B through native full FT
 
-2026-12-01. **Design. Only the decision rule is frozen; nothing here has run.**
+2026-12-01. **Design. Only the decision rule is frozen; nothing here has run on
+Furnace.** The cut-independent code is implemented and committed; see
+[Status](#status).
 This fills in the shape fixed in [DEPTH_BRANCHES.md](DEPTH_BRANCHES.md) and is
 parametric in branch B's cut `b ∈ {2, 6, 8, 12, 16}`, which Phase A's sealed
 summary names. The historical ceiling **FAIL / winner:none / non_regression
@@ -101,14 +103,20 @@ J_w = Σ_{C} CE / N_w                       V22's rows; N_w as in V23
   contexts, the other dataset, and the MMLU-570 and MMLU-Pro-280 items. BoolQ
   has no title field, so same-article leakage across paragraphs cannot be
   excluded; this is disclosed.
-- **Partition** of guarded groups (SQuAD articles, BoolQ 13-gram components)
-  by `sha256("v26-phaseb-part:" + dataset + ":" + group)`: the lowest 10% are a
+- **Partition** of guarded groups by
+  `sha256("v26-phaseb-part:" + dataset + ":" + group)`. A SQuAD group is an
+  article component: titles joined when any of their contexts are
+  normalized-equal or share a 13-gram (442 train titles become 406 groups,
+  26 of them joining 62 titles), so no linked text straddles the buckets. A
+  BoolQ group is a 13-gram passage component. Then: the lowest 10% are a
   **sealed v1.0 confirmation reserve** Phase B never reads; the next 10% are
   Phase B's **replication panel**; the rest is the train pool. Article-fresh
   SQuAD items exist only in train: Phase A's 1,000 validation items already
   cover all 48 validation articles.
-- **Selection:** memory ≤128 tokens (the proven backward envelope), one
-  question per passage, hash-ranked: 768 BoolQ and 768 SQuAD D-train rows,
+- **Selection:** memory ≤128 tokens (the proven backward envelope), student
+  and teacher rows ≤256 tokens, one question per passage, exactly one SQuAD
+  gold answer (every SQuAD train question has one; preparation requires it),
+  hash-ranked: 768 BoolQ and 768 SQuAD D-train rows,
   128 + 128 D-dev rows, 2 + 2 canary rows. Expected guarded yield at ≤128
   tokens is about 3,900 BoolQ and 17,900 SQuAD questions, counted before the
   partition *(recount at preparation)*.
@@ -123,7 +131,12 @@ J_w = Σ_{C} CE / N_w                       V22's rows; N_w as in V23
 - **D bank:** about 6,850 answer positions × 131,072 B ≈ 0.84 GiB
   *(inferred)*, built by composition on V23's `PreservationTargets` with a
   student registry that binds both row hashes and position maps.
-- **Same-weight sentinels** on every teacher row, bitwise (V23: 89/89).
+- **Same-weight sentinels** on every teacher row must be bitwise equal, or the
+  role stops: the targets come from eval mode and the student trains in train
+  mode, so a mismatch would make the KL targets inconsistent (V23 recorded
+  89/89 without gating).
+- **CUDA only:** on CPU, FP32 log-softmax over 32,768 entries can miss the
+  bank's normalization tolerance, and the bank refuses such a body.
 - **Per-cut gap:** student D-KL at the original weights on the 256 D-dev rows
   at every Phase A cut, by position type. This measures the prompt-to-latent
   gap by depth on training-distribution data.
@@ -132,7 +145,10 @@ J_w = Σ_{C} CE / N_w                       V22's rows; N_w as in V23
 
 - Each of V22's 32 windows, unchanged and in order, followed by 24 BoolQ and
   24 SQuAD D rows, alternating. `v22_data.py` stays untouched (its digest is in
-  the V22 data seal); a new engine function extends the windows.
+  the V22 data seal); `phase_b_schedule.extend_windows` extends the windows.
+- Only D-train rows enter training windows; D-dev and canary rows never do.
+  The runner asserts it, and the owner refuses any key that neither bank
+  registers.
 - **Per arm:** 32 updates, 2,259 rows, CE 20,860, P 16,763, D about 5,840
   positions. The scale (1,536 D rows, about 58% of the role time limit) is the
   design's recommendation, covered by Ryō's "all as recommended".
@@ -166,11 +182,12 @@ contract.
   projects move tens of GiB.
 - **Qualification:** V23's 19 files plus the natural-memory, evaluation,
   snapshot-admission and new Phase B tests, CPU then CUDA, no skips; the exact
-  case count is frozen at implementation. Must-pass: a 17-layer tiny Mistral
-  updating, saving and restoring with D rows at cuts {2, 4, 6, 8, 12, 16}
-  (tiny training tests cover only cuts 0, 1 and 4 today); λ_D = 0 with D rows
-  equals no D rows bitwise; D rows add no CE gradient; older payloads still
-  restore.
+  case count is frozen at implementation. Must-pass, all now in
+  `tests/test_distillation_owner.py`: a 17-layer tiny Mistral updating, saving
+  and restoring with D rows at cuts {2, 4, 6, 8, 12, 16}, in process and in a
+  fresh process; λ_D = 0 with D rows equals no D rows (`torch.equal`); D rows
+  add no CE gradient; v1 and v2 payloads still restore and cross-mode restores
+  are refused.
 
 ## Readout and the frozen rule
 
@@ -270,18 +287,29 @@ A separate `EvaluationRun`, sealed after the training receipts are published:
     llama.cpp runtime (1.75), V23 state-factorial cut states (6.30), A4
     mismatch features (1.73); the V10 worktree needs an audit (about 21).
 
-## Frozen now, and after Phase A
+## Status
 
-- **Now:** the rule and its constants (this commit); this design. Next,
-  independent of `b`: the train export, rendering promotion, distillation
-  targets and owner schema, schedule extension, contamination and partition,
-  the multi-cut tiny tests, the runners and launchers.
-- **After Phase A:** `arms.B.cut = b`, bound to Phase A's terminal receipt;
-  the power pre-check from Phase A's per-item records; preparation of D rows,
-  panels and partition on Furnace (tokenizer only); the exact qualification
-  count; the seal.
-- **After training:** the readout plan, pinned to the checkpoint receipts and
-  the rule's byte hashes.
+Implemented and committed on `SpiralReality/v26-depth-branches`, each piece
+adversarially reviewed and fixed with regression tests:
+
+| What | Where | Commit |
+|---|---|---|
+| The frozen decision rule | `depth_decision.py`, `PHASE_B_CRITERION_01.json` | `6a744079` |
+| Phase A records into the rule's input; power pre-check | `phase_b_evidence.py`, `scripts/analyze_v26_phase_b_power.py` | `970613c4` |
+| Window extension | `phase_b_schedule.py` | `666e0123` |
+| Rendering and row layouts; contamination guard and partition; teacher targets; distillation bank; train export; FT04 snapshot admission | `natural_rows.py`, `contamination.py`, `teacher_targets.py`, `distillation_targets.py`, `scripts/export_v26_train.py`, `scripts/native_snapshot_admission.py` | `eee4676f` |
+| Owner v3 (CE + P KL + KL-only D) | `native_owner.py`, `distillation_objective.py` | `ea4feab5` |
+
+The full suite at `eee4676f` passed except the three failures already present
+on `main`. Disk: the [L1 ledger](../../provenance/inventory/v26_v24_ft04_finals_20261201/README.md)
+is published; the deletion waits for Ryō.
+
+Next, independent of `b`: the Phase B runner and launchers with FT04's phase
+gate (teacher, canaries, replay, arms, receipts), the row preparation script
+and the plan skeleton. After Phase A: `arms.B.cut = b` bound to Phase A's
+terminal receipt, the power pre-check, the tokenizer-only preparation on
+Furnace, the exact qualification count and the seal. After training: the
+readout plan, pinned to the checkpoint receipts and the rule's byte hashes.
 
 ## Not adopted here (candidate v1.0 factors)
 
