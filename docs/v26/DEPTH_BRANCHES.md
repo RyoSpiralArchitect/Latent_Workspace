@@ -36,6 +36,10 @@ one continues toward v1.0.
 
 ## Phase A: natural-text depth sweep (frozen, no training)
 
+**Result (2026-12-01): branch B is cut 8.** Cuts 6 and 8 are eligible; 8 is
+the deepest (BoolQ readability 0.653, SQuAD 0.574; cut 4: 0.891 and 0.715;
+cut 12: 0.204 and 0.233). [Record](../../provenance/pilots/v26_depth_sweep01_20261201/README.md).
+
 [Plan](../../configs/v26/DEPTH_SWEEP_01.json),
 [runner](../../scripts/run_v26_depth_sweep.py),
 [inputs](../../scripts/prepare_v26_depth_sweep.py),
@@ -144,7 +148,10 @@ before Phase A's records were opened. The shape fixed here:
   `training_step32.pt` (29,004,418,636 B), whose complete owner state equals
   V23 P-off's `off_step32.pt`, through a published
   [ledger](../../provenance/inventory/v26_v22_duplicate_20261201/README.md).
-  Free disk rose to 75.54 GiB and Phase A was dispatched at `fc3a977e`.
+  Free disk rose to 75.54 GiB and Phase A was dispatched at `fc3a977e`. For
+  Phase B, Ryō then retired V24 FT04's two finals
+  ([ledger](../../provenance/inventory/v26_v24_ft04_finals_20261201/README.md));
+  free disk is 129.51 GiB.
 - **Phase B** needs about 110 GiB free for two final checkpoints, about 33 GiB
   more after that retirement. This is decided when Phase B is designed.
 - **Unmerged work:** V24 and V25 live on local branches up to

@@ -5,7 +5,9 @@ Furnace.** The cut-independent code is implemented and committed; see
 [Status](#status).
 This fills in the shape fixed in [DEPTH_BRANCHES.md](DEPTH_BRANCHES.md) and is
 parametric in branch B's cut `b ∈ {2, 6, 8, 12, 16}`, which Phase A's sealed
-summary names. The historical ceiling **FAIL / winner:none / non_regression
+summary names. **Phase A named b = 8** (2026-12-01,
+[record](../../provenance/pilots/v26_depth_sweep01_20261201/README.md)); its
+power pre-check is not underpowered (half-widths 0.037–0.095 G). The historical ceiling **FAIL / winner:none / non_regression
 NOT_ESTABLISHED** is unchanged. Ryō decided every open point on 2026-12-01
 ("全部推奨どおりでいこう、L1で進めよう"); each is marked **Ryō (decided)**.
 
@@ -301,14 +303,16 @@ adversarially reviewed and fixed with regression tests:
 | Owner v3 (CE + P KL + KL-only D) | `native_owner.py`, `distillation_objective.py` | `ea4feab5` |
 
 The full suite at `eee4676f` passed except the three failures already present
-on `main`. Disk: the [L1 ledger](../../provenance/inventory/v26_v24_ft04_finals_20261201/README.md)
-is published; the deletion waits for Ryō.
+on `main`. Disk: Ryō executed the
+[L1 retirement](../../provenance/inventory/v26_v24_ft04_finals_20261201/README.md);
+Furnace has 129.51 GiB free, above the 120.1 GiB the training phase needs.
+Phase A named b = 8 and its power pre-check passed.
 
-Next, independent of `b`: the Phase B runner and launchers with FT04's phase
-gate (teacher, canaries, replay, arms, receipts), the row preparation script
-and the plan skeleton. After Phase A: `arms.B.cut = b` bound to Phase A's
-terminal receipt, the power pre-check, the tokenizer-only preparation on
-Furnace, the exact qualification count and the seal. After training: the
+Next: the Phase B runner and launchers with FT04's phase gate (teacher,
+canaries, replay, arms, receipts), the row preparation script and the plan
+with `arms.B.cut = 8` bound to Phase A's terminal receipt; then the
+tokenizer-only preparation on Furnace, the exact qualification count and the
+seal. After training: the
 readout plan, pinned to the checkpoint receipts and the rule's byte hashes.
 
 ## Not adopted here (candidate v1.0 factors)
