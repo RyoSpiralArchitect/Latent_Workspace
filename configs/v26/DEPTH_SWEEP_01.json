@@ -1,0 +1,167 @@
+{
+ "schema": "ltws-v26-depth-sweep-01",
+ "no_retry": true,
+ "seed": 20261201,
+ "comparison_plan": "configs/v22/BASE_COMPARISON_01.json",
+ "comparison_plan_sha256": "a515cf29439bbe37a6a5a920a5ffbc7e719e439cc17d364ac9ad3688b9204449",
+ "question": "Where can a natural-text passage enter frozen Mistral as native latent memory and still be read? The answer picks branch B; branch A is cut 4, the only cut any native full FT has used.",
+ "input_bundle": "/home/ryospiralarchitect/spiralreality/SpiralReality/latent-v26-depth-inputs01-20261201",
+ "data": {
+  "boolq": {
+   "path": "/home/ryospiralarchitect/spiralreality/SpiralReality/tmp/ltws-beta-bench-20261018/data/boolq_validation.jsonl",
+   "sha256": "dbad2984e58eaa2184b6d0acfe2e94a73b9868381046255d6be6c3bed9088b68",
+   "dataset": "google/boolq",
+   "split": "validation",
+   "rows": 3270,
+   "license": "cc-by-sa-3.0",
+   "use": "all rows; evaluation only, never training gold"
+  },
+  "squad": {
+   "path": "/home/ryospiralarchitect/spiralreality/SpiralReality/latent-v26-data01-20261201/squad_v1_validation.jsonl",
+   "sha256": "0084a9be40fc31f3cb142e7593d100f9aefb20704bd2376d6cbec0596a129e1f",
+   "dataset": "rajpurkar/squad",
+   "config": "plain_text",
+   "split": "validation",
+   "revision": "7b6d24c440a36b6815f21b70d25016731768db1f",
+   "rows": 10570,
+   "license": "cc-by-sa-4.0",
+   "sample": 1000,
+   "sample_rank": "sha256('v26-depth01:' + id), ascending",
+   "use": "evaluation only, never training gold",
+   "export": "scripts/export_v26_squad.py (Mac, datasets 5.0.1): answers = the plain_text config's answers.text list, in order"
+  }
+ },
+ "rendering": {
+  "chat": "native_evaluation.encode_chat; must equal the beta bench rendering for BoolQ",
+  "memory": "Passage: {passage}",
+  "boolq_question": "strip, first letter upper-cased, then '?'; as scripts/bench_ltws_beta.py",
+  "boolq_closed": "Answer the question with one word: no or yes.\n\nQuestion: {question} Answer:",
+  "boolq_inline": "Use the passage to answer the question with one word: no or yes.\n\nPassage: {passage}\n\nQuestion: {question} Answer:",
+  "boolq_latent": "Use the passage you were given to answer the question with one word: no or yes.\n\nQuestion: {question} Answer:",
+  "squad_closed": "Answer the question with a short phrase.\n\nQuestion: {question}",
+  "squad_inline": "Use the passage to answer the question with a short phrase copied from the passage.\n\nPassage: {passage}\n\nQuestion: {question}",
+  "squad_latent": "Use the passage you were given to answer the question with a short phrase copied from the passage.\n\nQuestion: {question}"
+ },
+ "candidate_tokens": {
+  "no": 1476,
+  "yes": 5849,
+  "texts": [
+   " no",
+   " yes"
+  ]
+ },
+ "cuts": [
+  0,
+  2,
+  4,
+  6,
+  8,
+  12,
+  16
+ ],
+ "conditions": "per item: closed book; the passage inline; the latent prompt with no memory (latent_empty, the exact native bypass); and at every cut, latent memory with the item's own passage (right) and with a partner's passage from a different passage group (wrong). Cut 0 places the memory text before BOS and [INST] under the latent prompt; it is not the inline condition.",
+ "wrong_partner": "natural_memory.wrong_partners over passage groups: BoolQ by passage text, SQuAD by article title",
+ "squad_generation": {
+  "temperature": 0,
+  "top_p": 1,
+  "max_new_tokens": 32,
+  "seed": 20261201,
+  "answer": "first non-empty line of the decoded generation",
+  "metrics": [
+   "f1",
+   "exact",
+   "contains",
+   "answer_words"
+  ],
+  "normalization": "official SQuAD v1.1",
+  "contains": "some official-normalized gold occurs as whole words in the normalized answer (format-insensitive; reported, not used by the rule)"
+ },
+ "bounds": {
+  "max_memory_tokens": 1536,
+  "max_query_tokens": 1792
+ },
+ "branch_rule": {
+  "current": 4,
+  "deeper": [
+   6,
+   8,
+   12,
+   16
+  ],
+  "fallback": 2,
+  "boolq_min": 0.5,
+  "squad_min": 0.25,
+  "fallback_min_gain": 0.02,
+  "anchors": [
+   "closed",
+   "latent_empty"
+  ],
+  "readability": "(right@c - zero) / (inline - zero), for zero in each anchor; BoolQ accuracy, SQuAD mean F1; None when inline does not beat the zero point. The rule uses the smaller of the two (natural_memory.conservative).",
+  "rule": "Branch B = the deepest cut in `deeper` whose conservative BoolQ readability >= boolq_min and conservative SQuAD readability >= squad_min. If none: `fallback` only if per-item SQuAD F1 at the fallback minus at `current` (right passages) has paired mean >= fallback_min_gain and its 95% normal-approximation interval's lower bound > 0; otherwise there is no branch B and Phase B returns to Ryo. Branch A is `current`. Frozen before any input is prepared or scored; applied by the sealed summary."
+ },
+ "planned": {
+  "roles": 3,
+  "boolq_items": 3270,
+  "boolq_cells": 55590,
+  "squad_items": 1000,
+  "squad_generations": 17000,
+  "new_sequences": 17000,
+  "native_weight_updates": 0,
+  "checkpoint_saves": 0,
+  "judge_calls": 0,
+  "weight_deletions": 0
+ },
+ "secondary": [
+  "readability on items whose own memory is at most 128 tokens (the proven native backward envelope)",
+  "readability relative to cut 0 (the same latent prompt and placement with the text itself), next to the inline-anchored readability the rule uses",
+  "wrong-passage accuracy/F1 against closed book and latent_empty at every cut",
+  "SQuAD containment and answer length per cut",
+  "agreement of cut 4 with the beta bench's single-token BoolQ result (0.8315, sdpa attention; this run uses the training plan's attention)"
+ ],
+ "resources": {
+  "admission_free_gib": 31,
+  "allocator_cap_gib": 30.5,
+  "abort_free_gib": 0.75,
+  "host_admission_available_gib": 100,
+  "host_abort_available_gib": 24,
+  "disk_free_gib": 50,
+  "max_elapsed_seconds": 14400,
+  "cpu_threads": 2
+ },
+ "expected_runtime": {
+  "python": "3.12.14",
+  "torch": "2.13.0+cu132",
+  "transformers": "5.15.0",
+  "cuda": "13.2"
+ },
+ "backend": "Native PyTorch is required for exact query/memory cut-state exchange and full-owner restore. Managed TRT serving does not expose this graph; no managed runtime mutation or serving fallback.",
+ "scratch_cpu_sdpa_backend": "math",
+ "qualification_cpu_mkldnn_enabled": false,
+ "qualification_device_env": "LTWS_TEST_DEVICE",
+ "qualification_devices": [
+  "cpu",
+  "cuda"
+ ],
+ "qualification_gpu_limit_gib": 4,
+ "qualification_wall_seconds": 900,
+ "qualification_test_files": [
+  "tests/test_native_memory.py",
+  "tests/test_native_owner.py",
+  "tests/test_native_evaluation.py",
+  "tests/test_native_causality.py",
+  "tests/test_natural_memory.py"
+ ],
+ "qualification_cases": 203,
+ "claim_scope": "Frozen original Mistral-7B-Instruct-v0.3 only; no update. Descriptive depth readability of natural passages through the native latent-memory graph, and the frozen choice of full-FT branch B. Not a training result, not a release, not proof of latent deliberation.",
+ "pass_status": "V26_DEPTH_SWEEP_COMPLETE_NOT_TRAINING_OR_RELEASE",
+ "winner": "none",
+ "non_regression": "NOT_ESTABLISHED",
+ "old_expression_gate": "FAIL",
+ "roles": [
+  "boolq",
+  "squad_right",
+  "squad_wrong"
+ ],
+ "guard_cadence": "A complete resource check (GPU clients, free GPU, host memory, disk, wall time) once per item and every 8th generated token; the CUDA allocator cap applies to every forward. Each check spawns two nvidia-smi processes (about 0.1-0.2 s); at every token, over roughly 10^5 SQuAD steps per role, the checks plus the forwards would approach or exceed the 4-hour role limit.",
+ "input_manifest": "configs/v26/depth_sweep_20261201/MANIFEST.json (committed after preparation on Furnace, before sealing)"
+}
