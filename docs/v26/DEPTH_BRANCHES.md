@@ -108,7 +108,8 @@ one continues toward v1.0.
 
 ## Phase B: both branches through native full FT (after Phase A)
 
-Designed in detail once branch B is known. The shape is fixed now:
+The detailed design is [PHASE_B.md](PHASE_B.md); its decision rule was frozen
+before Phase A's records were opened. The shape fixed here:
 
 - **Two arms, identical except the cut:** A at cut 4, B at Phase A's cut.
 - **Recipe:** V23's P-on native full FT (all parameters, CPU-master owner,
