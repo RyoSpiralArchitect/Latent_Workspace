@@ -138,12 +138,13 @@ Designed in detail once branch B is known. The shape is fixed now:
 
 ## Blockers and decisions
 
-- **Disk:** Furnace has 50.0095 GiB free against the 50-GiB floor, which every
-  guard call checks. Phase A cannot be admitted until space is freed.
-  Proposed: retire V22's `training_step32.pt` (29,004,418,636 B). Its complete
-  owner state (native weights, CPU masters, optimizer, buffers, RNG and
-  execution fingerprints) equals V23 P-off's `off_step32.pt`. A ledger comes
-  first, and Ryō runs the deletion.
+- **Disk:** Furnace had 48.53 GiB free on 2026-12-01 against the 50-GiB floor,
+  which every guard call checks, so Phase A cannot be admitted until space is
+  freed. Ryō approved retiring V22's `training_step32.pt` (29,004,418,636 B),
+  whose complete owner state (native weights, CPU masters, optimizer, buffers,
+  RNG and execution fingerprints) equals V23 P-off's `off_step32.pt`. The
+  [ledger](../../provenance/inventory/v26_v22_duplicate_20261201/README.md) is
+  published first; Ryō runs the deletion.
 - **Phase B** needs about 110 GiB free for two final checkpoints, about 33 GiB
   more after that retirement. This is decided when Phase B is designed.
 - **Unmerged work:** V24 and V25 live on local branches up to
