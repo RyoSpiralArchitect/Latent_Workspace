@@ -205,6 +205,11 @@ class PreservationTargets:
         self.validate()
         return copy.deepcopy(self._manifest)
 
+    def registered(self, key):
+        """Whether ``key`` is a registered row (eligible for targets or not)."""
+        self.validate()
+        return key in self._contexts
+
     def window(self, rows):
         self.validate()
         result = []
