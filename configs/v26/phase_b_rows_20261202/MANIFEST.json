@@ -1,0 +1,295 @@
+{
+  "audit": {
+    "canary": {
+      "boolq": [
+        {
+          "answer_tokens": 2,
+          "key": "boolq-train:9169",
+          "memory_tokens": 128,
+          "rule": "longest_memory",
+          "student_tokens": 46,
+          "teacher_tokens": 173
+        },
+        {
+          "answer_tokens": 2,
+          "key": "boolq-train:5562",
+          "memory_tokens": 128,
+          "rule": "longest_answer",
+          "student_tokens": 46,
+          "teacher_tokens": 173
+        }
+      ],
+      "squad": [
+        {
+          "answer_tokens": 4,
+          "key": "squad-train:56e762fb37bdd419002c3f26",
+          "memory_tokens": 128,
+          "rule": "longest_memory",
+          "student_tokens": 61,
+          "teacher_tokens": 188
+        },
+        {
+          "answer_tokens": 16,
+          "key": "squad-train:56f88bb0aef2371900626170",
+          "memory_tokens": 119,
+          "rule": "longest_answer",
+          "student_tokens": 68,
+          "teacher_tokens": 186
+        }
+      ]
+    },
+    "distillation_positions": 6769,
+    "distillation_rows": 1796,
+    "distillation_tensor_bytes": 887226368,
+    "eligible": {
+      "boolq": {
+        "passages": 2805,
+        "questions": 3093
+      },
+      "squad": {
+        "passages": 2946,
+        "questions": 11491
+      }
+    },
+    "excluded": {
+      "boolq": {
+        "any_match": {
+          "boolq_validation": 820,
+          "mmlu570": 0,
+          "mmlu_pro280": 0,
+          "squad_train_contexts": 37,
+          "squad_validation_contexts": 4
+        },
+        "by_kind": {
+          "exact": 709,
+          "ngram13": 140,
+          "normalized": 10
+        },
+        "by_reference": {
+          "boolq_validation": 820,
+          "mmlu570": 0,
+          "mmlu_pro280": 0,
+          "squad_train_contexts": 35,
+          "squad_validation_contexts": 4
+        },
+        "groups": 859,
+        "rows": 1848
+      },
+      "squad": {
+        "any_match": {
+          "boolq_train_passages": 29,
+          "boolq_validation": 11,
+          "mmlu570": 0,
+          "mmlu_pro280": 0,
+          "squad_validation_contexts": 7
+        },
+        "by_kind": {
+          "exact": 4,
+          "ngram13": 35,
+          "normalized": 2
+        },
+        "by_reference": {
+          "boolq_train_passages": 25,
+          "boolq_validation": 11,
+          "mmlu570": 0,
+          "mmlu_pro280": 0,
+          "squad_validation_contexts": 5
+        },
+        "groups": 41,
+        "rows": 12120
+      }
+    },
+    "groups": {
+      "boolq": 7529,
+      "squad": 406
+    },
+    "guard_sha256": {
+      "boolq": "0ffd7021daf4a6aa30a6c42ad7f5d6b1a9c2f88c1938e6aa37cafad36bebae61",
+      "squad": "e9b01020fba06c56f8c6b3b7f716b55a1cd34779f0545f722e086ae371ebe247"
+    },
+    "max_tokens": {
+      "answer": 16,
+      "memory": 128,
+      "student": 80,
+      "teacher": 203
+    },
+    "pairs_sha256": "274c64e3f1fb1ecafdbaf25a513261c8e94a69aa63f40dfaa715e941d7726bde",
+    "panel": {
+      "boolq": {
+        "groups": 667,
+        "items": 742,
+        "yes": 478
+      },
+      "max_memory_tokens": 838,
+      "max_query_tokens": 877,
+      "squad": {
+        "groups": 37,
+        "items": 1000
+      }
+    },
+    "partition": {
+      "boolq": {
+        "panel": {
+          "groups": 667,
+          "rows": 742
+        },
+        "train": {
+          "groups": 5336,
+          "rows": 6070
+        },
+        "v1_reserve": {
+          "groups": 667,
+          "rows": 767
+        }
+      },
+      "squad": {
+        "panel": {
+          "groups": 37,
+          "rows": 8090
+        },
+        "train": {
+          "groups": 291,
+          "rows": 59277
+        },
+        "v1_reserve": {
+          "groups": 37,
+          "rows": 8112
+        }
+      }
+    },
+    "partition_sha256": {
+      "boolq": "13e6ff35e9f07ba57f10d754c8fdbe256f38bd6096286608de30e5285d2be633",
+      "squad": "035a522aec976c6505b6b3085a17f5aeb7f2603231f0b2179981a9b175fbcc08"
+    },
+    "positions": {
+      "bank": 6769,
+      "canary": {
+        "boolq": 4,
+        "squad": 20
+      },
+      "d_dev": {
+        "boolq": 256,
+        "squad": 734
+      },
+      "d_train": {
+        "boolq": 1536,
+        "squad": 4219
+      }
+    },
+    "references": {
+      "boolq": {
+        "boolq_validation": {
+          "grams": 206897,
+          "normalized": 6198,
+          "priority": 0,
+          "sha256": "119b0e66bf9702234651d56e7d9c113ee5bdfa150ab7e6b2e822304470ac1f68",
+          "texts": 6540
+        },
+        "mmlu570": {
+          "grams": 35122,
+          "normalized": 1139,
+          "priority": 3,
+          "sha256": "5ab183020d01e3c60c3b7389306d77ed09b40d889db9199fa201b9cf63208e88",
+          "texts": 1140
+        },
+        "mmlu_pro280": {
+          "grams": 32171,
+          "normalized": 560,
+          "priority": 4,
+          "sha256": "cdd83771cec6066f33273587ddae768ac369675f84d73afd73077aa579df2664",
+          "texts": 560
+        },
+        "squad_train_contexts": {
+          "grams": 1754448,
+          "normalized": 18889,
+          "priority": 2,
+          "sha256": "ba8be73c5e1f022a3b5a0cc9c82f3c381bbdaca77fcf45f8a70a6e358b091eb1",
+          "texts": 87599
+        },
+        "squad_validation_contexts": {
+          "grams": 203227,
+          "normalized": 2067,
+          "priority": 1,
+          "sha256": "55dc39825476f649e77ed4592ca01f3e9005471dc015525c8786c6863d1d3bd8",
+          "texts": 10570
+        }
+      },
+      "squad": {
+        "boolq_train_passages": {
+          "grams": 565699,
+          "normalized": 7895,
+          "priority": 2,
+          "sha256": "5a5467df9d6e57938785804b681d9ee6c5cdeb3d6f1316f900a52107085bd346",
+          "texts": 9427
+        },
+        "boolq_validation": {
+          "grams": 206897,
+          "normalized": 6198,
+          "priority": 0,
+          "sha256": "119b0e66bf9702234651d56e7d9c113ee5bdfa150ab7e6b2e822304470ac1f68",
+          "texts": 6540
+        },
+        "mmlu570": {
+          "grams": 35122,
+          "normalized": 1139,
+          "priority": 3,
+          "sha256": "5ab183020d01e3c60c3b7389306d77ed09b40d889db9199fa201b9cf63208e88",
+          "texts": 1140
+        },
+        "mmlu_pro280": {
+          "grams": 32171,
+          "normalized": 560,
+          "priority": 4,
+          "sha256": "cdd83771cec6066f33273587ddae768ac369675f84d73afd73077aa579df2664",
+          "texts": 560
+        },
+        "squad_validation_contexts": {
+          "grams": 203227,
+          "normalized": 2067,
+          "priority": 1,
+          "sha256": "55dc39825476f649e77ed4592ca01f3e9005471dc015525c8786c6863d1d3bd8",
+          "texts": 10570
+        }
+      }
+    },
+    "registry_sha256": "60ec2b946baa6e92572c05fc276cfdb4edaff7354dc6ffeda01ecdcf2ec92a3d",
+    "rows": {
+      "boolq": 9427,
+      "squad": 87599
+    },
+    "selected": {
+      "canary": {
+        "boolq": 2,
+        "squad": 2
+      },
+      "d_dev": {
+        "boolq": 128,
+        "squad": 128
+      },
+      "d_train": {
+        "boolq": 768,
+        "squad": 768
+      }
+    }
+  },
+  "files": {
+    "INPUTS.json.gz": {
+      "bytes": 2598022,
+      "sha256": "1994a4dacad6b22cc702c6be87f02a279b2dd4bedff6f2d0a98947af2a1cdbbe"
+    }
+  },
+  "recipe_sha256": "cc011055f0a10ed336abe772012dde8dc4f365ff6f63aedfeba8a8ed61742070",
+  "schema": "ltws-v26-phase-b-rows-manifest-v1",
+  "source": {
+    "configs/v16/population_20261015/mmlu.json": "e4a12c6749e8c691b63a6e2ddc2f097ff9346694145c1e884433751046254ce9",
+    "configs/v22/FULL_FT_RECOVERY_01.json": "bb23d69d5c1ce5405fca761fcdbad369895b9abb8620be78fe0fd3b142972b4b",
+    "configs/v23/mmlu_pro01_20261022/PANEL.json.gz": "ae7e7457f82f8f903be3dcbab6c3a93b1ef0eef86c0128911e8be49122de887b",
+    "configs/v26/DEPTH_SWEEP_01.json": "6df9675396ba2b7635615cf2e808c6e317736f800bd28d92a818d5936af551d9",
+    "scripts/prepare_v26_phase_b_rows.py": "fa8128934cce065f4577c54568f85f7b2c941f6481c25b73f170b3a9d5715b52",
+    "src/latent_workspace/contamination.py": "939bd91157f36f6f1840d5ec9a347af77d3fe72582d1eb06ea3491c185a7e742",
+    "src/latent_workspace/distillation_targets.py": "e89dfd471e090c2153c6732847d973549c06790e733537c88d16c0bb1abb58cd",
+    "src/latent_workspace/native_evaluation.py": "661d30cde01ef99f7fea77d9ea290db769002d5f4f025854adfbd3f72ecd5102",
+    "src/latent_workspace/natural_memory.py": "6e27b366afd8ce9afc720e29a57f4aee2549fdd7827a93acaf2208132098aef7",
+    "src/latent_workspace/natural_rows.py": "ea40d6677f9a1f245e6b7ec35806265c4b621df3fff58d9c4885c3f1cb652f15"
+  }
+}
