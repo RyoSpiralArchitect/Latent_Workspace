@@ -54,6 +54,18 @@ example: change the fact vs paraphrase it at fixed question and vocabulary,
 and score both directions of the answer change. It is an option for diagnosis,
 not a new gate or a dispatched experiment.
 
+**First V26 observation informing that choice:** on the complete [cut-4
+main BoolQ stream](../../provenance/engineering/v26_passage_eval01_20261203/README.md#first-closed-trained-endpoint--cut-4-main-boolq),
+the correct passage gained 43 net answers, versus 284 lost on the fixed
+distractor, out of 3,270. The distractor produced 612 fewer Yes predictions
+(448 fewer true Yes); empty produced 13 more. A useful first distinction for
+V27 is “not supported here” vs “the passage says No”: an *unrelated* passage
+and an *explicitly contradicting* passage should not be treated as equivalent
+evidence. The frozen V26 distractor is from another group, not a curated
+contradiction. If the remaining passage and preservation results are
+compatible, use the proposed matched probe before changing loss weights or
+training longer. The cut-8-trained endpoint cannot be inferred from cut 4.
+
 **One fork already narrowed offline:** the frozen training-only
 `WORLD_DOMINANCE` condition is met (B/A world share = 6.84), but the
 [matched gradient accounting](../../provenance/engineering/v26_world_share_diagnostic_20261203/README.md)

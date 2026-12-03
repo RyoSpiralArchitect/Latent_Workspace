@@ -7,6 +7,47 @@ to the Mac and Furnace Git records. Half-measured routes do not count as a
 completed arm. The historical FAIL, winner none, and non-regression
 NOT_ESTABLISHED stand. No V27 training, release-reserve evaluation or judge call.
 
+## First closed trained endpoint — cut 4, main BoolQ
+
+On the **same 3,270 questions**, the correct-passage score improved by 43
+net correct answers. The separation from a fixed wrong passage from a different source
+increased much more, but **284 of the 327 net additional answers of separation
+(86.9%) came from worse accuracy on the wrong-passage control**. This is a
+descriptive decomposition, not a fraction of behavior causally explained.
+
+| Presentation | Original Mistral correct | Cut-4 FT correct | Repaired / lost | Change (pp) |
+| --- | ---: | ---: | ---: | ---: |
+| Right passage in Workspace, cut 4 | 2,715 | 2,758 | 113 / 70 | +1.31 |
+| Wrong passage in Workspace, cut 4 | 1,936 | 1,652 | 177 / 461 | −8.69 |
+| Empty Workspace | 2,177 | 2,182 | 76 / 71 | +0.15 |
+| Closed, no Workspace | 2,186 | 2,203 | 59 / 42 | +0.52 |
+| Inline passage | 2,780 | 2,790 | 43 / 33 | +0.31 |
+
+The right–wrong gap went from 779 to 1,106 net correct (+10.00 pp);
+the right–empty gap increased by only 38 (+1.16 pp).
+Wrong-passage Yes predictions fell from 1,345 to 733: 448 fewer true Yes
+and 164 fewer false Yes. Right-passage Yes fell only from 2,046 to 1,989
+(7 fewer true Yes and 50 fewer false Yes); empty Yes increased by 13.
+Thus the movement toward No is especially large *under the distractor*,
+not a model-wide drift of comparable size. On the stricter pattern “right
+correct, wrong and empty both incorrect,” 509 became 519 (120 items gained
+the pattern; 110 lost it). This does not establish that the model checks
+whether a passage is relevant or understands an edited fact.
+
+In the pre-existing length split the absolute right-route improvement was
++36/1,685 for passages of at most 128 tokens and +7/1,585 above that length;
+length is not isolated from item difficulty. At the crossed read position
+(the **same cut-4-trained body**, read at cut 8), right was −1 and wrong −223
+relative to the frozen cut-8 readout. This is **not** the cut-8-trained arm.
+
+[All counts and transitions](MAIN_BOOLQ_A.json) /
+[original trained score stream, losslessly compressed](furnace/closed_main_boolq/arm_A.jsonl.gz).
+This closed substream has no uncertainty interval or qualification verdict of
+its own. SQuAD, the other trained arm, independent replication and ordinary
+capability retention cannot be inferred from it.
+
+## Execution and replay
+
 - [Qualification transfer](furnace/qualification/TRANSFER.json): CPU 401/401
   and CUDA 401/401; no skips, errors or failures. CPU isolation passed.
 - [Original-host sentinel](furnace/base_sentinel/raw/base_sentinel/SENTINEL.json):
