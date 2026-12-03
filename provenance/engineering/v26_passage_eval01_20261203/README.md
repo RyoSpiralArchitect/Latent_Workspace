@@ -107,3 +107,14 @@ BoolQ, and **.4121 vs .0161** mean F1 on 1,000 SQuAD questions (containment
 an estimate of FT gain on the replication panel, which lacks corresponding
 original-model responses. [Replay](../v26_paired_read_boundary_20261203/replication.py)
 or inspect [the main generated-answer pairs](../v26_generation_delta_20261203/README.md).
+
+## Cut 8: both main streams closed, not a whole-run verdict
+
+The [22,890 BoolQ cells](MAIN_BOOLQ_B.json) and [5,000 scored SQuAD
+continuations](../v26_generation_delta_20261203/TRANSFER_B.json) are closed
+and have been replayed. See the [same-question BoolQ
+comparison](../v26_paired_boolq_20261203/README.md), [paired SQuAD
+article intervals](../v26_paired_squad_20261203/README.md), and [64 literal
+matched answers](../v26_matched_reading_20261203/READING_AB.md).
+These substream receipts do not substitute for the cut-8 replication,
+primary dispatcher, separate preservation or mechanism diagnostics.

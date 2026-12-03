@@ -1,4 +1,44 @@
-# V26 generated-answer pairs: cut 4, complete main SQuAD
+# V26 generated-answer pairs: both trained bodies, complete main SQuAD
+
+## Cut 8: not just a shorter way to say the original answer
+
+Comparing original@8 with step-32 B@8 on the same 1,000 questions, the
+correct-passage answer newly contained a full reference on **128** questions
+and lost it on **25** (797 → 900 total). Of the 65 new exact matches, **53**
+were already embedded in longer base answers and **12** had no reference span
+in the original answer. Eight exact matches were lost; all eight still contained
+a gold span after FT. For example, on one right-passage question the output
+changed from `Sprawling (or vast)` to `Suburban`, a reference match.
+At cut 4 all new exact matches already contained the span; that explanation
+does not cover cut 8. A reference span matching the output is not on its
+own a causal or semantic diagnosis.
+
+| Cut 8, n=1,000 each | Exact, base → FT | Contains, base → FT | F1, base → FT | Mean answer words, base → FT | Cap without EOS, base → FT |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Correct passage | 25 → 82 | 797 → 900 | .3588 → .4477 | 11.62 → 10.20 | 81 → 31 |
+| Wrong passage | 3 → 1 | 149 → 30 | .1024 → .0443 | 13.73 → 14.04 | 126 → 79 |
+| Empty Workspace | 3 → 6 | 200 → 201 | .1259 → .1386 | 12.80 → 10.69 | 164 → 14 |
+| Closed book | 22 → 59 | 205 → 197 | .1610 → .2002 | 10.49 → 7.58 | 83 → 11 |
+| Inline passage | 146 → 230 | 920 → 931 | .5058 → .5622 | 9.25 → 8.35 | 35 → 18 |
+
+Right mean F1 improved in 43/48 articles; 452 questions improved, 163
+declined and 385 tied. The endpoint was nearly the same as A (.4477 vs
+.4458) despite B's larger gain. On wrong articles, wording that says
+information is missing rose from 263 to 658, but [literal copying of the
+wrong article](../v26_passage_copy_audit_20261203/README.md) also increased.
+Unlike the right route, mean answer length on this route did **not** fall.
+On right passages, 818 B answers still contain a reference without matching
+exactly; scanning other lines or stripping “Answer:” adds no exact matches.
+
+[Full numbers and selection-defined examples](RESULT_B.json) ·
+[span replay](SPAN_B.json) · [closed bytes](TRANSFER_B.json) ·
+[paired article intervals for both arms](../v26_paired_squad_20261203/README.md) ·
+[outcome-independent literal reading sheet](../v26_matched_reading_20261203/README.md).
+Each body has 5,000 trained continuations (1,000 questions × five conditions).
+This is the full **main** stream, not the completion of replication,
+ordinary-capability checks or the V27 mechanism/free-writing run.
+
+## Cut 4
 
 On the **same 1,000 questions**, correct-passage Workspace answers contained
 a reference span 900 times before FT and 914 after FT. They became exact

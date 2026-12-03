@@ -35,6 +35,32 @@ co-occurrence class, not to estimate its frequency. The other 871 cue hits
 did not meet the eight-token overlap condition; this does not mean they
 ignored the text. The cue is not a validated abstention classifier.
 
+## Cut 8: correct-source and wrong-source copying both increased
+
+On the same 1,000 questions, original@8 → B@8:
+
+| Article-specific token overlap | Full reply, base → FT | Equal-length prefixes, base → FT |
+| --- | ---: | ---: |
+| Right passage supplied, ≥4 right-specific tokens | 765 → 819 | 685 → 806 |
+| Right passage supplied, ≥8 | 326 → 414 | 264 → 386 |
+| Wrong article supplied, ≥4 wrong-specific tokens | 25 → 204 | 20 → 196 |
+| Wrong article supplied, ≥8 | **7 → 130** | **4 → 97** |
+| Empty, ≥8 specific to the unprovided wrong article | 0 → 0 | 0 → 0 |
+
+Of 130 trained wrong-source eight-token hits, 125 had no matched
+missing-information phrase and five did. Of all 658 trained cue-positive
+answers, 653 had no such overlap. Neither the cue nor the absence of a cue
+is a semantic label. These are subsets of one panel. Do not count cue and
+overlap as mutually exclusive, or interpret all 130 as believing the wrong
+fact. The 7 → 130 change also survives comparing only equally long prefixes
+(4 → 97); longer FT replies alone cannot account for it. The source-specific
+increase on the right is real by the same measure. This motivates testing
+**when to use the source**, not increasing indiscriminate copy strength.
+
+All counts and gained/lost pairs: [COPY_B.json](COPY_B.json); cross-tabulation
+with the cue, literal outputs and matched substrings:
+[CUE_OVERLAP_B.json](CUE_OVERLAP_B.json). Both replays below also accept `B`.
+
 ## Counting and replay
 
 - Decode no new answers. First replay the full frozen and trained

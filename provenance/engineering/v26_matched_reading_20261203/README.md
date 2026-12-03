@@ -1,11 +1,13 @@
 # V26 matched reading sheet: held question, changed evidence
 
-Read [the cut-4 comparison](READING_A.md) or the [literal JSON](READING_A.json)
-(8 questions × 2 passage conditions × 2 bodies = 32 recorded continuations).
-These are comparisons at the **same** read boundary, not a comparison of
-training depth against the inherited differences of the original Mistral.
-The separate combined view is produced only after both complete trained main
-streams pass replay; the completed cut-4 sheet remains unchanged.
+Read the [combined cut-4 and cut-8 sheet](READING_AB.md) or its
+[literal JSON](READING_AB.json): 8 frozen questions × 2 passage conditions
+× 4 model/boundary combinations = 64 recorded continuations. Both complete
+SQuAD main streams passed offline replay. This does not certify the remaining
+evaluations or select a winning cut. Compare trained to original **at the same
+read boundary**: original Mistral itself can answer differently at 4 and 8.
+The earlier [cut-4 sheet](READING_A.md) and [its JSON](READING_A.json)
+(32 continuations) remain unchanged.
 
 **Selection.** Before inspecting the selected answers we recorded
 [SELECTION.json](SELECTION.json), SHA-256
@@ -41,6 +43,7 @@ by [the repository's exporter](../../../scripts/export_v26_squad.py)):
 ```text
 python3 -B select_questions.py
 python3 -B sheet.py A --squad-jsonl /path/to/squad_v1_validation.jsonl
+python3 -B sheet.py AB --squad-jsonl /path/to/squad_v1_validation.jsonl
 ```
 
 **Dataset attribution:** Rajpurkar et al., *SQuAD v1.1*, validation split,
