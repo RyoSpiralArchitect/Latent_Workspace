@@ -31,3 +31,13 @@ retrieves selected closed files and verifies transferred hashes against terminal
 manifest entries. The [complete-BoolQ interim utility](closed_boolq.py) can
 report a single closed 22,890-cell trained stream before other tasks close;
 it does not bootstrap, choose a winner or authorize a new training branch.
+
+The interim reader checks source identity, exact restore, the start of the
+next task, and two matching SHA-256 reads of the complete closed stream
+across transport. It archives the unmodified score lines on the Mac as gzip;
+after an arm closes in full, its own terminal manifest remains authoritative.
+Use `python3 closed_boolq.py --replay A` (or B) in this directory to replay an
+archived result without contacting the Furnace. Counts include paired repairs
+and losses, predicted yes by gold label, and the pre-existing ≤128 vs >128
+own-passage-token split. The same frozen model compared to itself and a mock
+always-yes response are controls for the reporting code, not model results.

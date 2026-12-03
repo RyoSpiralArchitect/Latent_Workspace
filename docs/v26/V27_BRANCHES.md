@@ -49,6 +49,11 @@ five absolute route scores, not just the gap.
 
 ## Prospective routing; do not open the v1.0 reserve
 
+The [fact-flip pilot sketch](V27_FACT_FLIP_PILOT.md) gives a concrete crossed
+example: change the fact vs paraphrase it at fixed question and vocabulary,
+and score both directions of the answer change. It is an option for diagnosis,
+not a new gate or a dispatched experiment.
+
 **One fork already narrowed offline:** the frozen training-only
 `WORLD_DOMINANCE` condition is met (B/A world share = 6.84), but the
 [matched gradient accounting](../../provenance/engineering/v26_world_share_diagnostic_20261203/README.md)
