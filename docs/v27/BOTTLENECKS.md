@@ -33,18 +33,20 @@ This is a research target, not a new V26 gate or authority to train.
    the [worked explicit-negation control](EXPLICIT_NEGATION_FOLLOWUP.md)
    is a proposed new test, not a relabeling or a queued run.
 2. [Mechanistic readout](MECHANISM.md): monitor the final question token, with
-   the query identical until the reader join. Compare relevant fact swaps
-   to token-length-matched lures from the wrong record. Swap the last query
-   residual at prespecified blocks and test the change in the *actual*
-   output margin. Self swaps and final donor swaps validate the intervention;
-   they cannot by themselves identify a bottleneck or prove mediation.
+   the query identical until the reader join. Compare the **unpatched**
+   answer margins on both assignments within the right and wrong records.
+   The sealed patches test two different edits: reversing the assignment
+   **within the right record**, and switching right ↔ wrong record **at
+   fixed assignment**. They do not reverse the assignment **within the wrong
+   record**. Self and terminal donor swaps validate the instrument; neither
+   they nor the largest intermediate shift identifies a fact-selective layer.
 3. Check the full [preregistered V26 paired readout](../v26/V27_BRANCHES.md):
    both trained arms, main/replication separated, paired ordinary capability
    and a matched direct-vs-reasoning comparison. The v1.0 reserve stays closed.
 
 | If the **completed** development panels show … | Single next V27 factor to test |
 | --- | --- |
-| Inline follows edited facts, native right does not; the largest nontrivial transplant effects discriminate *facts* from same-word lures across families. | Test one query–record/slot binding change at the implicated reader boundary. Recheck on new development families; a logit lens on its own cannot select a layer. |
+| Inline follows edited facts while native right does not. | Inspect the measured right-record assignment patches and fixed-assignment record switches separately. If choosing a reader boundary depends on fact-versus-lure transfer, first test the missing wrong-record assignment swaps on new development families; do not select that boundary from this run. |
 | Right tracks fact and paraphrase, but irrelevant records induce No rather than Unknown, with ordinary behavior retained. | Compare explicit evidence-sufficiency supervision on/off at the **same depth and exposures**. Keep factual Yes and factual No balanced. Inspect false abstentions on answerable questions. |
 | The right span is already present but the requested boundary is missed, while copying instructions fail relative to prose instructions. | Add one **instruction-conditional** span-copy factor. Test extract-only vs explanation on the same content; do not globally penalize length. |
 | Ordinary explanations, MMLU reasoning, or writing decline, though short answers look better. | Hold the reader fixed. Locate base-correct losses and test a preservation/length factor before scaling. If effects are inconclusive, add fresh probe families, not an automatic longer FT. |

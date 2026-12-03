@@ -1,5 +1,20 @@
+import runpy
+import sys
+from pathlib import Path
+from types import ModuleType
+
 import pytest
 from anchor_transitions import change, cross
+
+
+def test_anchor_binds_its_sibling_when_another_replay_is_imported(monkeypatch):
+    sibling = Path(__file__).resolve().with_name("replay.py")
+    other = ModuleType("replay")
+    monkeypatch.setitem(sys.modules, "replay", other)
+    monkeypatch.setattr(sys, "path", sys.path.copy())
+    bound = runpy.run_path(str(sibling.with_name("anchor_transitions.py")))["bound"]
+    assert Path(bound.__file__).resolve() == sibling
+    assert bound.__name__ != "replay" and sys.modules["replay"] is other
 
 
 def fixtures():

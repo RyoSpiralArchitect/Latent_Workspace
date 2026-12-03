@@ -31,7 +31,7 @@ The four cells of one family are repeated measures, not four new domains.
 | --- | --- |
 | Suppressing Yes under missing evidence vs genuinely distinguishing No from Unknown | Report all Yes/No/Unknown/unparsed transitions for both other-trial records, plus false Unknowns on the relevant records; read the actual strings. |
 | Binding the fact vs responding to the word “not” or to position | The same question must follow *both* relevant swaps, including after reversing sentence order. Compare inline, right Workspace and empty on the same body; then compare FT with original at the same depth. |
-| A localized reader problem vs a bad question or output format | If inline cannot track the edit, first inspect the prompt and parsed literals. If only native right fails while inline tracks both facts, inspect the already planned fact/lure residual swaps before changing the learner. |
+| A localized reader problem vs a bad question or output format | If inline cannot track the edit, first inspect the prompt and parsed literals. If only native right fails, inspect the existing right-record assignment swaps and fixed-assignment record switches. Selecting a fact-selective layer requires a new matched wrong-record assignment intervention; the sealed matrix does not contain it. |
 
 A selective improvement here would justify **one** matched learner-factor
 comparison, not a new pass rule or full FT by itself. A consistently correct

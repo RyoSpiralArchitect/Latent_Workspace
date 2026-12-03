@@ -4,8 +4,16 @@ import argparse
 import gzip
 import json
 from collections import Counter
+from importlib.util import module_from_spec, spec_from_file_location
+from pathlib import Path
 
-import replay as bound
+# Several evidence directories contain replay.py; never use the shared "replay" name.
+_replay_path = Path(__file__).resolve().with_name("replay.py")
+_spec = spec_from_file_location("v26_paired_boolq_20261203_replay", _replay_path)
+if _spec is None or _spec.loader is None:
+    raise ImportError(f"Cannot load the paired BoolQ replay from {_replay_path}")
+bound = module_from_spec(_spec)
+_spec.loader.exec_module(bound)
 
 
 def change(old, new):

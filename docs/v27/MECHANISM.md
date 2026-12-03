@@ -65,12 +65,23 @@ terminal source and file manifests; it is not a stand-alone custody verifier.
 
 ## Conditional V27 engineering decision
 
+The [six directed patch pairs](../../scripts/v27_mech_readout.py) do not
+include `wrong_yeslike → wrong_nolike` or its reverse. The difference
+between those two **unpatched** margins is available, but it is not a
+transplant. A switch between right and wrong records with the assignment
+held fixed answers a different question. In particular, this run cannot
+establish that transfer at a specific layer is stronger for an assignment
+edit in a relevant record than for the same edit in an irrelevant one.
+
 1. If inline fails to track both opposite facts, start with the question,
    rendering and labels before changing the model. Unanswerable is not No.
-2. If inline tracks, but the latent endpoint and mid-reader donor-patch
-   separation weaken relative to the same-depth base, test one change in
-   reader/binding. If a final-only patch restores the donor, that alone
-   leaves localization open: consider a fresh earlier-position probe.
+2. If inline tracks but the latent endpoint does not, inspect right-record
+   assignment and fixed-assignment relevance patches separately. If the
+   next learning change depends on a fact-selective location, preregister a
+   fresh matched assay with **both directions** of assignment swap at **both
+   relevance levels**, paired across families and read cuts. Keep unpatched
+   donor–recipient gaps and nonterminal shifts; terminal donor equality is
+   an identity check. Do not amend the running 1,728-forward protocol.
 3. If relevant facts track but wrong-record words still drive a similar
    Yes/No separation, the next comparison is **evidence relevance** at fixed
    depth, not stronger memory injection. Compare free explanations under
