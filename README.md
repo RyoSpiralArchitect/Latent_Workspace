@@ -17,6 +17,20 @@ dated evidence.
 
 ## Reading this repository
 
+**V26 development readout (December 2026):** the [matched main BoolQ
+report](provenance/engineering/v26_paired_boolq_20261203/README.md) compares
+original Mistral and both 32-update FT bodies on the same 3,270 questions.
+At its training boundary, cut 8 repaired 216 correct-passage answers and lost
+102; 148 of the repairs still failed without a passage under both no-passage
+controls, before and after FT. An irrelevant passage can nevertheless make the
+model answer No, so a larger right–wrong gap is not a general capability claim.
+For generated answers see the [SQuAD score comparison](provenance/engineering/v26_paired_squad_20261203/README.md)
+and [literal reading sheet](provenance/engineering/v26_matched_reading_20261203/README.md).
+The [V27 diagnostic plan](docs/v27/BOTTLENECKS.md) separates evidence
+sufficiency, fact binding, output format and ordinary behavior. These main
+task results do not select a learner, clear the held release gate, or
+establish non-regression.
+
 **2026-10-22 readout complete:** [integrated V23 evaluation](docs/v23/EVALUATION_SYNTHESIS.md)
 and [full-FT PR review map](docs/v23/FULL_FT_REVIEW_GUIDE.md).
 MMLU-Pro direct base/off/on is **92/101/100 of 280**; strict parsed reasoning

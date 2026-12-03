@@ -29,7 +29,8 @@ This is a research target, not a new V26 gate or authority to train.
    In the current authored probes a swapped assignment supplies the intended
    No, but does not always explicitly rule out the queried assignment.
    [Report literal Unknowns and false abstentions](../../provenance/engineering/v27_answerability_posthoc_20261203/README.md);
-   a future explicit-negation control would be a new test, not a relabeling.
+   the [worked explicit-negation control](EXPLICIT_NEGATION_FOLLOWUP.md)
+   is a proposed new test, not a relabeling or a queued run.
 2. [Mechanistic readout](MECHANISM.md): monitor the final question token, with
    the query identical until the reader join. Compare relevant fact swaps
    to token-length-matched lures from the wrong record. Swap the last query
