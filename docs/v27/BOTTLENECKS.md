@@ -7,13 +7,15 @@ than systematically answering No. Deliver the span alone when asked to copy,
 without making ordinary explanations and writing shorter indiscriminately.
 This is a research target, not a new V26 gate or authority to train.
 
-## What changed on real V26 cut-4 outputs
+## What changed on real V26 outputs
 
 | Contrast on identical questions | Observed result | What it rules out / leaves open |
 | --- | --- | --- |
 | [BoolQ, 3,270 questions](../../provenance/engineering/v26_passage_eval01_20261203/README.md) | Right +43 correct, wrong −284, empty +5. On wrong passages 612 fewer Yes; 448 of those net lost Yes were true Yes. | A broader right–wrong gap does not identify better reading. Right–empty still improves by 38. On the *same* cut-4 body, reading at cut 8 gives −1 right vs its frozen control: boundary choice matters descriptively, but this is not the cut-8-trained model. |
+| [Both FT bodies on the same BoolQ items](../../provenance/engineering/v26_paired_boolq_20261203/README.md) | At its own cut, B gained 114 right, lost 361 wrong, and gained 23 empty. On gold-No the trained right passage beats empty by 190 (A) or 191 (B), but loses to wrong by 75 or 68. | Wrong-passage accuracy can increase on No items without new evidence. B gains more from its own baseline but ends 70 right answers behind A at their own cuts. Comparing bodies at a *fixed* read cut instead favors B by 23 at 4 and 115 at 8. Do not promote a depth from the endpoint or the gain alone. |
 | [Generated SQuAD, 1,000 questions × five routes](../../provenance/engineering/v26_generation_delta_20261203/README.md) | Right exact 49→70; all 33 gains already contained a gold span; all 12 losses still contained it. Right containment gained 38 and lost 24. There are still 844 embedded-but-not-exact answers. | Better brevity contributes to exact scores; it is not the whole story. Selecting a different line or stripping a leading “Answer:” recovers no further exact answers. Do not infer natural prose quality from span length. |
 | Wrong-passage free answer vs wrong-passage forced choice | On SQuAD, explicit missing-information wording rose 553→874, vs 4→5 on right passages. On BoolQ, wrong-passage Yes calls fell 1,345→733. | Compatible with treating insufficient evidence differently after FT; the literal cue is not semantic ground truth. These are different datasets/formats, not evidence that one latent “unknown” caused both. |
+| [Does a missing-information response ignore the distractor?](../../provenance/engineering/v26_passage_copy_audit_20261203/README.md) | At cut 4, three of the 874 trained wrong-passage cue hits also quote eight or more tokens specific to the wrong passage. One names the church article while explaining that it does not discuss the court. | A reference miss, a quote and an appropriate-sounding abstention can coexist. Keep literal context; do not use overlap or a refusal phrase as a semantic judgment. |
 | [Training gradient concentration](../../provenance/engineering/v26_world_share_diagnostic_20261203/README.md) | The cut-8 world-gradient share was 6.84× larger, but its world numerator was slightly smaller. One cut-4 retention row accounts for 90.24% of the denominator. | Do not rebalance the world objective based on this ratio alone. Only inspect CE vs KL gradient alignment/clipping if the preservation run points to a relevant failure. |
 
 ## Discriminating tests before changing the learner
@@ -24,6 +26,10 @@ This is a research target, not a new V26 gate or authority to train.
    QA performance from literal outputs on open-domain writing, explanation,
    instruction following, and numerical reasoning. Report both repairs and
    regressions, cap/EOS, and unparsed responses, not just length or preference.
+   In the current authored probes a swapped assignment supplies the intended
+   No, but does not always explicitly rule out the queried assignment.
+   [Report literal Unknowns and false abstentions](../../provenance/engineering/v27_answerability_posthoc_20261203/README.md);
+   a future explicit-negation control would be a new test, not a relabeling.
 2. [Mechanistic readout](MECHANISM.md): monitor the final question token, with
    the query identical until the reader join. Compare relevant fact swaps
    to token-length-matched lures from the wrong record. Swap the last query

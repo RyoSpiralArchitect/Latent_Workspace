@@ -87,6 +87,26 @@ the [A](../v26_passage_eval01_20261203/MAIN_BOOLQ_A.json) and
 [B](../v26_passage_eval01_20261203/MAIN_BOOLQ_B.json) verified confusion
 counts; it does not say that an unrelated passage entails the reference No.
 
+### Were the right-passage repairs also possible with no passage?
+
+Use the *same item* under three conditions: right, empty Workspace and
+closed book. For the 216 cut-8 cases repaired on the right, **148** still
+had both no-passage answers wrong **before and after** FT. Conversely, 21 of
+the 102 right losses had both anchors wrong throughout: previously only
+the right route among these three answered correctly, and it lost that
+ability on this item. At cut 4 the corresponding counts are **84/113**
+right repairs and **29/70** losses. Thus a subset of the right gains cannot
+be accounted for by a simultaneous correction of the unconditioned answer.
+This does not prove the model bound the right *fact*: the right passage
+changes many tokens, and output thresholds can also change. The fixed-question
+fact-swap and same-vocabulary lure remain necessary.
+
+The [full three-route table](ANCHOR_TRANSITIONS.json) retains all 3,270
+items in disjoint transition cells per trained body. Empty and closed are
+two controls on the same question, not extra samples. The summaries are
+overlapping slices of these cells; do not add their totals. Reproduce with
+`python3 -B provenance/engineering/v26_paired_boolq_20261203/anchor_transitions.py`.
+
 No new generations, checkpoint manipulation, G0 reconstruction, winner,
 non-regression claim or reserve use. The registered all-task decision also
 requires SQuAD, replication and preservation. The next discriminating

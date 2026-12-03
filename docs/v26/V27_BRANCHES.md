@@ -70,6 +70,15 @@ contradiction. If the remaining passage and preservation results are
 compatible, use the proposed matched probe before changing loss weights or
 training longer. The cut-8-trained endpoint cannot be inferred from cut 4.
 
+**Now measured directly for both trained bodies:** the [paired main BoolQ
+report](../../provenance/engineering/v26_paired_boolq_20261203/README.md)
+confirms that B gains more on the right passage (+114 vs +43), yet has a
+lower absolute own-cut endpoint (2,688 vs 2,758). With the *read boundary
+held fixed*, B instead has more right answers than A at both cuts. On
+gold-No questions, right beats empty for both bodies, while wrong beats right.
+This narrows the next probe to selective answering and fact binding;
+it does not decide G0 or establish that either body retains broad ability.
+
 **One fork already narrowed offline:** the frozen training-only
 `WORLD_DOMINANCE` condition is met (B/A world share = 6.84), but the
 [matched gradient accounting](../../provenance/engineering/v26_world_share_diagnostic_20261203/README.md)

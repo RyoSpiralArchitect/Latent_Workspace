@@ -51,3 +51,35 @@ manifests must match the consumed bytes. The sealed parser and
 decode policy, hashes and matched input IDs. Synthetic tests exercise the
 four outcomes (including unparsed), shared controls, eligibility and tamper
 refusal; they are not examples of model behavior.
+
+## Five ordinary writing/instruction prompts: what the text literally satisfies
+
+Use `python3 -B writing_checks.py --raw /path/to/recovered/raw --terminal-sha256 INDEPENDENTLY_VERIFIED_SHA256`.
+This uses the same completed-run byte checks, frozen prompts/seeds and input
+pairing. Each trained body is compared with its original model on **five
+distinct prompts × three shared seeds = 15 matched pairs**. Each row below
+represents **one** prompt, not a sample of three independent writing tasks.
+The report preserves every literal, EOS/cap reason, and token count. Each
+observable has its own paired met/not-met/unassessed table; there is **no
+composite style, instruction-following, or quality score**.
+
+| Prompt | Observable | Not assessed |
+| --- | --- | --- |
+| w02 (museum notice) | Under 55 words means at most 54. | Warmth, honesty, an appropriate alternative. |
+| s01 (zipper) | Contains the standalone word “teeth”; separately, avoids the word “metal”; case-insensitive, no stemming. | Two-sentence count, clarity or age-appropriateness. |
+| s02 (picnic) | Recognizably three bullet markers; separately, each recognized bullet has 1–7 words. | Safety, suitability of the food, or whether every item is sensible. No markers means unassessed bullet lengths. |
+| s03 (cyclist) | At most 14 words, inclusive. | Being one sentence, correctly explaining the mechanism. |
+| s05 (umbrella workshop) | Recognized numbered lines have markers 1,2,3 in order; separately, the first nonblank line starts with marker 1. | Whether those lines function as concise or useful headings. |
+
+Word counts use Unicode alphanumeric runs, keeping internal hyphens and
+straight/curly apostrophes together. Punctuation-only or empty outputs are
+unassessed rather than credited for brevity. Counts cover the whole returned
+text including any prefatory wording. Literal keyword matching treats hyphens
+as boundaries (“metal-coated” mentions *metal*, “metallic” does not).
+Bullet markers are line-initial `-`, `+`, `*` or `•` plus whitespace;
+subsequent unmarked lines extend the prior item (a trailing aside may thus
+be counted). Number markers require a line-initial digit string followed by
+`.` or `)`, whitespace and visible content. Inline lists and some Markdown
+or stylistic variants will therefore be missed; use the literals and stop
+reasons to interpret differences. A shorter response or a cap-truncated
+response meeting an upper bound is not evidence of better writing.
