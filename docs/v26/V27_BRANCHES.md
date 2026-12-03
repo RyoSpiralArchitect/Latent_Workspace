@@ -49,6 +49,10 @@ five absolute route scores, not just the gap.
 
 ## Prospective routing; do not open the v1.0 reserve
 
+The [V27 diagnostic packet](../v27/BOTTLENECKS.md) connects the actual
+cut-4 right/wrong generation pairs to the new matched free-answer and
+residual-interchange panels. It does not alter the rule below.
+
 The [fact-flip pilot sketch](V27_FACT_FLIP_PILOT.md) gives a concrete crossed
 example: change the fact vs paraphrase it at fixed question and vocabulary,
 and score both directions of the answer change. It is an option for diagnosis,

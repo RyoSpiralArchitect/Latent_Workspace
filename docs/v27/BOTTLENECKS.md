@@ -1,0 +1,45 @@
+# V27 development target: distinguish a contradiction from missing evidence
+
+The target is **selective use of evidence**, not a bigger right-minus-wrong
+score. When evidence answers the question the reader should track the fact;
+when the source is unrelated it should be possible to say *unknown*, rather
+than systematically answering No. Deliver the span alone when asked to copy,
+without making ordinary explanations and writing shorter indiscriminately.
+This is a research target, not a new V26 gate or authority to train.
+
+## What changed on real V26 cut-4 outputs
+
+| Contrast on identical questions | Observed result | What it rules out / leaves open |
+| --- | --- | --- |
+| [BoolQ, 3,270 questions](../../provenance/engineering/v26_passage_eval01_20261203/README.md) | Right +43 correct, wrong −284, empty +5. On wrong passages 612 fewer Yes; 448 of those net lost Yes were true Yes. | A broader right–wrong gap does not identify better reading. Right–empty still improves by 38. On the *same* cut-4 body, reading at cut 8 gives −1 right vs its frozen control: boundary choice matters descriptively, but this is not the cut-8-trained model. |
+| [Generated SQuAD, 1,000 questions × five routes](../../provenance/engineering/v26_generation_delta_20261203/README.md) | Right exact 49→70; all 33 gains already contained a gold span; all 12 losses still contained it. Right containment gained 38 and lost 24. There are still 844 embedded-but-not-exact answers. | Better brevity contributes to exact scores; it is not the whole story. Selecting a different line or stripping a leading “Answer:” recovers no further exact answers. Do not infer natural prose quality from span length. |
+| Wrong-passage free answer vs wrong-passage forced choice | On SQuAD, explicit missing-information wording rose 553→874, vs 4→5 on right passages. On BoolQ, wrong-passage Yes calls fell 1,345→733. | Compatible with treating insufficient evidence differently after FT; the literal cue is not semantic ground truth. These are different datasets/formats, not evidence that one latent “unknown” caused both. |
+| [Training gradient concentration](../../provenance/engineering/v26_world_share_diagnostic_20261203/README.md) | The cut-8 world-gradient share was 6.84× larger, but its world numerator was slightly smaller. One cut-4 retention row accounts for 90.24% of the denominator. | Do not rebalance the world objective based on this ratio alone. Only inspect CE vs KL gradient alignment/clipping if the preservation run points to a relevant failure. |
+
+## Discriminating tests before changing the learner
+
+1. [Free answers under matched inputs and random seeds](FREE_GENERATION.md):
+   both word orders/paraphrases must track a changed fact in the correct
+   direction, and unrelated/empty evidence permits Unknown. Separate short
+   QA performance from literal outputs on open-domain writing, explanation,
+   instruction following, and numerical reasoning. Report both repairs and
+   regressions, cap/EOS, and unparsed responses, not just length or preference.
+2. [Mechanistic readout](MECHANISM.md): monitor the final question token, with
+   the query identical until the reader join. Compare relevant fact swaps
+   to token-length-matched lures from the wrong record. Swap the last query
+   residual at prespecified blocks and test the change in the *actual*
+   output margin. Self swaps and final donor swaps validate the intervention;
+   they cannot by themselves identify a bottleneck or prove mediation.
+3. Check the full [preregistered V26 paired readout](../v26/V27_BRANCHES.md):
+   both trained arms, main/replication separated, paired ordinary capability
+   and a matched direct-vs-reasoning comparison. The v1.0 reserve stays closed.
+
+| If the **completed** development panels show … | Single next V27 factor to test |
+| --- | --- |
+| Inline follows edited facts, native right does not; the largest nontrivial transplant effects discriminate *facts* from same-word lures across families. | Test one query–record/slot binding change at the implicated reader boundary. Recheck on new development families; a logit lens on its own cannot select a layer. |
+| Right tracks fact and paraphrase, but irrelevant records induce No rather than Unknown, with ordinary behavior retained. | Compare explicit evidence-sufficiency supervision on/off at the **same depth and exposures**. Keep factual Yes and factual No balanced. Inspect false abstentions on answerable questions. |
+| The right span is already present but the requested boundary is missed, while copying instructions fail relative to prose instructions. | Add one **instruction-conditional** span-copy factor. Test extract-only vs explanation on the same content; do not globally penalize length. |
+| Ordinary explanations, MMLU reasoning, or writing decline, though short answers look better. | Hold the reader fixed. Locate base-correct losses and test a preservation/length factor before scaling. If effects are inconclusive, add fresh probe families, not an automatic longer FT. |
+
+All intervals and historical status stay as registered. This packet does not
+declare a depth winner, demonstrate non-regression, or release weights.

@@ -1,0 +1,63 @@
+{
+  "schema": "v27-development-diagnostics-01",
+  "roles": [
+    "base",
+    "arm_A",
+    "arm_B"
+  ],
+  "pass_status": "V27_DIAGNOSTIC_COMPLETE_NOT_TRAINING_OR_VERDICT",
+  "primary_source_commit": "861c8eac2bb78ef25c626c27afbe2006860ee94b",
+  "primary_plan_sha256": "d5510a73e41317e0bafdad9a7dd9a502229101ea30e12df0807afa6e2dbb702c",
+  "primary_seal_sha256": "011b1ec98409ac946d51cb55e7329431237e7490efdb218c01143a041d623115",
+  "no_retry": true,
+  "planned_sequences": {
+    "base": 328,
+    "arm_A": 248,
+    "arm_B": 248
+  },
+  "resources": {
+    "admission_free_gib": 31,
+    "allocator_cap_gib": 30.5,
+    "abort_free_gib": 0.75,
+    "host_admission_available_gib": 100,
+    "host_abort_available_gib": 24,
+    "disk_free_gib": 50,
+    "max_elapsed_seconds": 14400,
+    "cpu_threads": 2
+  },
+  "expected_runtime": {
+    "python": "3.12.14",
+    "torch": "2.13.0+cu132",
+    "transformers": "5.15.0",
+    "cuda": "13.2"
+  },
+  "qualification_device_env": "LTWS_TEST_DEVICE",
+  "qualification_devices": [
+    "cpu",
+    "cuda"
+  ],
+  "qualification_cpu_mkldnn_enabled": false,
+  "qualification_gpu_limit_gib": 4,
+  "qualification_wall_seconds": 900,
+  "scratch_cpu_sdpa_backend": "math",
+  "qualification_test_files": [
+    "tests/test_native_memory.py",
+    "tests/test_native_evaluation.py",
+    "tests/test_v26_passage_runner.py",
+    "tests/test_v26_preservation_stage.py",
+    "tests/test_v27_free_readout.py",
+    "tests/test_v27_mech_readout.py",
+    "tests/test_v27_diagnostic_sequence.py"
+  ],
+  "qualification_cases": 116,
+  "claim_scope": "Read-only development diagnostics of original, V26 A and V26 B. No retraining, new checkpoint, provider judge, threshold change, deletion, reserve use or release. An internal intervention can identify one causal site for one target under a particular intervention only.",
+  "planned_mechanism_forwards": {
+    "base": 864,
+    "arm_A": 432,
+    "arm_B": 432
+  },
+  "probe_inputs": {
+    "configs/v27/free_generation_01.json": "7184de5e4e8610f1456bed936bf5e775c1afe611804a923db9772b39ca50fc94",
+    "configs/v27/mech_01.json": "f9710f3d7769d15dd73878abd2a583b121407d0403e4175e1907e45ed0a8454c"
+  }
+}
