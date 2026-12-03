@@ -33,6 +33,12 @@ of two trained bodies**, not learned gains, a universal ranking of read
 cuts, general non-regression, or a winner. Wrong articles are not logical
 negations; their scores still use the original references.
 
+The [machine-readable replication results](REPLICATION_ENDPOINTS.json)
+and [offline replay](replication_endpoints.py) bind each scored stream,
+the original terminal and the development panel. From the repository root:
+`python3 -B provenance/engineering/v26_readout_closure_20261203/replication_endpoints.py`.
+For another checkout, see [input and recovery requirements](README.md).
+
 The existing one-shot sequence [started preservation](../v27_diagnostic_sequence01_20261203/PRESERVATION_START.json)
 on December 4 at 00:21:35 JST. The journal is a start, not a preservation
 result or proof of V27 free generation. No cell was relaunched, no new FT
