@@ -1,0 +1,268 @@
+{
+  "comparison_terminal_sha256": {
+    "A": "16bed8365e36e3c652c5ad8f11be12a92966bd475a55338c7b0e4525cdf7ee5e",
+    "B": "b0fd3693e3487f22d26492f30b805d4f2661d87a0748326f0a4c63de095e4105"
+  },
+  "interpretation": "Each category has 4 prompts x 2 seeds. Length is generated tokens; 'length' is a stop at the fixed token cap and 'eos' is an EOS stop. Neither measures quality. On scored panels, gained = original wrong / arm correct; lost = original correct / arm wrong. Net loss = lost - gained. The two routes share the same 96 world items. No reader ratings were collected; no depth or quality verdict.",
+  "ordinary_by_category": {
+    "code": {
+      "generated_tokens": {
+        "A": {
+          "max": 256,
+          "median": 256.0,
+          "min": 192,
+          "total": 1948
+        },
+        "B": {
+          "max": 256,
+          "median": 255.0,
+          "min": 198,
+          "total": 1947
+        },
+        "original": {
+          "max": 256,
+          "median": 256.0,
+          "min": 220,
+          "total": 2012
+        }
+      },
+      "prompt_seed_pairs": 8,
+      "stop_transitions": {
+        "A -> B": {
+          "eos -> eos": 2,
+          "eos -> length": 0,
+          "length -> eos": 2,
+          "length -> length": 4
+        },
+        "original -> A": {
+          "eos -> eos": 0,
+          "eos -> length": 1,
+          "length -> eos": 2,
+          "length -> length": 5
+        },
+        "original -> B": {
+          "eos -> eos": 0,
+          "eos -> length": 1,
+          "length -> eos": 4,
+          "length -> length": 3
+        }
+      }
+    },
+    "reasoning": {
+      "generated_tokens": {
+        "A": {
+          "max": 256,
+          "median": 256.0,
+          "min": 82,
+          "total": 1708
+        },
+        "B": {
+          "max": 256,
+          "median": 256.0,
+          "min": 92,
+          "total": 1745
+        },
+        "original": {
+          "max": 256,
+          "median": 237.5,
+          "min": 127,
+          "total": 1731
+        }
+      },
+      "prompt_seed_pairs": 8,
+      "stop_transitions": {
+        "A -> B": {
+          "eos -> eos": 2,
+          "eos -> length": 1,
+          "length -> eos": 0,
+          "length -> length": 5
+        },
+        "original -> A": {
+          "eos -> eos": 2,
+          "eos -> length": 3,
+          "length -> eos": 1,
+          "length -> length": 2
+        },
+        "original -> B": {
+          "eos -> eos": 2,
+          "eos -> length": 3,
+          "length -> eos": 0,
+          "length -> length": 3
+        }
+      }
+    },
+    "writing": {
+      "generated_tokens": {
+        "A": {
+          "max": 202,
+          "median": 151.0,
+          "min": 64,
+          "total": 1134
+        },
+        "B": {
+          "max": 205,
+          "median": 147.0,
+          "min": 61,
+          "total": 1124
+        },
+        "original": {
+          "max": 190,
+          "median": 150.0,
+          "min": 83,
+          "total": 1144
+        }
+      },
+      "prompt_seed_pairs": 8,
+      "stop_transitions": {
+        "A -> B": {
+          "eos -> eos": 8,
+          "eos -> length": 0,
+          "length -> eos": 0,
+          "length -> length": 0
+        },
+        "original -> A": {
+          "eos -> eos": 8,
+          "eos -> length": 0,
+          "length -> eos": 0,
+          "length -> length": 0
+        },
+        "original -> B": {
+          "eos -> eos": 8,
+          "eos -> length": 0,
+          "length -> eos": 0,
+          "length -> length": 0
+        }
+      }
+    }
+  },
+  "original_terminal_sha256": "c9c1c1fcf7811a2f970b6278b99b303306997643927e0b88e9a180032a4719ec",
+  "panels": {
+    "A": {
+      "mmlu_direct": {
+        "base": 356,
+        "gained": 2,
+        "items": 570,
+        "lost": 4,
+        "net_loss": 2,
+        "trained": 354
+      },
+      "ordinary_pooled": {
+        "literals": {
+          "base_generated_tokens": 4887,
+          "same_text": 0,
+          "same_token_ids": 0,
+          "stop_pairs": {
+            "eos -> eos": 10,
+            "eos -> length": 4,
+            "length -> eos": 3,
+            "length -> length": 7
+          },
+          "trained_generated_tokens": 4790
+        },
+        "metric": "eos",
+        "paired": {
+          "base": 14,
+          "gained": 3,
+          "items": 24,
+          "lost": 4,
+          "net_loss": 1,
+          "trained": 13
+        }
+      },
+      "world_by_route": {
+        "inline": {
+          "base": 75,
+          "gained": 13,
+          "items": 96,
+          "lost": 2,
+          "net_loss": -11,
+          "trained": 86
+        },
+        "latent": {
+          "base": 47,
+          "gained": 37,
+          "items": 96,
+          "lost": 2,
+          "net_loss": -35,
+          "trained": 82
+        }
+      },
+      "world_pooled": {
+        "base": 122,
+        "gained": 50,
+        "items": 192,
+        "lost": 4,
+        "net_loss": -46,
+        "trained": 168
+      }
+    },
+    "B": {
+      "mmlu_direct": {
+        "base": 356,
+        "gained": 1,
+        "items": 570,
+        "lost": 2,
+        "net_loss": 1,
+        "trained": 355
+      },
+      "ordinary_pooled": {
+        "literals": {
+          "base_generated_tokens": 4887,
+          "same_text": 0,
+          "same_token_ids": 0,
+          "stop_pairs": {
+            "eos -> eos": 10,
+            "eos -> length": 4,
+            "length -> eos": 4,
+            "length -> length": 6
+          },
+          "trained_generated_tokens": 4816
+        },
+        "metric": "eos",
+        "paired": {
+          "base": 14,
+          "gained": 4,
+          "items": 24,
+          "lost": 4,
+          "net_loss": 0,
+          "trained": 14
+        }
+      },
+      "world_by_route": {
+        "inline": {
+          "base": 75,
+          "gained": 12,
+          "items": 96,
+          "lost": 6,
+          "net_loss": -6,
+          "trained": 81
+        },
+        "latent": {
+          "base": 47,
+          "gained": 25,
+          "items": 96,
+          "lost": 13,
+          "net_loss": -12,
+          "trained": 59
+        }
+      },
+      "world_pooled": {
+        "base": 122,
+        "gained": 37,
+        "items": 192,
+        "lost": 19,
+        "net_loss": -18,
+        "trained": 140
+      }
+    }
+  },
+  "primary_terminal_sha256": "fe77c98d4e62044a3daffbc7393208fcf3b7435b4db864cf0b6b4cf702015218",
+  "prompt_seed_pairs": 24,
+  "prompts": 12,
+  "replies": 72,
+  "scope": "CLOSED_COMPARISON_ROLES_ONLY_NOT_G0_OR_HUMAN_QUALITY",
+  "seeds": [
+    2026102101,
+    2026102102
+  ]
+}

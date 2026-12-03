@@ -26,6 +26,11 @@ controls, before and after FT. An irrelevant passage can nevertheless make the
 model answer No, so a larger right–wrong gap is not a general capability claim.
 For generated answers see the [SQuAD score comparison](provenance/engineering/v26_paired_squad_20261203/README.md)
 and [literal reading sheet](provenance/engineering/v26_matched_reading_20261203/README.md).
+On the separate [closed preservation comparisons](provenance/engineering/v26_preservation_outcomes_20261203/MATCHED_READING.md),
+original / cut 4 / cut 8 score **47 / 82 / 59 of 96** on generated latent-world
+answers and **356 / 354 / 355 of 570** on direct MMLU. The
+[source-masked reading sheet](provenance/engineering/v26_preservation_outcomes_20261203/matched_reading/READING_SHEET.md)
+includes all 72 ordinary replies; length and stopping are not quality ratings.
 The [V27 diagnostic plan](docs/v27/BOTTLENECKS.md) separates evidence
 sufficiency, fact binding, output format and ordinary behavior. These main
 task results do not select a learner, clear the held release gate, or

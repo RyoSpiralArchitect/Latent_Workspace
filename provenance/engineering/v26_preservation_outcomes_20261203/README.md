@@ -1,9 +1,15 @@
 # Closed-role preservation readout: same-input repairs, losses and literal answers
 
-**Prepared, not a V26 result.** At preparation the primary cut-8 passage
-run was active; no V26 preservation-role receipt was available locally.
-The retained original-model endpoints are real; the tests' identity comparisons
-and mock role receipts are not trained-model observations.
+**Two real comparison roles recovered, 2026-12-04 JST.** The [cut-4](reports/comparison_A/REPORT.json)
+and [cut-8](reports/comparison_B/REPORT.json) roles have each closed. The Mac
+verified their full 13-entry manifests plus the independent terminal digests
+([A receipt](furnace/receipts/comparison_A.json), [B receipt](furnace/receipts/comparison_B.json)).
+The [paired results](MATCHED_READING.md) and [72 literal ordinary answers](matched_reading/READING_SHEET.md)
+use these two roles and the unchanged original. The [paired-world analysis](WORLD_GROUPS.md)
+checks whether the same question follows both sides of a fact edit. The input questions, seeds and
+scorers are matched. This is not the six-role terminal or a non-regression verdict.
+The original comparator values below were already available at preparation;
+synthetic tests are not observations on the trained models.
 
 | Historical comparator, rehashed against its pinned role terminal | Result |
 | --- | ---: |
@@ -22,6 +28,19 @@ assembler's byte/hash/length checks and the existing paired-scoring function.
 It does not access the network, start a model or produce a winner.
 
 ## Collect only after a role has closed
+
+For complete Mac custody use [recover_closed.py](recover_closed.py) with the
+appropriate closed role and its separately obtained terminal SHA-256:
+
+```sh
+python3 -B provenance/engineering/v26_preservation_outcomes_20261203/recover_closed.py \
+  comparison_A --out "$custody" --terminal-sha256 "$role_pin"
+```
+
+It verifies the full role manifest before and after transfer. Raw resource
+traces stay local; receipts are kept separately. Only after all six roles
+are recovered can its `terminal` operation bind them to the dispatcher.
+For the smaller selected-file, per-role readout, follow the instructions below.
 
 Pin the Furnace primary raw terminal and the selected preservation **role**
 terminal SHA-256 from the canonical output host; do not derive the reference
