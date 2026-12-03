@@ -1,0 +1,26 @@
+{
+  "schema": "v26-secondary-preservation-readout-01",
+  "roles": ["comparison_A", "comparison_B", "mmlu_pro_A", "mmlu_pro_B", "audit_A", "audit_B"],
+  "pass_status": "V26_PRESERVATION_COMPLETE_NOT_VERDICT",
+  "primary_source_commit": "861c8eac2bb78ef25c626c27afbe2006860ee94b",
+  "primary_plan_sha256": "d5510a73e41317e0bafdad9a7dd9a502229101ea30e12df0807afa6e2dbb702c",
+  "primary_seal_sha256": "011b1ec98409ac946d51cb55e7329431237e7490efdb218c01143a041d623115",
+  "no_retry": true,
+  "planned_sequences": {"comparison_A": 216, "comparison_B": 216, "mmlu_pro_A": 28, "mmlu_pro_B": 28, "audit_A": 0, "audit_B": 0},
+  "resources": {"admission_free_gib":31,"allocator_cap_gib":30.5,"abort_free_gib":0.75,"host_admission_available_gib":100,"host_abort_available_gib":24,"disk_free_gib":50,"max_elapsed_seconds":14400,"cpu_threads":2},
+  "expected_runtime": {"python":"3.12.14","torch":"2.13.0+cu132","transformers":"5.15.0","cuda":"13.2"},
+  "qualification_device_env": "LTWS_TEST_DEVICE",
+  "qualification_devices": ["cpu","cuda"],
+  "qualification_cpu_mkldnn_enabled": false,
+  "qualification_gpu_limit_gib": 4,
+  "qualification_wall_seconds": 900,
+  "scratch_cpu_sdpa_backend": "math",
+  "qualification_test_files": [
+    "tests/test_native_memory.py","tests/test_native_owner.py","tests/test_native_evaluation.py",
+    "tests/test_distillation_owner.py","tests/test_v23_comparison.py","tests/test_v23_mmlu_pro.py",
+    "tests/test_v23_generation_cache.py","tests/test_v26_passage_runner.py",
+    "tests/test_v26_preservation_readout.py","tests/test_v26_preservation_stage.py"
+  ],
+  "qualification_cases": 328,
+  "claim_scope": "Secondary preservation and native drift diagnostics only; no retry, optimizer, saved weights, judge, reserve release or readout rerun. Exact sealed primary terminal is a required predecessor."
+}

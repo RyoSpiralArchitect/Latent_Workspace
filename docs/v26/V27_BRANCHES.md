@@ -79,3 +79,21 @@ credible learned gain, retained ordinary behavior and explicit review of flags
 should a longer V27 run be considered. **This document authorizes no run or
 release.** The held reserve and old FAIL / winner none / non-regression
 NOT_ESTABLISHED are unchanged.
+
+### Offline handoff after both runs
+
+Use [the file-based assembler](../../scripts/assemble_v26_readout.py) with
+the two *raw* directories (`--passage-raw`, `--preservation`), their separately
+verified `FINISHED.json` SHA-256 values (`--passage-terminal-sha256`,
+`--preservation-terminal-sha256`), and the original input bundles
+(`--phase-a-inputs` and `--phase-b-inputs`). These are the hash-bound
+Phase A validation bundle and the Phase B bundle's prepared replication panel;
+do **not** fetch confirmation-reserve examples. With no arguments the assembler
+reports missing inputs and no winner. Use the descriptive passage reader when
+only a primary role is complete; do not manufacture a partial G0.
+
+The assembler joins the base sentinel + two passage roles to six native
+preservation roles, checks the primary-terminal identity in the secondary
+chain, replays the paired base/arm scores and P-bank flag inputs, and verifies
+that final D-dev diagnostics belong to the original same checkpoint. Only
+then does it supply both arms to the [unchanged decision function](../../src/latent_workspace/depth_decision.py).
