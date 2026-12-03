@@ -49,6 +49,45 @@ def rows(data):
     return [json.loads(s) for s in data.splitlines()]
 
 
+def verify_sentinel_task(task, stream, receipt, frozen):
+    """A matched Phase A cell is eligible only if its exact key was registered."""
+    from v26_passage_readout import QUOTA, SELECTION_SHA256
+
+    from latent_workspace.execution import canonical, plan_hash
+
+    rd.require(
+        receipt["file"] == f"sentinel_{task}.jsonl" and receipt["sha256"] == rd.sha(stream),
+        f"Sentinel stream receipt {task}",
+    )
+    index = rd.pe.index(frozen)
+    seen = set()
+    matched = 0
+    for item in rows(stream):
+        got = item["actual"]
+        key = got["id"], got["route"], got["cut"]
+        rd.require(key not in seen and key in index, "Unique sentinel in Phase A")
+        seen.add(key)
+        ref = canonical(index[key]).encode()
+        rd.require(
+            rd.sha(ref) == item["reference_sha256"]
+            and (canonical(got).encode() == ref) is item["match"],
+            "Bitwise sentinel replay from frozen record",
+        )
+        matched += int(item["match"])
+    rd.require(
+        len(seen) == QUOTA[task] == receipt["cells"]
+        and matched == receipt["matched"]
+        and len(seen) - matched == receipt["mismatched"],
+        f"Sentinel rows {task}",
+    )
+    # Match the pre-score producer's canonical key-set order, not JSONL emission order.
+    digest = plan_hash(sorted(seen, key=canonical))
+    rd.require(
+        digest == SELECTION_SHA256[task] == receipt.get("selection_sha256"),
+        f"Registered sentinel selection {task}",
+    )
+
+
 def native_preservation(root, pin, primary_pin, training_items):
     """Verify native six-role records and recompute the frozen flag inputs."""
     import v26_preservation_readout as pres
@@ -157,28 +196,11 @@ def assemble(raw, raw_pin, preserve, preserve_pin, main_path, panel_path):
         if role == "base_sentinel":
             sentinel = json.loads(bound(raw, terminal, role + "/SENTINEL.json"))
             for task in rd.TASKS:
-                raw_rows = rows(bound(raw, terminal, role + f"/sentinel_{task}.jsonl"))
-                q = sentinel["tasks"][task]
-                index = rd.pe.index(frozen[task])
-                seen = set()
-                from latent_workspace.execution import canonical
-
-                for item in raw_rows:
-                    got = item["actual"]
-                    key = got["id"], got["route"], got["cut"]
-                    rd.require(key not in seen and key in index, "Unique sentinel in Phase A")
-                    seen.add(key)
-                    ref = canonical(index[key]).encode()
-                    rd.require(
-                        rd.sha(ref) == item["reference_sha256"]
-                        and (canonical(got).encode() == ref) is item["match"],
-                        "Bitwise sentinel replay from frozen record",
-                    )
-                rd.require(
-                    all(type(v["match"]) is bool for v in raw_rows)
-                    and len(raw_rows) == q["cells"]
-                    and sum(v["match"] for v in raw_rows) == q["matched"],
-                    f"Sentinel rows {task}",
+                verify_sentinel_task(
+                    task,
+                    bound(raw, terminal, role + f"/sentinel_{task}.jsonl"),
+                    sentinel["tasks"][task],
+                    frozen[task],
                 )
         else:
             arm = role[-1]

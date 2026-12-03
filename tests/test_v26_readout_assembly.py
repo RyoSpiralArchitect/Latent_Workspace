@@ -48,6 +48,108 @@ def test_forged_root_pin_or_child_length_is_an_error_not_a_readout(tmp_path):
         )
 
 
+@pytest.fixture(scope="module")
+def sentinel_capture():
+    """Only the completed original-host role and the independently pinned Phase A, no arms."""
+    root = (
+        ROOT
+        / "provenance/engineering/v26_passage_eval01_20261203/furnace/base_sentinel"
+        / "raw/base_sentinel"
+    )
+    role_sha = "03449d5fc69ec763f681d1ab471fb1efd0ca6479d389107fa562a842da09b2a1"
+    end = json.loads(a.checked_file(root / "FINISHED.json", role_sha))
+    receipt = json.loads(a.bound(root, end, "SENTINEL.json"))
+    frozen = a.rd.load_phase_a(a.rd.PHASE_A)
+    return {
+        t: (a.bound(root, end, f"sentinel_{t}.jsonl"), receipt["tasks"][t], frozen[t])
+        for t in a.rd.TASKS
+    }
+
+
+def sentinel_stream(records):
+    from latent_workspace.execution import canonical
+
+    return b"".join(canonical(row).encode() + b"\n" for row in records)
+
+
+@pytest.mark.parametrize("task", ["boolq", "squad"])
+def test_sentinel_replay_binds_both_archives_and_sorts_by_key_not_row_order(sentinel_capture, task):
+    stream, receipt, frozen = sentinel_capture[task]
+    a.verify_sentinel_task(task, stream, receipt, frozen)
+    reversed_stream = sentinel_stream(reversed(a.rows(stream)))
+    a.verify_sentinel_task(
+        task, reversed_stream, {**receipt, "sha256": digest(reversed_stream)}, frozen
+    )
+
+
+@pytest.mark.parametrize("field", ["id", "route", "cut", "duplicate"])
+def test_sentinel_rejects_equally_large_alternative_even_with_rebound_receipt(
+    sentinel_capture, field
+):
+    from latent_workspace.execution import canonical, plan_hash
+
+    task = "boolq"
+    stream, receipt, frozen = sentinel_capture[task]
+    records = a.rows(stream)
+
+    def key(row):
+        return row["id"], row["route"], row["cut"]
+
+    selected = {key(r["actual"]) for r in records}
+    index = a.rd.pe.index(frozen)
+    i = next(i for i, r in enumerate(records) if r["actual"]["route"] == "right")
+    original = key(records[i]["actual"])
+    if field == "duplicate":
+        substitute = next(k for k in selected if k != original)
+    else:
+        j = ("id", "route", "cut").index(field)
+        substitute = next(
+            k
+            for k in index
+            if k not in selected and [n for n in range(3) if k[n] != original[n]] == [j]
+        )
+    row = index[substitute]
+    records[i] = dict(actual=row, match=True, reference_sha256=digest(canonical(row).encode()))
+    forged = sentinel_stream(records)
+    alternative = plan_hash(sorted((key(r["actual"]) for r in records), key=canonical))
+    assert alternative != receipt["selection_sha256"] and len(records) == receipt["cells"]
+    reason = "Unique sentinel" if field == "duplicate" else "Registered sentinel selection"
+    with pytest.raises(ValueError, match=reason):
+        a.verify_sentinel_task(
+            task,
+            forged,
+            {**receipt, "sha256": digest(forged), "selection_sha256": alternative},
+            frozen,
+        )
+
+
+@pytest.mark.parametrize(
+    "damage", ["receipt_selection", "missing_selection", "stream", "reference"]
+)
+def test_sentinel_rejects_tampered_receipts_or_rows(sentinel_capture, damage):
+    stream, saved, frozen = sentinel_capture["squad"]
+    receipt = dict(saved)
+    if damage == "receipt_selection":
+        receipt["selection_sha256"] = "0" * 64
+    elif damage == "missing_selection":
+        del receipt["selection_sha256"]
+    elif damage == "stream":
+        stream += b"\n"
+    else:
+        records = a.rows(stream)
+        records[0]["reference_sha256"] = "0" * 64
+        stream = sentinel_stream(records)
+        receipt["sha256"] = digest(stream)
+    reason = {
+        "receipt_selection": "Registered sentinel selection",
+        "missing_selection": "Registered sentinel selection",
+        "stream": "Sentinel stream receipt",
+        "reference": "Bitwise sentinel replay",
+    }[damage]
+    with pytest.raises(ValueError, match=reason):
+        a.verify_sentinel_task("squad", stream, receipt, frozen)
+
+
 def test_all_secondary_sources_and_paired_p_replay_are_required(tmp_path, monkeypatch):
     import v26_preservation_readout as pr
 
