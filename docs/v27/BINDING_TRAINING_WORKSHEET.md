@@ -89,14 +89,16 @@ norms and preclip norm/clip coefficient. Do not tune the dose after seeing outpu
   counts for edit role × layout × question wording × label; marginal balance
   does not show that the intended intersections exist. Mark a renaming of
   an old schema as such, not an unseen reasoning mechanism.
-- **Independent development.** Proposed start: two fresh, separately
-  authored relation families × eight source groups each; per group cross two
-  record sides, both questions, two orders of the object-to-owner statements
-  and independently two orders of the owner-to-code statements (16 cells).
-  This tests the first-mentioned owner vs last-mentioned value explanations
-  without changing the facts. Keep the two families visible, not 256
+- **Independent development.** The [frozen input bank and scorer](../../provenance/engineering/v27_binding_dev_bank_20261204/README.md)
+  implement two separately authored predicates (numbered revisions and permit/pass
+  intersections) × eight primary source groups each. Per group cross two
+  record sides, both questions, two orders of the source statements
+  and independently two orders of the evidence statements (16 cells).
+  This tests source-order and value-order shortcuts without changing the
+  underlying facts; the precise order interventions differ by family.
+  Keep the two families visible, not 256
   independent questions. Preflight inline solvability on a separate
-  calibration set; retain all frozen development rows even if hard.
+  calibration set (64 cells; distinct identities); retain all frozen development rows even if hard.
   Use the same body at both read routes, and original at both. With one
   deterministic greedy decode (no sampling, EOS or 24 generated tokens),
   this proposed primary panel would cost 256 replies per body/route,
@@ -116,8 +118,9 @@ norms and preclip norm/clip coefficient. Do not tune the dose after seeing outpu
   native diagonals. If estimates or ordinary behavior conflict, keep that
   uncertainty and pick a smaller diagnostic. No development count certifies
   general non-regression or release.
-- **Not yet implemented/admitted.** The real 32-group bank, independent
-  development families and exact full token ledger are not sealed. The
+- **Not yet implemented/admitted.** The development inputs, token checks and
+  offline scoring controls now replay; base and FT have not answered them.
+  The real 32-group training bank and exact full training token ledger are not sealed. The
   [old scheduler](../../src/latent_workspace/phase_b_schedule.py) treats non-D
   rows as CE; a separate X role/schema, exact masks, old-denominator parity,
   inactive-route gradient checks, reference gradient/restart tests on CPU/CUDA,
