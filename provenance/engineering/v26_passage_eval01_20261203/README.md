@@ -94,3 +94,16 @@ archived result without contacting the Furnace. Counts include paired repairs
 and losses, predicted yes by gold label, and the pre-existing ≤128 vs >128
 own-passage-token split. The same frozen model compared to itself and a mock
 always-yes response are controls for the reporting code, not model results.
+
+## Complete cut-4 passage role
+
+The [arm terminal](furnace/arm_A/raw/arm_A/FINISHED.json) closed successfully
+with all **7,000** greedy generations, exact native weight identity, and all
+four main/replication streams. [Transferred files](furnace/arm_A/TRANSFER.json)
+were matched to the on-host digests and the terminal manifest. On the separate
+replication panel, right vs wrong was **644/742 vs 365/742** correct for
+BoolQ, and **.4121 vs .0161** mean F1 on 1,000 SQuAD questions (containment
+872 vs 4, exact 80 vs 0). These are within-checkpoint endpoint contrasts, not
+an estimate of FT gain on the replication panel, which lacks corresponding
+original-model responses. [Replay](../v26_paired_read_boundary_20261203/replication.py)
+or inspect [the main generated-answer pairs](../v26_generation_delta_20261203/README.md).
