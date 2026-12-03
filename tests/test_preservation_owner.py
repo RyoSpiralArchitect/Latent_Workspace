@@ -407,3 +407,15 @@ result = update(owner, rows)
         )
         assert result.returncode == 0, result.stderr
     assert (tmp_path / "primary.json").read_bytes() == (tmp_path / "replay.json").read_bytes()
+
+
+def test_registered_reports_every_registered_row_not_only_eligible_ones(tmp_path):
+    """V26 owner v3 asks the bank about membership through this public check."""
+    owner, _, _ = fixture(tmp_path / "targets.safetensors")
+    bank = owner.preservation
+    assert bank.registered("a") and bank.registered("b")  # eligible
+    assert bank.registered("w")  # registered world row, no target
+    assert not bank.registered("unknown")
+    bank._integrity = "tampered"  # a changed registry fails closed before answering
+    with pytest.raises(ValueError, match="registry changed"):
+        bank.registered("a")

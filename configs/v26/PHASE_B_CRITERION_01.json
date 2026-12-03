@@ -1,0 +1,78 @@
+{
+  "schema": "ltws-v26-phase-b-criterion-01",
+  "frozen": "2026-12-01, before Phase A's per-item records or summary were opened; Phase A's raw/boolq/FINISHED.json existed, unread",
+  "code": "src/latent_workspace/depth_decision.py",
+  "current": 4,
+  "deeper_cuts": [
+    6,
+    8,
+    12,
+    16
+  ],
+  "shallower_cuts": [
+    2
+  ],
+  "items": "Phase A's full validation suite at all lengths: BoolQ 3,270, SQuAD 1,000",
+  "population": {
+    "boolq": {
+      "items": 3270,
+      "clusters": 2938
+    },
+    "squad": {
+      "items": 1000,
+      "clusters": 48
+    },
+    "source": "configs/v26/depth_sweep_20261201/MANIFEST.json audit"
+  },
+  "tasks": {
+    "boolq": {
+      "metric": "accuracy",
+      "format_alternative": null
+    },
+    "squad": {
+      "metric": "f1",
+      "format_alternative": "contains"
+    }
+  },
+  "scale": "G = inline - max(closed, latent_empty), frozen-host task means from Phase A; G = 1 and flag UNSCALED when not positive",
+  "bootstrap": {
+    "resamples": 10000,
+    "seed": 20261202,
+    "alpha": 0.05,
+    "clusters": {
+      "boolq": "passage group (sha256 of the passage)",
+      "squad": "article title"
+    }
+  },
+  "admissibility": {
+    "G0": "complete is true only if every training role FINISHED with cursors CE 20,860, P 16,763 and D as planned, replay_B was exact, and every readout role is complete; the readout's sealed summary computes it from sha-pinned receipts; an incomplete arm needs no other field",
+    "G1": "for both tasks, the lower bound of the arm's own content (right - wrong at its cut) is above zero",
+    "G2": "right@own outputs are not degenerate (degeneracy limits)"
+  },
+  "non_inferiority_margin": 0.1,
+  "gain_path": {
+    "enabled": true,
+    "max_endpoint_loss": 0.25,
+    "min_content_gain_lower": 0.0
+  },
+  "degeneracy": {
+    "boolq_max_single_label_share": 0.95,
+    "squad_max_empty_share": 0.05,
+    "squad_max_modal_answer_share": 0.05
+  },
+  "replication": "Train-split panel (fresh items in their own id namespace, disjoint from Phase A's), scored right and wrong at each arm's own cut, scaled by the main G. For b = 2 its SQuAD superiority is part of the verdict (b was selected on Phase A's SQuAD items). Otherwise it only raises NOT_REPLICATED, and only when it contradicts the verdict code: B_NON_INFERIOR, a panel endpoint or content upper bound below -margin; B_BY_GAIN, a panel endpoint upper bound below -max_endpoint_loss (the panel cannot test a gain); B_MORE_DETAIL, a panel BoolQ endpoint or content upper bound below -margin; A, the panel passes the step B needed",
+  "flags": {
+    "world_dominance_ratio": 2.0,
+    "anchor_drift": 0.25,
+    "power_max_half_width": 0.1,
+    "preservation": {
+      "mmlu570_max_net_loss": 6,
+      "mmlu_pro280_direct_max_net_loss": 8,
+      "free_generation_eos_drop": 3,
+      "p_bank_kl_max": 0.1
+    }
+  },
+  "preservation_veto": false,
+  "verdict": "(winner, code); FORMAT_SENSITIVE compares the pair",
+  "scope": "Development evidence on validation items exposed by Phase A, one training trajectory per arm; FAIL / winner:none / non_regression NOT_ESTABLISHED are unchanged"
+}

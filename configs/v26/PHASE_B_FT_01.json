@@ -1,0 +1,343 @@
+{
+ "schema": "ltws-v26-phase-b-ft-01",
+ "design": "docs/v26/PHASE_B.md",
+ "pass_status": "V26_PHASE_B_ARMS_32_EACH_COMPLETE_NOT_QUALITY",
+ "checks_pass_status": "V26_PHASE_B_CHECKS_COMPLETE_NOT_TRAINING",
+ "no_retry": true,
+ "reference_plan": "configs/v22/FULL_FT_RECOVERY_01.json",
+ "reference_plan_sha256": "08eed8cc63138916302830f549d4cb4320c9c9493ca2e91a6c80b271cd1244ec",
+ "preservation_plan": "configs/v23/PRESERVATION_FT_01.json",
+ "preservation_plan_sha256": "0e175eeaffe2bfc1dd7de4fe32616b51768aa83caadd54023d1a4a9d600c28ed",
+ "phase_a": {
+  "plan": "configs/v26/DEPTH_SWEEP_01.json",
+  "plan_sha256": "a58e677c84a22f6b96be838e754ee845995fe21a434d57596fc6bd8ebab573b2",
+  "terminal": "provenance/pilots/v26_depth_sweep01_20261201/furnace/raw/FINISHED.json",
+  "terminal_sha256": "433d1f3a6710ff7c453cee1e98d32d70a4fa01f267326b3ecbe540b906911c64",
+  "terminal_status": "V26_DEPTH_SWEEP_COMPLETE_NOT_TRAINING_OR_RELEASE",
+  "branch_a": 4,
+  "branch_b": 8
+ },
+ "criterion": {
+  "path": "configs/v26/PHASE_B_CRITERION_01.json",
+  "sha256": "6db9dd93a7738ddcf6fbae45ebbd1bd367a1f8d68fd3ff9480db45c9648f4202"
+ },
+ "arms": {
+  "A": {
+   "cut": 4,
+   "checkpoint": "arm_A_step32.pt"
+  },
+  "B": {
+   "cut": 8,
+   "checkpoint": "arm_B_step32.pt"
+  }
+ },
+ "arm_order": [
+  "A",
+  "B"
+ ],
+ "objective_schema": "ltws-native-ce-preservation-distillation-kl-v1",
+ "coefficients": {
+  "preservation": 1.0,
+  "distillation": 1.0
+ },
+ "initialization": "Both arms and every canary start at the pinned original Mistral, seed 47, CPU FP32 masters; no canary, V22 or V23 weights are inherited.",
+ "training_updates_per_arm": 32,
+ "training_rows_per_arm": 2259,
+ "training_ce_tokens_per_arm": 20860,
+ "training_preservation_tokens": 16763,
+ "canary_preservation_tokens": 2218,
+ "canary_updates": 2,
+ "replay_updates": 1,
+ "d_rows_per_window": {
+  "boolq": 24,
+  "squad": 24
+ },
+ "canary_d_rows_per_window": {
+  "boolq": 1,
+  "squad": 1
+ },
+ "registered_rows": 728,
+ "teacher_rows": 89,
+ "teacher_positions": 18727,
+ "teacher_tensor_bytes": 2454585344,
+ "target_file_max_bytes": 2684354560,
+ "teacher_policy": "Pinned original Mistral BF16 eager eval; complete identical no-memory English train contexts; FP32 full-vocabulary log_softmax at every active causal target; same-weight train-mode forward sentinels on all 89 rows; no sampling or teacher-generated text.",
+ "distillation_teacher_policy": "Pinned original Mistral BF16 eager eval on CUDA; the V26 Phase B inline teacher rows (Phase A's inline prompt, then the gold answer and EOS, no memory) of every D-train, D-dev and canary pair; FP32 full-vocabulary log_softmax at every answer position; same-weight train-mode forward sentinels on every row, each required bitwise; no sampling or teacher-generated text.",
+ "distillation_max_bytes": 2147483648,
+ "distillation_target_file_max_bytes": 2415919104,
+ "vocabulary": 32768,
+ "target_dtype": "float32",
+ "temperature": 1.0,
+ "teacher_device": "cuda",
+ "sentinels": "bitwise_required",
+ "gap_cuts": [
+  0,
+  2,
+  4,
+  6,
+  8,
+  12,
+  16
+ ],
+ "v23_canary_reference": {
+  "path": "provenance/engineering/v23_preservation_ft01_20261022/furnace/raw/canary/step1.json",
+  "sha256": "81e218231e490f8e04ee314811d46e54261d7f7a4481a0d425e205c66bde9c44"
+ },
+ "v23_teacher_reference": {
+  "path": "provenance/engineering/v23_preservation_ft01_20261022/furnace/raw/teacher/TEACHER_TARGETS.json",
+  "sha256": "0e7abdac8c72cd33a49ccdb9e422b2b5a32d0095a7dd509d6c94d80eb0e4705b"
+ },
+ "checkpoint_names": [
+  "canary_B_step1.pt",
+  "arm_A_step32.pt",
+  "arm_B_step32.pt"
+ ],
+ "checkpoint_max_bytes": 30064771072,
+ "write_reserve_bytes": 34359738368,
+ "contention_reserve_bytes": 7516192768,
+ "admission_forecast_bytes": {
+  "teacher": 46976204800,
+  "canary_A": 41875931136,
+  "canary_B": 41875931136,
+  "replay_B": 7516192768,
+  "arm_A": 71940702208,
+  "arm_B": 41875931136
+ },
+ "admission": {
+  "peak_cuda_reserved_max_bytes": 32749125632,
+  "time_limit_seconds": 11520,
+  "time_overhead_seconds": 600,
+  "time_rows_per_arm": 2259,
+  "time_updates_per_arm": 32,
+  "row_seconds": "mean row_seconds over the canary's step-2 rows at that cut (canary_A for cut 4, canary_B for cut 8); row_seconds = guard before + accumulate + spill boundary + receipt write + guard spilled, excluding the canary-only accumulated-gradient hash",
+  "step_seconds": "max step_seconds over the canary's two updates at that cut (guard before_update through guard complete)"
+ },
+ "resources": {
+  "admission_free_gib": 31,
+  "allocator_cap_gib": 30.5,
+  "abort_free_gib": 0.75,
+  "host_admission_available_gib": 100,
+  "host_abort_available_gib": 24,
+  "disk_free_gib": 50,
+  "max_elapsed_seconds": 14400,
+  "cpu_threads": 2
+ },
+ "rows": {
+  "schema": "ltws-v26-phase-b-rows-recipe-01",
+  "tokenizer_plan": "configs/v22/FULL_FT_RECOVERY_01.json",
+  "expected_runtime": {
+   "python": "3.12.14",
+   "transformers": "5.15.0"
+  },
+  "train": {
+   "boolq": {
+    "path": "/home/ryospiralarchitect/spiralreality/SpiralReality/latent-v26-data01-20261201/boolq_train.jsonl",
+    "sha256": "1e22c024d1dce981a007bd5917f53b1f8ac9f385d56bb84987d56a9705d9dc7e",
+    "bytes": 6349485,
+    "rows": 9427,
+    "dataset": "google/boolq",
+    "revision": "35b264d03638db9f4ce671b711558bf7ff0f80d5",
+    "split": "train",
+    "license": "cc-by-sa-3.0"
+   },
+   "squad": {
+    "path": "/home/ryospiralarchitect/spiralreality/SpiralReality/latent-v26-data01-20261201/squad_v1_train.jsonl",
+    "sha256": "bca6fab7b62639f645ffedcebc61367066844e2ef27c7969a26ee6e0a961790d",
+    "bytes": 82970240,
+    "rows": 87599,
+    "dataset": "rajpurkar/squad",
+    "config": "plain_text",
+    "revision": "7b6d24c440a36b6815f21b70d25016731768db1f",
+    "split": "train",
+    "license": "cc-by-sa-4.0"
+   },
+   "export": {
+    "path": "scripts/export_v26_train.py",
+    "sha256": "1659854fd7f4241cf4267fd34f7e561ee12321ab6ba572852a34fcd302092fe7"
+   }
+  },
+  "validation_plan": "configs/v26/DEPTH_SWEEP_01.json",
+  "validation_plan_sha256": "a58e677c84a22f6b96be838e754ee845995fe21a434d57596fc6bd8ebab573b2",
+  "mmlu570": {
+   "path": "configs/v16/population_20261015/mmlu.json",
+   "sha256": "e4a12c6749e8c691b63a6e2ddc2f097ff9346694145c1e884433751046254ce9",
+   "items": 570
+  },
+  "mmlu_pro280": {
+   "path": "configs/v23/mmlu_pro01_20261022/PANEL.json.gz",
+   "sha256": "ae7e7457f82f8f903be3dcbab6c3a93b1ef0eef86c0128911e8be49122de887b",
+   "items": 280
+  },
+  "references": {
+   "boolq": [
+    "boolq_validation",
+    "squad_validation_contexts",
+    "squad_train_contexts",
+    "mmlu570",
+    "mmlu_pro280"
+   ],
+   "squad": [
+    "boolq_validation",
+    "squad_validation_contexts",
+    "boolq_train_passages",
+    "mmlu570",
+    "mmlu_pro280"
+   ]
+  },
+  "reference_texts": {
+   "boolq_validation": "every row's passage, then every row's question",
+   "squad_validation_contexts": "every row's context",
+   "squad_train_contexts": "every SQuAD train row's context",
+   "boolq_train_passages": "every BoolQ train row's passage",
+   "mmlu570": "every item's question, then every item's question + '\\n' + '\\n'.join(choices)",
+   "mmlu_pro280": "every row's question, then every row's question + '\\n' + '\\n'.join(options)"
+  },
+  "groups": {
+   "boolq": "contamination.passage_groups(passages)",
+   "squad": "contamination.article_groups(titles, contexts)"
+  },
+  "members": {
+   "boolq": [
+    "passage",
+    "question"
+   ],
+   "squad": [
+    "context",
+    "question"
+   ]
+  },
+  "ids": {
+   "boolq": "boolq-train:{index}",
+   "squad": "squad-train:{id}"
+  },
+  "rank_prefixes": {
+   "question": "v26-phaseb-question:",
+   "select": "v26-phaseb-select:",
+   "panel": "v26-phaseb-panel:"
+  },
+  "partition_prefix": "v26-phaseb-part:",
+  "bounds": {
+   "max_memory_tokens": 128,
+   "max_query_tokens": 256
+  },
+  "panel_bounds": {
+   "max_memory_tokens": 1536,
+   "max_query_tokens": 1792
+  },
+  "squad_answer_tokens": 15,
+  "squad_golds": 1,
+  "counts": {
+   "d_train": {
+    "boolq": 768,
+    "squad": 768
+   },
+   "d_dev": {
+    "boolq": 128,
+    "squad": 128
+   },
+   "canary": {
+    "boolq": 2,
+    "squad": 2
+   }
+  },
+  "canary_rule": [
+   "longest_memory",
+   "longest_answer"
+  ],
+  "panel": {
+   "boolq": "all",
+   "squad": 1000
+  },
+  "bank_order": [
+   "d_train:boolq",
+   "d_train:squad",
+   "d_dev:boolq",
+   "d_dev:squad",
+   "canary:boolq",
+   "canary:squad"
+  ],
+  "vocabulary": 32768
+ },
+ "rows_bundle": "/home/ryospiralarchitect/spiralreality/SpiralReality/latent-v26-phaseb-rows01-20261202",
+ "rows_manifest": "configs/v26/phase_b_rows_20261202/MANIFEST.json",
+ "prepared": {
+  "rows_manifest_sha256": "cff8fb41569fb62988d9f2210481f9c7b91159087028ac884e6d0e7a3f50f80a",
+  "pairs_sha256": "274c64e3f1fb1ecafdbaf25a513261c8e94a69aa63f40dfaa715e941d7726bde",
+  "distillation_registry_sha256": "60ec2b946baa6e92572c05fc276cfdb4edaff7354dc6ffeda01ecdcf2ec92a3d",
+  "distillation_rows": 1796,
+  "distillation_positions": 6769,
+  "distillation_tensor_bytes": 887226368,
+  "training_distillation_positions": 5755,
+  "canary_distillation_positions": 24,
+  "guard_sha256": {
+   "boolq": "0ffd7021daf4a6aa30a6c42ad7f5d6b1a9c2f88c1938e6aa37cafad36bebae61",
+   "squad": "e9b01020fba06c56f8c6b3b7f716b55a1cd34779f0545f722e086ae371ebe247"
+  },
+  "panel_items": {
+   "boolq": 742,
+   "squad": 1000
+  }
+ },
+ "output_root": "/home/ryospiralarchitect/spiralreality/SpiralReality/latent-v26-phase-b01-20261202",
+ "worktree": "/home/ryospiralarchitect/spiralreality/SpiralReality/worktrees/latent-v26-phase-b01-20261202",
+ "canary_retirement": {
+  "status": "SPENT_CANARY_RETIRED_AFTER_EXACT_REPLAY",
+  "checkpoint": "canary_B_step1.pt",
+  "file": "CANARY_RETIREMENT.json"
+ },
+ "qualification_devices": [
+  "cpu",
+  "cuda"
+ ],
+ "qualification_device_env": "LTWS_TEST_DEVICE",
+ "qualification_cpu_mkldnn_enabled": false,
+ "scratch_cpu_sdpa_backend": "math",
+ "qualification_gpu_limit_gib": 4,
+ "qualification_wall_seconds": 900,
+ "qualification_cases": 1282,
+ "qualification_test_files": [
+  "tests/test_native_memory.py",
+  "tests/test_native_owner.py",
+  "tests/test_latent_workspace_stack.py",
+  "tests/test_latent_workspace_package.py",
+  "tests/test_latent_workspace_ladder.py",
+  "tests/test_latent_workspace_availability.py",
+  "tests/test_latent_workspace_execution.py",
+  "tests/test_architecture_rules.py",
+  "tests/test_v20_a5_stable_route.py",
+  "tests/test_native_7b_canary.py",
+  "tests/test_native_7b_identity_recovery.py",
+  "tests/test_v22_data.py",
+  "tests/test_v22_full_ft.py",
+  "tests/test_native_cuda_cache.py",
+  "tests/test_v22_recovery01.py",
+  "tests/test_preservation_binding.py",
+  "tests/test_preservation_owner.py",
+  "tests/test_objective_audit.py",
+  "tests/test_v23_preservation_ft.py",
+  "tests/test_native_evaluation.py",
+  "tests/test_natural_memory.py",
+  "tests/test_native_snapshot_admission.py",
+  "tests/test_qualification_isolation.py",
+  "tests/test_qualification_observer.py",
+  "tests/test_phase_b_rows.py",
+  "tests/test_contamination.py",
+  "tests/test_teacher_targets.py",
+  "tests/test_distillation_targets.py",
+  "tests/test_distillation_owner.py",
+  "tests/test_phase_b_schedule.py",
+  "tests/test_depth_decision.py",
+  "tests/test_phase_b_evidence.py",
+  "tests/test_v26_phase_b_rows_prep.py",
+  "tests/test_v26_phase_b.py"
+ ],
+ "new_sequences": 0,
+ "judge_calls": 0,
+ "weight_deletions": 0,
+ "old_expression_gate": "FAIL",
+ "winner": "none",
+ "non_regression": "NOT_ESTABLISHED",
+ "world_gradient_share": "The criterion's WORLD_DOMINANCE input, per arm over its 32 training windows: the sum of native_grad_l2 squared over the V22 world rows divided by the sum of native_grad_l2 squared over all 2,259 training rows (world, P-eligible CE and KL-only D), each sum by math.fsum. native_grad_l2 is the v3 owner's FP32 L2 norm of one row's native gradient before spill, read from the arm's step1.json to step32.json row receipts. World rows are the CE rows with kl_sum null, since every instruction, prose and code row is P-eligible; the training summary checks this against the row and token census (4,097 world CE tokens) and reports every role's share per arm.",
+ "storage_policy": "Checks: teacher writes the P and D bodies and canary_B saves one bounded 28-GiB canary under the 32-GiB real-write reserve; reads and payload hashes forecast 0; every role admission adds a 7-GiB contention reserve; the 50-GiB floor and the 32+24-GiB host snapshot envelope are unchanged. Training is gated on exact replay, a passing checks summary and a separate published canary retirement; arm_A admits 32+28+7 GiB above the floor. No auto-delete.",
+ "scope": "CPU then CUDA tiny qualification; cut-independent teacher (P and D banks, bitwise sentinels, per-cut D gap); canary_A at cut 4 (no save), canary_B at cut 8 (save step 1), fresh-process replay_B; gate; arm_A then arm_B, 32 updates each from the original host. No generation, judge, retry, deletion or release. Training completion is not quality."
+}

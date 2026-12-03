@@ -1,0 +1,438 @@
+{
+  "articles": 48,
+  "base_sha256": {
+    "squad_right": "b8a6e91ce156da19f71461c7abcfdf2834140f6afa2d9f48ef09f1d283651531",
+    "squad_wrong": "6cfb4d63231be9e9725966e546db0272a384841c9115b7f5d3ca4c3e2c5e846d"
+  },
+  "contrast_deltas": {
+    "closed": {
+      "contains": 111,
+      "exact": 20,
+      "f1": 0.0497525058988538
+    },
+    "inline": {
+      "contains": 92,
+      "exact": -27,
+      "f1": 0.03255413924779205
+    },
+    "latent_empty": {
+      "contains": 102,
+      "exact": 54,
+      "f1": 0.07620121694432908
+    },
+    "wrong": {
+      "contains": 222,
+      "exact": 59,
+      "f1": 0.14711884384242438
+    }
+  },
+  "cut": 8,
+  "literals": {
+    "right_embedded_to_exact": {
+      "article": "Chloroplast",
+      "base": "Starch-storing amyloplasts, not chloroplasts.",
+      "base_stop": "eos",
+      "golds": [
+        "the formation of starch-storing amyloplasts",
+        "amyloplasts",
+        "starch-storing amyloplasts"
+      ],
+      "n": 53,
+      "selection": "squad:57297725af94a219006aa49e",
+      "trained": "Starch-storing amyloplasts",
+      "trained_stop": "eos"
+    },
+    "right_exact_to_no_gold": {
+      "n": 0,
+      "selection": null
+    },
+    "right_new_loss_of_containment": {
+      "article": "Rhine",
+      "base": "The Rhine encounters its tributary the Neckar near Heidelberg, Germany.",
+      "base_stop": "eos",
+      "golds": [
+        "Germany",
+        "Germany",
+        "Germany"
+      ],
+      "n": 25,
+      "selection": "squad:572f65e9b2c2fd14005680cc",
+      "trained": "The Rhine encounters the Neckar in the passage.",
+      "trained_stop": "eos"
+    },
+    "right_no_gold_to_exact": {
+      "article": "Southern_California",
+      "base": "Sprawling (or vast)",
+      "base_stop": "eos",
+      "golds": [
+        "suburban",
+        "suburban",
+        "suburban communities and use of automobiles and highways"
+      ],
+      "n": 12,
+      "selection": "squad:5705f7c875f01819005e77de",
+      "trained": "Suburban",
+      "trained_stop": "eos"
+    },
+    "wrong_new_literal_missing_info_cue": {
+      "article": "Fresno,_California",
+      "base": "The Alta Vista Tract was mapped by John Muir.",
+      "base_stop": "eos",
+      "golds": [
+        "William Stranahan",
+        "William Stranahan",
+        "William Stranahan"
+      ],
+      "n": 431,
+      "selection": "squad:5725ec8289a1e219009ac0af",
+      "trained": "The passage does not provide information about who mapped the Alta Vista Tract.",
+      "trained_stop": "eos"
+    }
+  },
+  "main_generations_per_model": 5000,
+  "n": 1000,
+  "original_main_input_sha256": "1d3ed93ba5ca1cca7ffd2af3a633e9af314d4d009670e6ace53570fc659ee30f",
+  "routes": {
+    "closed": {
+      "article_mean_f1_delta_positive_negative_zero": [
+        41,
+        7,
+        0
+      ],
+      "base": {
+        "cap": 83,
+        "contains": 205,
+        "embedded": 183,
+        "empty": 0,
+        "eos": 917,
+        "exact": 22,
+        "f1": 0.16102326262019173,
+        "literal_missing_info_cue": 18,
+        "mean_first_line_words": 10.495,
+        "mean_generated_tokens": 17.712,
+        "n": 1000
+      },
+      "format_state_transitions": {
+        "embedded->embedded": 129,
+        "embedded->exact": 35,
+        "embedded->no_gold": 19,
+        "exact->embedded": 1,
+        "exact->exact": 21,
+        "no_gold->embedded": 8,
+        "no_gold->exact": 3,
+        "no_gold->no_gold": 784
+      },
+      "identical_decoded_text": 276,
+      "identical_normalized_first_line": 297,
+      "identical_token_sequence": 275,
+      "literal_surface_gold_first_line": {
+        "base": 9,
+        "trained": 34
+      },
+      "lost_contains_with_trained_cue": 0.0,
+      "paired": {
+        "contains": {
+          "better": 11,
+          "equal": 970,
+          "worse": 19
+        },
+        "exact": {
+          "better": 38,
+          "equal": 961,
+          "worse": 1
+        },
+        "f1": {
+          "better": 246,
+          "equal": 652,
+          "worse": 102
+        }
+      },
+      "trained": {
+        "cap": 11,
+        "contains": 197,
+        "embedded": 138,
+        "empty": 0,
+        "eos": 989,
+        "exact": 59,
+        "f1": 0.2002119952468672,
+        "literal_missing_info_cue": 12,
+        "mean_first_line_words": 7.584,
+        "mean_generated_tokens": 13.312,
+        "n": 1000
+      }
+    },
+    "inline": {
+      "article_mean_f1_delta_positive_negative_zero": [
+        43,
+        4,
+        1
+      ],
+      "base": {
+        "cap": 35,
+        "contains": 920,
+        "embedded": 774,
+        "empty": 0,
+        "eos": 965,
+        "exact": 146,
+        "f1": 0.5058095058694319,
+        "literal_missing_info_cue": 4,
+        "mean_first_line_words": 9.247,
+        "mean_generated_tokens": 15.616,
+        "n": 1000
+      },
+      "format_state_transitions": {
+        "embedded->embedded": 678,
+        "embedded->exact": 86,
+        "embedded->no_gold": 10,
+        "exact->embedded": 6,
+        "exact->exact": 139,
+        "exact->no_gold": 1,
+        "no_gold->embedded": 17,
+        "no_gold->exact": 5,
+        "no_gold->no_gold": 58
+      },
+      "identical_decoded_text": 609,
+      "identical_normalized_first_line": 652,
+      "identical_token_sequence": 609,
+      "literal_surface_gold_first_line": {
+        "base": 97,
+        "trained": 155
+      },
+      "lost_contains_with_trained_cue": 1.0,
+      "paired": {
+        "contains": {
+          "better": 22,
+          "equal": 967,
+          "worse": 11
+        },
+        "exact": {
+          "better": 91,
+          "equal": 902,
+          "worse": 7
+        },
+        "f1": {
+          "better": 232,
+          "equal": 684,
+          "worse": 84
+        }
+      },
+      "trained": {
+        "cap": 18,
+        "contains": 931,
+        "embedded": 701,
+        "empty": 0,
+        "eos": 982,
+        "exact": 230,
+        "f1": 0.5621966051471691,
+        "literal_missing_info_cue": 1,
+        "mean_first_line_words": 8.348,
+        "mean_generated_tokens": 14.083,
+        "n": 1000
+      }
+    },
+    "latent_empty": {
+      "article_mean_f1_delta_positive_negative_zero": [
+        30,
+        18,
+        0
+      ],
+      "base": {
+        "cap": 164,
+        "contains": 200,
+        "embedded": 197,
+        "empty": 0,
+        "eos": 836,
+        "exact": 3,
+        "f1": 0.12588328384021688,
+        "literal_missing_info_cue": 35,
+        "mean_first_line_words": 12.797,
+        "mean_generated_tokens": 21.086,
+        "n": 1000
+      },
+      "format_state_transitions": {
+        "embedded->embedded": 166,
+        "embedded->exact": 3,
+        "embedded->no_gold": 28,
+        "exact->exact": 2,
+        "exact->no_gold": 1,
+        "no_gold->embedded": 29,
+        "no_gold->exact": 1,
+        "no_gold->no_gold": 770
+      },
+      "identical_decoded_text": 231,
+      "identical_normalized_first_line": 245,
+      "identical_token_sequence": 231,
+      "literal_surface_gold_first_line": {
+        "base": 0,
+        "trained": 3
+      },
+      "lost_contains_with_trained_cue": 0.0,
+      "paired": {
+        "contains": {
+          "better": 30,
+          "equal": 941,
+          "worse": 29
+        },
+        "exact": {
+          "better": 4,
+          "equal": 995,
+          "worse": 1
+        },
+        "f1": {
+          "better": 239,
+          "equal": 624,
+          "worse": 137
+        }
+      },
+      "trained": {
+        "cap": 14,
+        "contains": 201,
+        "embedded": 195,
+        "empty": 0,
+        "eos": 986,
+        "exact": 6,
+        "f1": 0.13862330542141707,
+        "literal_missing_info_cue": 19,
+        "mean_first_line_words": 10.688,
+        "mean_generated_tokens": 17.222,
+        "n": 1000
+      }
+    },
+    "right": {
+      "article_mean_f1_delta_positive_negative_zero": [
+        43,
+        5,
+        0
+      ],
+      "base": {
+        "cap": 81,
+        "contains": 797,
+        "embedded": 772,
+        "empty": 0,
+        "eos": 919,
+        "exact": 25,
+        "f1": 0.35877514617122375,
+        "literal_missing_info_cue": 24,
+        "mean_first_line_words": 11.615,
+        "mean_generated_tokens": 19.025,
+        "n": 1000
+      },
+      "format_state_transitions": {
+        "embedded->embedded": 694,
+        "embedded->exact": 53,
+        "embedded->no_gold": 25,
+        "exact->embedded": 8,
+        "exact->exact": 17,
+        "no_gold->embedded": 116,
+        "no_gold->exact": 12,
+        "no_gold->no_gold": 75
+      },
+      "identical_decoded_text": 293,
+      "identical_normalized_first_line": 312,
+      "identical_token_sequence": 293,
+      "literal_surface_gold_first_line": {
+        "base": 17,
+        "trained": 53
+      },
+      "lost_contains_with_trained_cue": 1.0,
+      "paired": {
+        "contains": {
+          "better": 128,
+          "equal": 847,
+          "worse": 25
+        },
+        "exact": {
+          "better": 65,
+          "equal": 927,
+          "worse": 8
+        },
+        "f1": {
+          "better": 452,
+          "equal": 385,
+          "worse": 163
+        }
+      },
+      "trained": {
+        "cap": 31,
+        "contains": 900,
+        "embedded": 818,
+        "empty": 0,
+        "eos": 969,
+        "exact": 82,
+        "f1": 0.447716384696753,
+        "literal_missing_info_cue": 4,
+        "mean_first_line_words": 10.2,
+        "mean_generated_tokens": 16.821,
+        "n": 1000
+      }
+    },
+    "wrong": {
+      "article_mean_f1_delta_positive_negative_zero": [
+        2,
+        46,
+        0
+      ],
+      "base": {
+        "cap": 126,
+        "contains": 149,
+        "embedded": 146,
+        "empty": 0,
+        "eos": 874,
+        "exact": 3,
+        "f1": 0.1024300796798377,
+        "literal_missing_info_cue": 263,
+        "mean_first_line_words": 13.733,
+        "mean_generated_tokens": 20.769,
+        "n": 1000
+      },
+      "format_state_transitions": {
+        "embedded->embedded": 25,
+        "embedded->no_gold": 121,
+        "exact->exact": 1,
+        "exact->no_gold": 2,
+        "no_gold->embedded": 4,
+        "no_gold->no_gold": 847
+      },
+      "identical_decoded_text": 62,
+      "identical_normalized_first_line": 67,
+      "identical_token_sequence": 62,
+      "literal_surface_gold_first_line": {
+        "base": 1,
+        "trained": 0
+      },
+      "lost_contains_with_trained_cue": 87.0,
+      "paired": {
+        "contains": {
+          "better": 4,
+          "equal": 873,
+          "worse": 123
+        },
+        "exact": {
+          "better": 0,
+          "equal": 998,
+          "worse": 2
+        },
+        "f1": {
+          "better": 93,
+          "equal": 566,
+          "worse": 341
+        }
+      },
+      "trained": {
+        "cap": 79,
+        "contains": 30,
+        "embedded": 29,
+        "empty": 0,
+        "eos": 921,
+        "exact": 1,
+        "f1": 0.04425247436294258,
+        "literal_missing_info_cue": 658,
+        "mean_first_line_words": 14.041,
+        "mean_generated_tokens": 19.599,
+        "n": 1000
+      }
+    }
+  },
+  "status": "CLOSED_MAIN_SQUAD_ONLY_DESCRIPTIVE_NOT_G0",
+  "trained_uncompressed_sha256": "4caea748b8eff77030bf1947944234cedc7e4b45ba48328d4885d09ecca8e917"
+}
