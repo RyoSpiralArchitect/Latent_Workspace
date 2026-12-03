@@ -34,6 +34,18 @@ correct, wrong and empty both incorrect,” 509 became 519 (120 items gained
 the pattern; 110 lost it). This does not establish that the model checks
 whether a passage is relevant or understands an edited fact.
 
+As a **post-hoc diagnostic** (no fitted threshold), rank the questions by
+the recorded Yes-minus-No logit. AUROC is the fraction of gold-Yes/gold-No
+pairs in the right order, counting ties as half. On right passages it rose
+from .9027 to .9202; on wrong passages it fell from .6823 to .6431; on
+empty Workspace it changed from .7280 to .7345. A single uniform shift of
+the decision threshold would leave these rankings unchanged. It therefore
+does not fully explain the distractor behavior, even though No became much
+more frequent. These are descriptive within-panel estimates, not
+confidence bounds or new acceptance thresholds. [Raw-logit audit](margin_audit.py)
+(`python3 margin_audit.py A`); all 14 route/model rank statistics were also
+recomputed independently with a separate implementation.
+
 In the pre-existing length split the absolute right-route improvement was
 +36/1,685 for passages of at most 128 tokens and +7/1,585 above that length;
 length is not isolated from item difficulty. At the crossed read position
