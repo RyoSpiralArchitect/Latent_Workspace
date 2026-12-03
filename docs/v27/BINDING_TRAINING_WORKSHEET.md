@@ -6,6 +6,10 @@ Choose it only if the closed diagnostics show a reproducible identity-selection
 failure through Workspace while the same problem is solvable inline. If inline
 also fails, fix the assay first. If only abstention or spelling fails, this is
 not the first treatment. Do not start or repeat a run from this document.
+The [reviewed calibration and post-FT decision plan](BINDING_CALIBRATION_DECISION.md)
+supersedes the old bank-only branching advice below: the 1,536-response panel
+still measures exact answers, but its shortcuts make it insufficient as a
+binding endpoint. The separate controls and fresh D panel are proposals only.
 
 ## Why not train the question encoder alone?
 

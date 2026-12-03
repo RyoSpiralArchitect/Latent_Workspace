@@ -141,7 +141,9 @@ repeatable pattern, not a universal numeric pass mark:
 
 The [binding training worksheet](BINDING_TRAINING_WORKSHEET.md) gives the
 two-case W/Q/R evidence, a proposed window-level dose and held-out endpoints.
-It is not a launch plan.
+The [reviewed decision plan](BINDING_CALIBRATION_DECISION.md) specifies the
+direct-read controls, shortcut-breaking pairs and untouched post-FT groups
+needed to interpret those endpoints. Neither document is a launch plan.
 
 **Concrete comparison for the binding branch only.** Both arms start from
 the same original Mistral and one justified, fixed cut; use the same data
