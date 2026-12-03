@@ -51,4 +51,3 @@ confirms both exact files were deleted after ledger commit
 [DELETED_0](DELETED_0.json) / [DELETED_1](DELETED_1.json) name each file.
 Both bodies were rehashed again before either was deleted. Free disk rose
 from 75.48 to 129.51 GiB (filesystem snapshots, not a quota).
-
