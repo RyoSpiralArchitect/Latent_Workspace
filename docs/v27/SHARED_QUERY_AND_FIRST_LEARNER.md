@@ -139,6 +139,10 @@ repeatable pattern, not a universal numeric pass mark:
 | Names are mostly already there but instruction-dependent output boundaries fail | Try extract-only vs explain on the same facts and preserve ordinary writing. Do not globally shorten responses. |
 | Ordinary reasoning/writing shows a recurring loss or directions disagree across families | Inspect the lost cases and literal matched outputs first; allow a smaller independent development check. Missing roles are missing, not negative evidence. |
 
+The [binding training worksheet](BINDING_TRAINING_WORKSHEET.md) gives the
+two-case W/Q/R evidence, a proposed window-level dose and held-out endpoints.
+It is not a launch plan.
+
 **Concrete comparison for the binding branch only.** Both arms start from
 the same original Mistral and one justified, fixed cut; use the same data
 splits, seed, row order, optimizer, updates, answer strings/EOS and per-window
