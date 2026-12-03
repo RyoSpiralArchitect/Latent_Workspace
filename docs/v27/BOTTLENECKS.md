@@ -21,6 +21,12 @@ This is a research target, not a new V26 gate or authority to train.
 
 ## Discriminating tests before changing the learner
 
+The [shared-question design and first-learner decision](SHARED_QUERY_AND_FIRST_LEARNER.md)
+separates repairs where the original already mentioned the target from those
+where it did not. It works through how to test one record edit on three different
+questions, with a fixed cut and a separate check on when to abstain. The new
+gate-log example is a tokenizer-tested design, not a queued run or a result.
+
 The [closed world-bank pair analysis](../../provenance/engineering/v26_preservation_outcomes_20261203/WORLD_GROUPS.md)
 puts a number on the first distinction: the original, cut 4 and cut 8 got
 **both** answers on edited facts exactly right in 4, 11 and 6 of 16 groups
