@@ -13,7 +13,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "scripts"), str(ROOT / "src")]
 import run_v27_binding_calibration as guardrails  # noqa: E402
-import v27_single_inline_panel as panel  # noqa: E402
+import v27_single_inline_panel as default_panel  # noqa: E402
 from read_v27_single_inline import FINISHED, ORIGINAL_SHA  # noqa: E402
 from run_v27_binding_calibration import encoded, need, sha, write_new  # noqa: E402
 
@@ -22,10 +22,10 @@ SCIENTIFIC = FURNACE / "latent-v27-single-inline01-20261204"
 CHECKOUT = FURNACE / "worktrees/latent-v27-single-inline01-20261204"
 
 
-def source(commit):
+def source(commit, checkout=CHECKOUT):
     git = guardrails.git
     need(
-        ROOT == CHECKOUT == Path.cwd().resolve() == Path(git("rev-parse", "--show-toplevel")),
+        ROOT == checkout == Path.cwd().resolve() == Path(git("rev-parse", "--show-toplevel")),
         "isolated checkout",
     )
     need(
@@ -37,7 +37,7 @@ def source(commit):
     return git("rev-parse", "HEAD^{tree}")
 
 
-def tokenizer_check():
+def tokenizer_check(panel=default_panel):
     from huggingface_hub import snapshot_download
     from transformers import AutoTokenizer
 
@@ -64,7 +64,17 @@ def tokenizer_check():
     return snap, tok, rows
 
 
-def execute(commit, preflight):
+def execute(
+    commit,
+    preflight,
+    *,
+    panel=default_panel,
+    checkout=CHECKOUT,
+    output=SCIENTIFIC,
+    planned=64,
+    terminal=FINISHED,
+):
+    """Role entry points bind these constants in committed source; none are CLI overrides."""
     need(sys.flags.isolated and sys.dont_write_bytecode, "must use isolated launcher")
     os.environ.update(
         HF_HUB_OFFLINE="1",
@@ -73,10 +83,11 @@ def execute(commit, preflight):
         TOKENIZERS_PARALLELISM="false",
         CUBLAS_WORKSPACE_CONFIG=":4096:8",
     )
-    tree = source(commit)
+    tree = source(commit, checkout)
     if preflight:
         need(os.environ.get("CUDA_VISIBLE_DEVICES") == "", "preflight must hide GPU")
-        _, _, rows = tokenizer_check()
+        _, _, rows = tokenizer_check(panel)
+        need(len(rows) == planned, "whole fixed panel required")
         print(
             json.dumps(
                 dict(
@@ -90,7 +101,7 @@ def execute(commit, preflight):
             flush=True,
         )
         return
-    out = SCIENTIFIC
+    out = output
     need(out.resolve() == out and out.parent.is_dir(), "exact external output")
     out.mkdir(mode=0o700, exist_ok=False)
     clock = time.monotonic()
@@ -106,7 +117,7 @@ def execute(commit, preflight):
                 route="original_inline",
                 policy=panel.POLICY,
                 input_seal_sha256=seal,
-                planned=64,
+                planned=planned,
                 no_retry=True,
             ),
         )
@@ -118,7 +129,8 @@ def execute(commit, preflight):
         from latent_workspace.native_memory import NativeMemoryCausalLM
         from latent_workspace.optimizer_state import tree_hash
 
-        snap, tok, rows = tokenizer_check()
+        snap, tok, rows = tokenizer_check(panel)
+        need(len(rows) == planned, "whole fixed panel required")
         cfg = json.loads((ROOT / "configs/v27/DIAGNOSTIC_01.json").read_bytes())
         limits = cfg["resources"]
         runtime = dict(
@@ -211,14 +223,16 @@ def execute(commit, preflight):
                     print(f"single inline: {completed}/{len(rows)}", flush=True)
             guard("after_generation")
             after = tree_hash(model.state_dict())
-            need(before == after and completed == len(rows) == 64, "body or row census changed")
+            need(
+                before == after and completed == len(rows) == planned, "body or row census changed"
+            )
             guard("complete")
         write_new(out / "BODY.json", dict(before=before, after=after, equal=True))
-        need(source(commit) == tree, "end source")
+        need(source(commit, checkout) == tree, "end source")
         write_new(
             out / "FINISHED.json",
             dict(
-                status=FINISHED,
+                status=terminal,
                 source_commit=commit,
                 source_tree=tree,
                 route="original_inline",

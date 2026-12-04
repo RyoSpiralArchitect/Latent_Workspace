@@ -121,10 +121,22 @@ def lines(p):
     return [json.loads(s) for s in p.read_bytes().splitlines()]
 
 
-def replay(folder, tok, *, expected_terminal_sha256, source):
+def replay(
+    folder,
+    tok,
+    *,
+    expected_terminal_sha256,
+    source,
+    inputs=panel,
+    planned=64,
+    terminal=FINISHED,
+    report_fn=summarize,
+):
+    """Shared physical/token ledger audit; each entry point binds its panel and scoring function."""
     from run_v27_binding_calibration import GIB, REPO, REV
 
-    rows = panel.verified(tok)
+    rows = inputs.verified(tok)
+    need(len(rows) == planned, "prospective planned census")
     end_raw = (folder / "FINISHED.json").read_bytes()
     need(sha(end_raw) == expected_terminal_sha256, "independently recorded terminal SHA")
     end = json.loads(end_raw)
@@ -154,10 +166,10 @@ def replay(folder, tok, *, expected_terminal_sha256, source):
         "source lineage",
     )
     need(
-        start["policy"] == panel.POLICY
-        and start["input_seal_sha256"] == end["input_seal_sha256"] == sha(panel.PLAN.read_bytes())
-        and start["planned"] == end["completed"] == 64
-        and end["status"] == FINISHED
+        start["policy"] == inputs.POLICY
+        and start["input_seal_sha256"] == end["input_seal_sha256"] == sha(inputs.PLAN.read_bytes())
+        and start["planned"] == end["completed"] == planned
+        and end["status"] == terminal
         and start["route"] == end["route"] == "original_inline"
         and start["no_retry"] is True
         and end["updates"] == 0
@@ -171,7 +183,7 @@ def replay(folder, tok, *, expected_terminal_sha256, source):
     )
     obs = lines(folder / "ROWS.jsonl")
     need([o["id"] for o in obs] == [r["id"] for r in rows], "one ordered reply per cell")
-    report = summarize(rows, obs, tok)
+    report = report_fn(rows, obs, tok)
     need(
         not any(c["invalid"] or c["missing"] for c in report["counts"].values()),
         "invalid terminal row",
