@@ -33,3 +33,43 @@ The [prospective seal](../v27_binding_cd_seal_20261204/SEAL.json) is
 The [GPU-hidden tokenizer preflight](TOKENIZER_ONLY.json) verified both views
 of all 64 **old** calibration cells using the Furnace runtime, with no model
 load or scientific generation. It is not an A or B score.
+
+## Closed result: stage A completed; hold B
+
+After [reversible package-cache cleanup](../../inventory/v27_paddle_uv_cold_cache_20261204/README.md),
+all three resource floors passed. A single A process generated **64/64**
+greedy inline continuations on the original body. The locally recovered
+[terminal](furnace/A/FINISHED.json) matches the hash independently read
+on Furnace: `51a49bb836c132aa68012dedee12bf1f527d827f8afe587d4bc48cb9c4bccf07`.
+The [offline readout](A_REPORT.json) checked the full ledger, original tensor
+hash before/after, input and output IDs, 304 generation steps, stops, and
+resource/allocator samples. Executed source: `2ac49652c973504439a76d23a92f8b2a0fbfd169`,
+673 sealed files; the dedicated GPU-hidden Furnace CPU suite passed 111 tests.
+No fitting, updates, checkpoint saves, retries or external judges.
+
+| Family | Changed exact | Stable exact | Groups with at least one completely correct layout |
+| --- | ---: | ---: | ---: |
+| Permit/current-pass intersection | 11/16 | 8/16 | 0/2 |
+| Numbered revisions | 7/16 | 10/16 | 1/2 |
+| Combined | 18/32 | 18/32 | **1/4** |
+
+Across all four layouts the fully correct count is 0/4 groups. Across
+individual responses: 36 exact, 16 incorrect single-word EOS answers
+(all wrong palette colors), 9 other EOS strings, 3 length-capped; no missing
+or invalid rows. Only revisions-cal-02 passed any joint layout, at s0_v0
+and s1_v1. Out of the 32 stable replies, 3 exactly named the other subject's
+current color; that is a coincidence tag, not evidence of a neural mechanism.
+
+Two literal replies on the same side-0 Faye question illustrate why a new
+diagnostic should keep both selection and output format visible. The gold
+was `black`; on s0_v1 the answer was
+`The code word on both Faye's permit and current pass is "black".`,
+but on s1_v0 it was simply `blue`. Neither is strict-exact. No new credit
+or post-hoc threshold was assigned. See [all raw responses](furnace/A/ROWS.jsonl).
+
+**Decision:** `HOLD_B_INLINE_JOINT_NOT_OBSERVED_IN_EVERY_GROUP`. B, C and D
+were not dispatched; no Workspace effect, FT result, winner, or non-regression
+claim follows. A small next proposal is a separately authored **inline-only**
+comparison of direct fact retrieval vs single-subject composition, with the
+same answer format and literal decoding. Keep the existing groups, score
+and unopened D panel intact; such a follow-up is not part of this run.

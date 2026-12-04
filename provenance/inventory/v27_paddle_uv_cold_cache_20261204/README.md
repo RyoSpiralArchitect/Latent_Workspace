@@ -32,3 +32,15 @@ workloads must still be observable and outside the old project.
   (`tar --keep-old-files --zstd -xf /path/to/paddle-3.3.1.tar.zst` from that
   root), then compare with `tar --compare --zstd`. No restoration or
   reinstallation was part of this operation.
+
+## Closed outcome
+
+The [retirement terminal](PADDLE_RETIRE_FINISHED.json) records **4,733**
+verified file/directory/index entries removed and a +4,727,967,744-byte
+filesystem change during unlinking (other activity is possible). The
+temporary Furnace copy of the compressed archive was [removed separately](ARCHIVE_RELOCATED.json)
+after verifying the permanent Mac copy; that same-Furnace duplicate did
+not provide a second usable disk for training. Keep the private Mac archive
+and its ledger. No model file, installed environment or project data was
+removed. Timestamped [post-cleanup resource check](../../engineering/v27_binding_calibration01_20261204/POST_CLEANUP_RESOURCES.json):
+55,709,827,072 available bytes, above the 50 GiB floor.
