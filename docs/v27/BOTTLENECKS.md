@@ -30,7 +30,8 @@ gate-log example is a tokenizer-tested design, not a queued run or a result.
 The [closed world-bank pair analysis](../../provenance/engineering/v26_preservation_outcomes_20261203/WORLD_GROUPS.md)
 puts a number on the first distinction: the original, cut 4 and cut 8 got
 **both** answers on edited facts exactly right in 4, 11 and 6 of 16 groups
-on the latent route (13, 14 and 14 inline). An abstention becoming the correct
+on the latent route (13, 14 and 14 inline). The original's latent replies were
+read at cut 4 only, so the comparison with cut 8 also changes read depth. An abstention becoming the correct
 entity and an already-correct entity losing its prefix can both repair exact
 match. Inspect these separately in the new diagnostic; do not infer a reader
 boundary or general ability from this count. An [offline role reader](../../provenance/engineering/v27_diagnostic_closed_20261204/README.md)

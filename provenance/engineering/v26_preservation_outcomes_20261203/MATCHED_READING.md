@@ -33,7 +33,10 @@ stopped at EOS in B. All 24 prompts/seeds are retained. The cap is 256 generated
 
 Gained and lost are paired against the original on the same item. World outputs use the
 frozen exact-match score. The routes reuse the same 96 questions, not 192 independent
-questions. No G0 decision or general model ranking follows from these two roles.
+questions. The original model's latent-route replies come from V23 comparison01, read at
+cut 4 only; no original outputs at cut 8 exist. Original-versus-cut-8 latent
+comparisons therefore mix the effect of training with a change in read depth
+(4 → 8). No G0 decision or general model ranking follows from these two roles.
 
 ## Rebuild locally
 

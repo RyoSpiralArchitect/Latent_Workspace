@@ -4,7 +4,10 @@ On the latent route the original model gave the exact target on **both** sides
 of 4/16 fact edits, compared with 11/16 for the cut-4 model and 6/16 for cut 8.
 On the inline route the corresponding counts were 13, 14 and 14. These use
 the same 16 groups (12 test, four held-out linked-location); the two routes
-and the two sides are not independent repetitions.
+and the two sides are not independent repetitions. The original model's latent-route replies come from V23 comparison01, read at
+cut 4 only; no original outputs at cut 8 exist. Original-versus-cut-8 latent
+comparisons therefore mix the effect of training with a change in read depth
+(4 → 8).
 
 | Exact-match endpoint | Denominator per route | Latent: original / cut 4 / cut 8 | Inline: original / cut 4 / cut 8 |
 | --- | ---: | ---: | ---: |

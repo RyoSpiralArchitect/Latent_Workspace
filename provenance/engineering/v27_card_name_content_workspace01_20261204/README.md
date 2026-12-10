@@ -11,7 +11,7 @@ neighbor instead **rose from 4/32 to 17/32**. This is a change in the pattern
 of binding errors, not a general improvement in copying or instruction following.
 
 [All 256 literal answer pairs](LITERALS.md) · [Machine-readable per-ID results](PAIRED_ROWS.jsonl)
-· [All strata, transitions and logits](PAIRED_REPORT.json) · [Independent raw recount](CROSSCHECK.json)
+· [All strata, transitions and logits](PAIRED_REPORT.json) · [Raw recount of selected figures](CROSSCHECK.json)
 · [Frozen plan](PLAN.md) · [Original inline results](../v27_card_name_content01_20261204/README.md).
 
 ## The first decision and the literal reply
@@ -72,6 +72,7 @@ did move toward the target, but only from −10.875 to −9.0.
 | Permit, first line, slot two | 32 | 20 → 5 | 11 → 27 | 11 → 0 |
 | Current pass, first line, slot two | 32 | 4 → 17 | 28 → 15 | 28 → 0 |
 | Permit, second line, slot two | 32 | 0 → 1 | 32 → 31 | 32 → 1 |
+| Either name, second line, slot one | 64 | 2 → 10 | 55 → 53 | 55 → 2 |
 | All except the primary 32 | 224 | 6 → 28 | 207 → 195 | 193 → 7 |
 | Entire panel | 256 | 26 → 33 | 218 → 222 | 204 → 7 |
 
@@ -83,6 +84,13 @@ neither). Across the full 256, six were bare neighbors on both routes, 20
 inline-only and 27 Workspace-only. The lowercase margin **decreased on 154**,
 increased on 100 and tied on two across the entire panel (mean change −0.6450).
 The 32 local improvements are not representative of the other 224.
+
+The second line's slot one is where Workspace added the most new neighbor
+errors outside the first line: **2 → 10/64**, all ten Workspace-only (the two
+inline neighbors are the Nerith exceptions in the base readout, and both left
+the neighbor under Workspace). These are 10 of the 33 Workspace neighbor
+replies. Strict exact at this address fell from 55 to 2, mostly by
+capitalization.
 
 All 256 Workspace replies were one color word followed by EOS: **248
 initial-capital, 8 lowercase**. Of the eight lowercase words, seven were exact.
@@ -129,9 +137,18 @@ changed, and this description does not establish independent internal mechanisms
   checked all 771 step/resource samples and 512 allocator records; minimum sampled
   free disk/GPU and available host memory during the run were 53.20/17.05/117.22 GiB.
   The original inline bundle, including its then-unfilled Workspace handoff, is unchanged.
+- The CPU-check receipts record the pass count only, not the command or the test
+  selection.
+- [CROSSCHECK.json](CROSSCHECK.json) recounts 433 of PAIRED_REPORT.json's 4,872
+  numeric leaves, in 19 of its 37 sections. It supports 20→5/32, 204→7, the
+  margin deltas and the first-token roles. It does not check the margin levels
+  (−2.5830/+5.5449), the change from 11/32 to 27/32, the transitions, the
+  destinations or the 319 matched contrasts; those rest on the reader's replay.
 
 These are matched manipulations on **four owners, 64 records and 16 question
 strings**, not 256 independent generalization trials. Historical gate: **FAIL**;
 **winner: none**; **non_regression: NOT_ESTABLISHED**. A useful next diagnostic
 would keep these crossed name pairs and separately track name/slot binding
-and same-color spelling at successive reader layers. No such intervention was run.
+and same-color spelling at successive reader layers. The read-only
+[layer readout](../v27_card_crossover_layers01_20261204/README.md) later did this
+for the seven crossed pairs; no intervention was run.

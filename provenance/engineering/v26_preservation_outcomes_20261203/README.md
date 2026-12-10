@@ -8,6 +8,11 @@ The [paired results](MATCHED_READING.md) and [72 literal ordinary answers](match
 use these two roles and the unchanged original. The [paired-world analysis](WORLD_GROUPS.md)
 checks whether the same question follows both sides of a fact edit. The input questions, seeds and
 scorers are matched. This is not the six-role terminal or a non-regression verdict.
+The 14 recovered raw files per trained role are kept out of Git (`/furnace/raw/` in
+[.gitignore](.gitignore)), so their per-item outputs are withheld: MMLU 354/570 and
+355/570 appear here only as aggregates in the role reports and DESCRIPTIVE.json,
+and the raw-to-LITERAL_PAIRS step and the `read_triplets.py` rebuild cannot be rerun
+from this repository alone.
 The original comparator values below were already available at preparation;
 synthetic tests are not observations on the trained models.
 

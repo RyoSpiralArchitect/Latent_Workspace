@@ -27,7 +27,13 @@ Private recovery directories (raw gaps and weights are **not in Git**):
 For intentional recovery, run the escrowed [operator](custody.py) with
 `python3 -I -B custody.py restore --new-file /absolute/new/destination.tar` on one of
 those hosts. The destination must not exist and must have enough free space.
-The operator verifies all segment hashes and the final SHA while writing. This operation
+The operator verifies all segment hashes and the final SHA while writing.
+On Furnace the restore reads both shard ranges only from the expanded-file paths
+(`EXPANDED` in custody.py), not from the Hugging Face blobs that share their inodes.
+If either expanded file has been removed, the Furnace restore fails even though the
+same-inode blob is still present, and it can leave a partial destination file of up
+to 6,434,734,080 bytes, which must then be deleted by hand. The Mac restore uses its
+own hard-linked pins. This operation
 verified reconstruction as a byte stream independently on each machine; it did not
 write an extra 6 GiB tar to either disk. The non-root process survey and cooperative
 lock do not purport to attest hidden privileged daemons.

@@ -16,6 +16,11 @@ Free space increased by 4,907,536,384 bytes at the instant of removal.
 
 No local tensor backup was made. At the time of retirement the [pinned upstream
 shard](https://huggingface.co/mistralai/Mistral-Nemo-Instruct-2407/resolve/04d8a90549d23fc6bd7f642064003592df51e9b3/model-00004-of-00005.safetensors)
-was reachable and matched SHA-256 `02a05716064ca298c767b7accf9aed9153f9e090eff4605b871de005ce7ce3a9`.
+was reachable: the local bytes hashed to SHA-256
+`02a05716064ca298c767b7accf9aed9153f9e090eff4605b871de005ce7ce3a9`, the LFS object ID
+that the Hugging Face API declared for this pinned file, and an anonymous 1-byte range
+request returned the expected total size. The upstream bytes themselves were not
+hashed, and the API's declared fields are not stored in the receipt. With no local
+backup, this check carries the whole restore path.
 Future upstream availability is not guaranteed. No Nemo tensor shard remains
 in this snapshot; restoring this one file alone would not restore the full model.

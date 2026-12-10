@@ -55,7 +55,12 @@ starts a model, evaluates a forward, accesses a provider, or dispatches a run.
 
 The role SHA authenticates the terminal. The reader matches the entire recursive
 file manifest before and after replay, rejects links, and checks STARTED's plan and
-source proof against `0a1ae6cc3d50de08c039a658f41ad4c83e0d7748`. The pinned
+source proof against `0a1ae6cc3d50de08c039a658f41ad4c83e0d7748`. Two limits: the
+manifest walk uses `Path.rglob`, which silently skips directories it cannot list, so
+"entire" and "rejects links" hold only for listable directories; and each file is
+hashed and then reopened for parsing, so files swapped between the two reads and
+restored within about a second could be parsed without being the hashed bytes. Run
+it on a role directory no one else can write to. The pinned
 871-entry source map is canonical JSON (sorted keys, compact separators) over SHA-256
 of each historical source file under the original identity() path set. The
 source-map test independently recreates it from the local Git object.

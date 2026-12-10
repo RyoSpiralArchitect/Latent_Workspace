@@ -1,7 +1,8 @@
 # Base readout: the slot error follows the card name and line order, not one fixed payload
 
-On **256/256 new original-Mistral prompts**, the model most often gave the adjacent
-color when asked for **slot two on the first printed card**: **24/64**, versus
+On **256/256 new original-Mistral prompts**, almost all same-card-neighbor errors
+came when the question asked for **slot two on the first printed card**: **24/64**
+bare neighbor replies there (the target still led, 39 strict exact), versus
 **2/192** at the other addresses. Keeping both ordered color lists at exactly the
 same lines and changing which card name referred to them did **not** preserve the
 error: within those 64 prompts it was **20/32 for permit** versus **4/32 for current
@@ -9,7 +10,7 @@ pass**. Contents also mattered, but neither content bank was sufficient to expla
 the name difference. No Workspace inference or training was performed.
 
 [Exact text of every reply](LITERALS.md) · [Machine-readable counts and margins](REPORT.json)
-· [Independent record-level cross-check](CROSSCHECK.json) · [Future same-question comparison](WORKSPACE_HANDOFF.md).
+· [Record-level cross-check of the labels](CROSSCHECK.json) · [Future same-question comparison](WORKSPACE_HANDOFF.md).
 
 ## Name versus contents versus line
 
@@ -40,7 +41,7 @@ never sees these labels. Both contents appeared under both card names.
   color when the queried card was moved to line two. **23 became strict exact; one
   became `Red` for `red`.** There were zero neighbor switches in the opposite
   direction among all 64 such pairs. Slot two on the later line was **62/64 strict**
-  and **64/64 bare target**; total strict exact on the first line was 39/64.
+  and **64/64 bare target**; slot two on the first line was 39/64 strict exact.
 - **Exception to a universal position rule:** two of the other 192 replies did give
   the neighbor. Both asked for **slot one of the later line**, Nerith's X =
   `black, green` below `green, red`. With either name on X, the model returned
@@ -98,6 +99,13 @@ words, 14 were targets and one a neighbor. By bare color role: **218 targets, 26
 neighbors**, zero other-card-only or absent colors, and 12 non-bare replies. Thirteen
 of the neighbors were shared colors and thirteen unique to the queried card.
 
+Not every "neighbor" reply is clearly a slot error within the queried card. Of
+the 26, **13** are unique to the queried card, **10** are also the other card's
+color *at the requested slot*, and **3** are the other card's color at its other
+slot (current pass at slot two, line one: 0 / 3 / 1). The 10 include the Kelvar
+reversal, both replies of the "both chose `blue`" pair and both Nerith
+exceptions above, so each of those could equally be a reply from the wrong card
+at the right slot.
 ## Custody and handoff
 
 - Input and analysis plan [fixed before generation](PLAN.md) at source
@@ -119,8 +127,12 @@ of the neighbors were shared colors and thirteen unique to the queried card.
 - Offline: run [the replay](../../../scripts/read_v27_card_name_content.py) and
   [join verifier](workspace_handoff.py) with the pinned tokenizer, source and terminal
   above; omit `--write` to verify without modifying files. [The second read](verify_observations.py)
-  independently parses the literal address and checks published counts, margins,
-  paired discordances and the physical window.
+  parses the literal address itself, but several of its checks reuse REPORT.json's
+  own labels: CROSSCHECK.json `all_strict` (204/25/15/12) is a tally of those labels,
+  and the headline paired discordances (18/2/2/10, 1/7/8/16, 24/0) and the
+  first-step aggregates are not recomputed. It is a consistency check, not an
+  independent recount of every published number; every number it does compare
+  matches.
 
 This is a diagnostic of the original model, not an FT result. **Old gate FAIL;
 winner none; non_regression NOT_ESTABLISHED.**

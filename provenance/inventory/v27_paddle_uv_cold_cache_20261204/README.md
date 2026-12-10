@@ -24,6 +24,9 @@ workloads must still be observable and outside the old project.
   `/home/ryospiralarchitect/rw_artifact_backup/ltws-v27-paddle-uv-20261204/`.
 - Full pre-removal receipt `PADDLE_VERIFIED.json` retained in both locations;
   receipt SHA-256 `d045a94662b31abaf984b0a0abd29535366e6f6ce49bcb4428447f91616de474`.
+  Neither that receipt nor the `PADDLE_RETIRE_STARTED.json` that would bind it is
+  committed, and the Mac-side digest check has no committed output, so this digest
+  and the Mac recheck are operator statements.
   Inventory SHA-256 `f530f8e2af5552c67c5ba7d75159bcb6b633717930c2b6debe52215e8f6053cf`;
   expected recoverable allocated bytes: **4,728,532,992**.
 - Restore only if needed: stop consumers; recheck the archive digest and
@@ -39,7 +42,8 @@ The [retirement terminal](PADDLE_RETIRE_FINISHED.json) records **4,733**
 verified file/directory/index entries removed and a +4,727,967,744-byte
 filesystem change during unlinking (other activity is possible). The
 temporary Furnace copy of the compressed archive was [removed separately](ARCHIVE_RELOCATED.json)
-after verifying the permanent Mac copy; that same-Furnace duplicate did
+after verifying the permanent Mac copy (that receipt was not written by a committed
+script); that same-Furnace duplicate did
 not provide a second usable disk for training. Keep the private Mac archive
 and its ledger. No model file, installed environment or project data was
 removed. Timestamped [post-cleanup resource check](../../engineering/v27_binding_calibration01_20261204/POST_CLEANUP_RESOURCES.json):

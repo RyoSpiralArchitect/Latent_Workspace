@@ -11,6 +11,10 @@ uses 32 affected world answers per route (two sides of each of 16 groups).
 A repair means originally nonexact → trained exact; a loss is the reverse.
 Split repairs by whether the original literal already mentioned the correct
 standalone name/number. For losses inspect the trained nonexact literal.
+The original model's latent-route replies come from V23 comparison01, read at
+cut 4 only; no original outputs at cut 8 exist. Original-versus-cut-8 latent
+comparisons therefore mix the effect of training with a change in read depth
+(4 → 8).
 
 | Route and trained body | Repairs: previously mentioned / not mentioned | Losses: still mentioned / no longer mentioned | Whole edit groups gained / lost |
 | --- | ---: | ---: | ---: |

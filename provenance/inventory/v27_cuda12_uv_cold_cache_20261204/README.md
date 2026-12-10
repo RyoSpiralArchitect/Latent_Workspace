@@ -8,10 +8,13 @@ No installed library, scientific weight, dataset or other cache was removed.
 With the uv lock held, the [custody tool](custody.py) verified ordinary-file
 single-link ownership, exact package versions, mounts, aliases and lack of
 observable consumers. It compared the tar members and contents against the
-source. The independent [Mac escrow receipt](MAC_ESCROW.json) bound the archive
-and complete private verification inventory before unlinking; the Mac also
-decompressed and matched every member. The [65-member journal](UNLINKED.jsonl)
-and [terminal](FINISHED.json) match the copies on the Furnace and Mac.
+source. [STARTED.json](STARTED.json) bound the archive and private verification
+inventory digests before unlinking. [MAC_ESCROW.json](MAC_ESCROW.json) is an
+operator summary, not tool output: no committed code writes it, it records no time
+or host, and the Mac decompression and member check (which compared member names)
+appear in it only as a prose field. The [65-member journal](UNLINKED.jsonl) and
+[terminal](FINISHED.json) are committed here; that they match the copies on the
+Furnace and Mac is an operator statement with no receipt.
 Actual disk space gained during unlinking: **2,010,570,752 bytes (1.87 GiB)**.
 The temporary tmpfs copy was removed after verifying the permanent Mac copy.
 
