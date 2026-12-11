@@ -1,0 +1,214 @@
+{
+  "arms": {
+    "A": {
+      "cut": 4
+    },
+    "B": {
+      "cut": 8
+    }
+  },
+  "bootstrap": {
+    "alpha": 0.05,
+    "base_seed": 20261202,
+    "cluster": "Train-panel partition component; paired item-weighted resampled means.",
+    "resamples": 10000
+  },
+  "contrasts": {
+    "content": "(B_right - B_wrong) - (A_right - A_wrong)",
+    "endpoint": "B_right - A_right"
+  },
+  "schema": "v26-replication-endpoints-1",
+  "scope": "Trained arms only; no original-host panel, gain estimate, G0 or verdict.",
+  "source_sha256": {
+    "criterion": "6db9dd93a7738ddcf6fbae45ebbd1bd367a1f8d68fd3ff9480db45c9648f4202",
+    "phase_b_inputs_gz": "1994a4dacad6b22cc702c6be87f02a279b2dd4bedff6f2d0a98947af2a1cdbbe",
+    "primary_terminal": "fe77c98d4e62044a3daffbc7393208fcf3b7435b4db864cf0b6b4cf702015218"
+  },
+  "tasks": {
+    "boolq": {
+      "bootstrap_seed": [
+        20261202,
+        2
+      ],
+      "components": 667,
+      "items": 742,
+      "metrics": {
+        "accuracy": {
+          "paired_B_minus_A": {
+            "content": {
+              "high": -0.021534320323014805,
+              "low": -0.08575197889182058,
+              "mean": -0.05390835579514825
+            },
+            "endpoint": {
+              "high": -0.031047865459249677,
+              "low": -0.06928104575163399,
+              "mean": -0.04986522911051213
+            }
+          },
+          "route_means": {
+            "A": {
+              "right": 0.8679245283018868,
+              "wrong": 0.4919137466307278
+            },
+            "B": {
+              "right": 0.8180592991913747,
+              "wrong": 0.49595687331536387
+            }
+          },
+          "route_score_sums": {
+            "A": {
+              "right": 644.0,
+              "wrong": 365.0
+            },
+            "B": {
+              "right": 607.0,
+              "wrong": 368.0
+            }
+          }
+        }
+      },
+      "streams": {
+        "A": {
+          "bytes": 421802,
+          "path": "arm_A/replication_boolq.jsonl",
+          "rows": 1484,
+          "sha256": "4d5084e0873c8ec6d7f126b1a6a644ce47f82bf6ddb2c19f4fedd26ef43e0a73"
+        },
+        "B": {
+          "bytes": 421947,
+          "path": "arm_B/replication_boolq.jsonl",
+          "rows": 1484,
+          "sha256": "b175503c55d90a787e3bfb9f3fdc71ac143d90acd19b987337ddb437d41734be"
+        }
+      }
+    },
+    "squad": {
+      "bootstrap_seed": [
+        20261202,
+        3
+      ],
+      "components": 37,
+      "items": 1000,
+      "metrics": {
+        "contains": {
+          "paired_B_minus_A": {
+            "content": {
+              "high": -0.011822660098522168,
+              "low": -0.04046858359957402,
+              "mean": -0.026
+            },
+            "endpoint": {
+              "high": -0.003367003367003367,
+              "low": -0.030680728667305847,
+              "mean": -0.017
+            }
+          },
+          "route_means": {
+            "A": {
+              "right": 0.872,
+              "wrong": 0.004
+            },
+            "B": {
+              "right": 0.855,
+              "wrong": 0.013
+            }
+          },
+          "route_score_sums": {
+            "A": {
+              "right": 872.0,
+              "wrong": 4.0
+            },
+            "B": {
+              "right": 855.0,
+              "wrong": 13.0
+            }
+          }
+        },
+        "exact": {
+          "paired_B_minus_A": {
+            "content": {
+              "high": 0.021132713440405747,
+              "low": -0.004826254826254826,
+              "mean": 0.008
+            },
+            "endpoint": {
+              "high": 0.021132713440405747,
+              "low": -0.004826254826254826,
+              "mean": 0.008
+            }
+          },
+          "route_means": {
+            "A": {
+              "right": 0.08,
+              "wrong": 0.0
+            },
+            "B": {
+              "right": 0.088,
+              "wrong": 0.0
+            }
+          },
+          "route_score_sums": {
+            "A": {
+              "right": 80.0,
+              "wrong": 0.0
+            },
+            "B": {
+              "right": 88.0,
+              "wrong": 0.0
+            }
+          }
+        },
+        "f1": {
+          "paired_B_minus_A": {
+            "content": {
+              "high": 0.005914651777139952,
+              "low": -0.011136075948379958,
+              "mean": -0.002572034667547411
+            },
+            "endpoint": {
+              "high": 0.011489741610266658,
+              "low": -0.00574787129453811,
+              "mean": 0.0026278881516430277
+            }
+          },
+          "route_means": {
+            "A": {
+              "right": 0.41212016233333065,
+              "wrong": 0.01607203875954892
+            },
+            "B": {
+              "right": 0.4147480504849737,
+              "wrong": 0.021271961578739357
+            }
+          },
+          "route_score_sums": {
+            "A": {
+              "right": 412.12016233333065,
+              "wrong": 16.07203875954892
+            },
+            "B": {
+              "right": 414.7480504849737,
+              "wrong": 21.271961578739358
+            }
+          }
+        }
+      },
+      "streams": {
+        "A": {
+          "bytes": 1142494,
+          "path": "arm_A/replication_squad.jsonl",
+          "rows": 2000,
+          "sha256": "895a09d616ad15d452dd19a604730af539194eeca853dba3f1db75a300974a94"
+        },
+        "B": {
+          "bytes": 1140032,
+          "path": "arm_B/replication_squad.jsonl",
+          "rows": 2000,
+          "sha256": "b27f6d58f8cc61ba8441f76c5810c26c475d98c2395c9dda5bc4e2189c6f66e3"
+        }
+      }
+    }
+  },
+  "units": "Unscaled scores on [0,1]; differences are absolute, not relative."
+}
