@@ -37,7 +37,18 @@ def bind(legacy, groups):
     return pair
 
 
-def prepare(tokenizer):
+def training_bank(material):
+    if material == "x1":
+        return xbank
+    if material == "x2":
+        import v27_crossed_bank
+
+        return v27_crossed_bank
+    raise ValueError("Unknown X material")
+
+
+def prepare(tokenizer, *, material="x1"):
+    source = training_bank(material)
     plan = ex.read(ROOT / old.PLAN)
     ex.require(
         plan["coefficients"] == {"preservation": 1.0, "distillation": 1.0},
@@ -51,7 +62,7 @@ def prepare(tokenizer):
     d_keys = {x["student"]["key"] for x in bundle["pairs"]}
     legacy = [[(k, lookup[k]["supervised_tokens"]) for k in w] for w in windows]
 
-    groups = xbank.verify(tokenizer)
+    groups = source.verify(tokenizer)
     ex.require(
         len(windows) == len(groups) == 32
         and not any(x["key"] in lookup for g in groups for x in g),
@@ -83,7 +94,7 @@ def prepare(tokenizer):
     contract = dict(
         v22_manifest_sha256=ex.read(ROOT / plan["reference_plan"])["data_manifest_sha256"],
         rows_manifest_sha256=plan["prepared"]["rows_manifest_sha256"],
-        x_manifest_sha256=ex.digest(xbank.HERE / "X_MANIFEST.json"),
+        x_manifest_sha256=ex.digest(source.HERE / "X_MANIFEST.json"),
         stream="training",
         ledger_sha256=ex.plan_hash(ledger),
     )
@@ -193,6 +204,7 @@ def step(owner, lookup, guard, *, observe_ids=None):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--tokenizer", type=Path, required=True)
+    parser.add_argument("--material", choices=("x1", "x2"), default="x1")
     args = parser.parse_args()
     ex.require(os.environ.get("CUDA_VISIBLE_DEVICES") == "", "Hide CUDA for data replay")
-    print(json.dumps(prepare(args.tokenizer)[2], sort_keys=True))
+    print(json.dumps(prepare(args.tokenizer, material=args.material)[2], sort_keys=True))

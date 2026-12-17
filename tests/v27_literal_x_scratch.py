@@ -16,10 +16,9 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / n) for n in ("src", "scripts", "tests")]
 
 
-def proof(root, tokenizer, out):
+def proof(root, tokenizer, out, *, material="x1"):
     import test_distillation_owner as base
     import torch
-    import v27_binding_bank as bank
     import v27_ft_bridge as bridge
     from transformers import MistralConfig, MistralForCausalLM
 
@@ -51,7 +50,7 @@ def proof(root, tokenizer, out):
         cfg._attn_implementation = "eager"
         return MistralForCausalLM(cfg).to(device="cpu", dtype=dtype).eval()
 
-    groups = bank.verify(tokenizer)
+    groups = bridge.training_bank(material).verify(tokenizer)
     ids = bridge.alternatives(groups)
     prefixes = [base.declared((base.WINDOW, base.OTHER)[i % 2]) for i in range(32)]
     pair = bridge.bind(prefixes, groups)
@@ -167,6 +166,7 @@ def proof(root, tokenizer, out):
     require(final["inline"]["initial"] == final["workspace"]["initial"], "Same initial body")
     return dict(
         status="TINY_LITERAL_X_PASSED",
+        material=material,
         device="cpu",
         width=16,
         layers=6,
@@ -183,6 +183,7 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--tokenizer", type=Path, required=True)
     ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument("--material", choices=("x1", "x2"), default="x1")
     a = ap.parse_args()
     if os.environ.get("CUDA_VISIBLE_DEVICES") != "" or os.environ.get("LTWS_TEST_DEVICE") != "cpu":
         raise ValueError("CPU qualification only")
@@ -190,7 +191,7 @@ if __name__ == "__main__":
         raise ValueError("Use an external, new output path")
     a.out.mkdir(mode=0o700)
     with tempfile.TemporaryDirectory() as tmp:
-        summary = proof(Path(tmp), a.tokenizer, a.out)
+        summary = proof(Path(tmp), a.tokenizer, a.out, material=a.material)
     with (a.out / "FINISHED.json").open("x") as f:
         json.dump(summary, f, sort_keys=True, indent=2)
         f.write("\n")
