@@ -7,6 +7,7 @@ This is an executable integration test. No pretrained model, device selection, c
 import argparse
 import json
 import os
+import random
 import sys
 import tempfile
 from pathlib import Path
@@ -16,7 +17,27 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / n) for n in ("src", "scripts", "tests")]
 
 
-def proof(root, tokenizer, out, *, material="x1"):
+def seed_host():
+    """Match the three streams owned by the production CPU checkpoint."""
+    import numpy as np
+    import torch
+
+    random.seed(47)
+    np.random.seed(47)
+    torch.manual_seed(47)
+
+
+def state_digest(state):
+    from latent_workspace.optimizer_state import tree_hash
+
+    return dict(
+        complete=tree_hash(state),
+        fields={k: tree_hash(x) for k, x in state.items()},
+        streams={k: tree_hash(x) for k, x in state["rng"].items()},
+    )
+
+
+def proof(root, tokenizer, out, *, material="x1", palette_size=8):
     import test_distillation_owner as base
     import torch
     import v27_ft_bridge as bridge
@@ -25,15 +46,17 @@ def proof(root, tokenizer, out, *, material="x1"):
     from latent_workspace import binding_objective as bo
     from latent_workspace.execution import require
     from latent_workspace.native_owner import NativeFullUpdateOwner, NativeOptimizerConfig
-    from latent_workspace.optimizer_state import tree_hash
+    from latent_workspace.optimizer_state import rng_state, tree_hash
 
     torch.set_num_threads(2)
     torch.set_num_interop_threads(1)
     torch.use_deterministic_algorithms(True)
     torch.backends.mkldnn.enabled = False
 
+    entry_rng = rng_state()
+
     def host(layers, dtype):
-        torch.manual_seed(47)
+        seed_host()
         cfg = MistralConfig(
             vocab_size=32768,
             hidden_size=16,
@@ -51,7 +74,8 @@ def proof(root, tokenizer, out, *, material="x1"):
         return MistralForCausalLM(cfg).to(device="cpu", dtype=dtype).eval()
 
     groups = bridge.training_bank(material).verify(tokenizer)
-    palette = bridge.PaletteBook(tokenizer, material)
+    require(palette_size in (4, 8), "Registered palette width")
+    palette = bridge.PaletteBook(tokenizer, material) if palette_size == 8 else None
     ids = bridge.alternatives(groups)
     prefixes = [base.declared((base.WINDOW, base.OTHER)[i % 2]) for i in range(32)]
     pair = bridge.bind(prefixes, groups)
@@ -110,7 +134,7 @@ def proof(root, tokenizer, out, *, material="x1"):
             "Complete X",
         )
         for r in xs:
-            if meter:
+            if meter and palette is not None:
                 c = r["word_cost"]
                 d = c["palette"]
                 require(
@@ -124,8 +148,12 @@ def proof(root, tokenizer, out, *, material="x1"):
                     < 1e-5,
                     "Eight-token fixture",
                 )
+            if meter:
+                c = r["word_cost"]
                 require(
-                    abs(r["word_nll"] - sum(c[k] for k in ("case", "choice", "outside"))) < 1e-5,
+                    ("palette" in c) == (palette is not None)
+                    and abs(r["word_nll"] - sum(c[k] for k in ("case", "choice", "outside")))
+                    < 1e-5,
                     "Word factorization",
                 )
         core = [{k: v for k, v in r.items() if k != "word_cost"} for r in rows]
@@ -149,6 +177,9 @@ def proof(root, tokenizer, out, *, material="x1"):
                 if i == 16:
                     snapshot = live.payload()
                     saved = (snapshot, tree_hash(snapshot))
+                    at16 = state_digest(snapshot)
+                    ambient = snapshot["rng"] | {k: entry_rng[k] for k in ("python", "numpy")}
+                    with_ambient = state_digest(snapshot | dict(rng=ambient))
                 event = update(live)
                 if i == 16:
                     replay = fresh(route, saved)
@@ -179,6 +210,9 @@ def proof(root, tokenizer, out, *, material="x1"):
             positions=512,
             updates=32,
             saved16=saved[1],
+            at16=at16,
+            initial_streams_only_counterfactual=with_ambient,
+            at32=state_digest(live.payload()),
             redo17="exact_meter_off",
             fixture_old_rows=sum(map(len, prefixes)),
         )
@@ -186,6 +220,7 @@ def proof(root, tokenizer, out, *, material="x1"):
     return dict(
         status="TINY_LITERAL_X_PASSED",
         material=material,
+        meter_width=palette_size,
         device="cpu",
         width=16,
         layers=6,
@@ -203,6 +238,7 @@ if __name__ == "__main__":
     ap.add_argument("--tokenizer", type=Path, required=True)
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--material", choices=("x1", "x2"), default="x1")
+    ap.add_argument("--meter-width", choices=(4, 8), type=int, default=8)
     a = ap.parse_args()
     if os.environ.get("CUDA_VISIBLE_DEVICES") != "" or os.environ.get("LTWS_TEST_DEVICE") != "cpu":
         raise ValueError("CPU qualification only")
@@ -210,7 +246,9 @@ if __name__ == "__main__":
         raise ValueError("Use an external, new output path")
     a.out.mkdir(mode=0o700)
     with tempfile.TemporaryDirectory() as tmp:
-        summary = proof(Path(tmp), a.tokenizer, a.out, material=a.material)
+        summary = proof(
+            Path(tmp), a.tokenizer, a.out, material=a.material, palette_size=a.meter_width
+        )
     with (a.out / "FINISHED.json").open("x") as f:
         json.dump(summary, f, sort_keys=True, indent=2)
         f.write("\n")

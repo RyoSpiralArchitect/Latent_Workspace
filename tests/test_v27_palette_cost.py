@@ -85,3 +85,26 @@ def test_palette_cannot_borrow_an_alternate_from_another_bank(monkeypatch):
             bridge._palette_roles(dict(book.table), bank, i, key, opts[key], 32768)
         with pytest.raises(ValueError):
             bridge._palette_roles(foreign, bank, i, key, opts[key], 32768)
+
+
+def test_literal_scratch_seed_covers_all_checkpoint_streams():
+    import random
+
+    import numpy as np
+    import torch
+    import v27_literal_x_scratch as scratch
+
+    from latent_workspace.optimizer_state import restore_rng, rng_state
+
+    initial = rng_state()
+    try:
+        results = []
+        for seed in (11, 59):
+            random.seed(seed)
+            np.random.seed(seed)
+            torch.manual_seed(seed)
+            scratch.seed_host()
+            results.append(scratch.state_digest({"rng": rng_state()}))
+        assert results[0] == results[1]
+    finally:
+        restore_rng(initial)
