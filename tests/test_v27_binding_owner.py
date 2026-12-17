@@ -361,3 +361,51 @@ def test_integrated_step_and_order(tmp_path, route):
     assert result == expected and tree_hash(other.payload()) == digest
     pair = bridge.bind([base.declared(base.WINDOW), base.declared(base.OTHER)], fixtures())
     assert pair[route].manifest() == other.binding.manifest()
+
+
+@pytest.mark.parametrize("route", bo.ROUTES)
+def test_no_update_difference_with_passive_word_cost(tmp_path, route):
+    import v27_ft_bridge as bridge
+
+    owner = setup(tmp_path, route)
+    opts = {
+        k: (owner.binding.row(0, k)["labels"][-2], 30, 31, 32) for k, _ in owner.binding.trailer(0)
+    }
+    start = rng_state()
+    rows, s = bridge.step(owner, base.ROWS, lambda p: None)
+    digest = tree_hash(owner.payload())
+    meter = setup(tmp_path, route)
+    base.restore_rng(start)
+    observed, t = bridge.step(meter, base.ROWS, lambda p: None, observe_ids=opts)
+    assert not meter.graph._forward_hooks and s == t and tree_hash(meter.payload()) == digest
+    for a, b in zip(rows, observed, strict=True):
+        if b["role"] == "binding":
+            factors = b.pop("word_cost")
+            assert all(factors[k] >= -1e-5 for k in ("case", "choice", "outside"))
+            assert sum(factors[k] for k in ("case", "choice", "outside")) == pytest.approx(
+                a["word_nll"]
+            )
+        assert a == b
+    bad = {k: (33, 30, 31, 32) for k, _ in meter.binding.trailer(1)}
+    with pytest.raises(ValueError, match="Bound word"):
+        bridge.step(meter, base.ROWS, lambda p: None, observe_ids=bad)
+    assert tree_hash(meter.payload()) == digest
+
+
+def test_cost_is_conditional_softmax_not_best_case():
+    from latent_workspace.readout_cost import factor, observe
+
+    z = torch.tensor([0.1, 2.0, 2.25, 1.9, 0.0, 0.8], dtype=torch.float64)
+    got = factor(*observe(z.repeat(1, 3, 1), (0, 1, 2, 3)), full_nll=float(-z.log_softmax(0)[0]))
+    g, G, n, N, *other = z.softmax(0)
+    for k, v in [
+        ("case", g / (g + G)),
+        ("choice", (g + G) / (g + G + n + N)),
+        ("outside", 1 - sum(other)),
+    ]:
+        assert got[k] == pytest.approx(float(-v.log()))
+    assert factor(-2.0, 1.0, -0.5)["outside"] is None
+    with pytest.raises(ValueError):
+        factor(-2.0, 1.0, -0.5, full_nll=0.0)
+    with pytest.raises(ValueError):
+        observe(z.repeat(1, 3, 1), (0, 1, 1, 2))

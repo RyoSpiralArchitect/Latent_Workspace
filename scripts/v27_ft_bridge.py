@@ -102,7 +102,52 @@ def prepare(tokenizer):
     return lookup, pair, receipt
 
 
-def step(owner, lookup, guard):
+def alternatives(groups):
+    """Prospective, passive readout; do not expose these IDs as model inputs."""
+    out = {}
+    for group in groups:
+        for row in group:
+            g, n = row["target"], row["neighbor"]
+            ids = (xbank.CODES[g], xbank.TITLES[g.title()], xbank.CODES[n], xbank.TITLES[n.title()])
+            ex.require(
+                len(set(ids)) == 4 and row["key"] not in out and row["target_ids"] == [ids[0], 2],
+                "Unique, literal alternative IDs",
+            )
+            out[row["key"]] = ids
+    return out
+
+
+def _observe_row(owner, key, inputs, ids):
+    from latent_workspace.readout_cost import factor, observe
+
+    margins = []
+
+    def read(module, args, kwargs, answer):
+        ex.require(
+            not args and not margins and kwargs["labels"] is inputs["labels"],
+            "One actual binding forward",
+        )
+        margins.append(observe(answer.logits, ids))
+
+    handle = owner.graph.register_forward_hook(read, with_kwargs=True)
+    try:
+        receipt = owner.accumulate(key, inputs)
+    finally:
+        handle.remove()
+    ex.require(len(margins) == 1 and receipt["role"] == "binding", "Complete binding observation")
+    b, s, t = margins[0]
+    return receipt | dict(
+        word_cost=dict(
+            ids=list(ids),
+            lower_margin=b,
+            title_shift=s,
+            neighbor_title_shift=t,
+            **factor(b, s, t, full_nll=receipt["word_nll"]),
+        )
+    )
+
+
+def step(owner, lookup, guard, *, observe_ids=None):
     """A single window only. The parent must own its admission, guards and receipts."""
     from latent_workspace.native_owner import NativeFullUpdateOwner
     from latent_workspace.teacher_targets import batch
@@ -115,6 +160,16 @@ def step(owner, lookup, guard):
     bank = owner.binding
     plan = bank.window(i)
     device = next(owner.model.parameters()).device
+    if observe_ids is not None:
+        for key, _ in bank.trailer(i):
+            ids = observe_ids[key]
+            ex.require(
+                len(ids) == 4
+                and len(set(ids)) == 4
+                and all(type(k) is int and 0 <= k < owner.graph.host.head.out_features for k in ids)
+                and ids[0] == bank.row(i, key)["labels"][-2],
+                "Bound word and three alternatives",
+            )
     guard("begin")
     owner.begin_window(plan)
     out = []
@@ -122,7 +177,12 @@ def step(owner, lookup, guard):
         row = bank.row(i, key) if key.startswith("x/") else lookup[key]
         ex.require(row["key"] == key and row["supervised_tokens"] == n, "Declared row")
         guard(f"before:{j}")
-        out.append(owner.accumulate(key, batch(row, device)))
+        inputs = batch(row, device)
+        out.append(
+            _observe_row(owner, key, inputs, observe_ids[key])
+            if key.startswith("x/") and observe_ids is not None
+            else owner.accumulate(key, inputs)
+        )
         guard(f"after:{j}")
     guard("before_step")
     receipt = owner.step()
