@@ -25,12 +25,19 @@ PREVIOUS = FURNACE / "latent-v27-card-overlap01-20261217"
 WINDOW = ROOT / "provenance/engineering/v27_card_name_content_workspace01_20261204/window.py"
 
 
-def attest():
-    snap, tok, _ = tokenizer_check(p.panel.role(False))
-    return snap, tok, p.parent(PREVIOUS, tok)
+def attest(protocol=p):
+    snap, tok, _ = tokenizer_check(protocol.panel.role(False))
+    return snap, tok, protocol.parent(PREVIOUS, tok)
 
 
 def run(commit, mode):
+    from v27_swap_pulse import capture
+
+    execute(commit, mode, p, CHECKOUT, OP, OUT, capture)
+
+
+def execute(commit, mode, protocol, checkout, operator, out, capture):
+    """Both frozen pulse designs use the same original-graph and guard path."""
     need(sys.flags.isolated and sys.dont_write_bytecode, "isolated source-sealed execution")
     os.environ.update(
         HF_HUB_OFFLINE="1",
@@ -39,38 +46,38 @@ def run(commit, mode):
         TOKENIZERS_PARALLELISM="false",
         CUBLAS_WORKSPACE_CONFIG=":4096:8",
     )
-    tree = source(commit, CHECKOUT)
+    tree = source(commit, checkout)
 
-    snap, tok, raw = attest()
+    snap, tok, raw = attest(protocol)
     if mode == "tokenizer-only":
         need(os.environ.get("CUDA_VISIBLE_DEVICES") == "", "preflight hides GPU")
         print(
             json.dumps(
                 dict(
                     status="TOKENIZER_PARENT_ONLY_NO_MODEL",
-                    groups=len(list(p.groups(raw))),
+                    groups=len(list(protocol.groups(raw))),
                     source=commit,
-                    **p.lineage(),
+                    **protocol.lineage(),
                 )
             )
         )
         return
-    win = OP / "admit.json"
+    win = operator / "admit.json"
     need(
         mode == "acquire-once"
         and win.resolve(strict=True) == win
-        and not os.path.lexists(OUT)
-        and OUT.resolve() == OUT,
+        and not os.path.lexists(out)
+        and out.resolve() == out,
         "unstarted role",
     )
     subprocess.run([sys.executable, "-I", "-B", str(WINDOW), "admit", str(win)], check=True)
-    OUT.mkdir(mode=0o700, exist_ok=False)
+    out.mkdir(mode=0o700, exist_ok=False)
     completed = 0
     cell = None
     clock = time.monotonic()
     try:
         write_new(
-            OUT / "STARTED.json",
+            out / "STARTED.json",
             dict(
                 pid=os.getpid(),
                 source=commit,
@@ -79,14 +86,13 @@ def run(commit, mode):
                 cut=4,
                 policy=p.panel.base.POLICY,
                 no_retry=True,
-                **p.lineage(),
+                **protocol.lineage(),
             ),
         )
         import torch
         import transformers
         from transformers import AutoModelForCausalLM
         from v23_generation_cache import GenerationBoundaryGuard
-        from v27_swap_pulse import capture
 
         from latent_workspace.native_memory import NativeMemoryCausalLM
         from latent_workspace.optimizer_state import tree_hash
@@ -105,10 +111,10 @@ def run(commit, mode):
         torch.set_float32_matmul_precision("highest")
         torch.backends.cuda.matmul.allow_tf32 = torch.backends.cudnn.allow_tf32 = False
         torch.backends.mkldnn.enabled = False
-        with (OUT / "RESOURCES.jsonl").open("xb") as journal:
-            first = g.resource_sample(OUT)
+        with (out / "RESOURCES.jsonl").open("xb") as journal:
+            first = g.resource_sample(out)
             write_new(
-                OUT / "ADMISSION.json",
+                out / "ADMISSION.json",
                 dict(
                     resources=first,
                     runtime=runtime,
@@ -121,7 +127,7 @@ def run(commit, mode):
             g.check_floors(first, limits, first["uuid"], time.monotonic() - clock, admission=True)
 
             def guard(phase):
-                res = g.resource_sample(OUT)
+                res = g.resource_sample(out)
                 elapsed = time.monotonic() - clock
                 journal.write(encoded(dict(phase=phase, elapsed=elapsed, **res)))
                 journal.flush()
@@ -161,14 +167,14 @@ def run(commit, mode):
                 "historical body and graph",
             )
 
-            write_new(OUT / "BODY_BEFORE.json", desc)
+            write_new(out / "BODY_BEFORE.json", desc)
             with (
-                (OUT / "PULSES.jsonl").open("xb") as fp,
-                (OUT / "ALLOCATOR.jsonl").open("x") as alloc,
+                (out / "PULSES.jsonl").open("xb") as fp,
+                (out / "ALLOCATOR.jsonl").open("x") as alloc,
                 torch.inference_mode(),
             ):
                 step = GenerationBoundaryGuard(guard, next(graph.parameters()).device, alloc)
-                for group in p.groups(raw):
+                for group in protocol.groups(raw):
                     cell = (group[0], group[1][0]["id"])
                     for row in capture(graph, group, completed, step):
                         need(row["index"] == completed, "ordered")
@@ -177,28 +183,28 @@ def run(commit, mode):
                         fp.flush()
                         os.fsync(fp.fileno())
                         completed += 1
-                    print(f"{completed}/{p.COUNT} verified pulses and controls", flush=True)
+                    print(f"{completed}/{protocol.COUNT} verified pulses and controls", flush=True)
             guard("after_pulses")
             after = tree_hash(model.state_dict())
-            need(before == after and completed == p.COUNT, "whole census and body")
+            need(before == after and completed == protocol.COUNT, "whole census and body")
             guard("complete")
-        write_new(OUT / "BODY.json", dict(before=before, after=after, equal=True))
-        need(source(commit, CHECKOUT) == tree, "end source")
+        write_new(out / "BODY.json", dict(before=before, after=after, equal=True))
+        need(source(commit, checkout) == tree, "end source")
         write_new(
-            OUT / "FINISHED.json",
+            out / "FINISHED.json",
             dict(
-                status=p.STATUS,
+                status=protocol.STATUS,
                 source=commit,
                 tree=tree,
                 completed=completed,
                 updates=0,
-                files=g.manifest(OUT),
-                **p.lineage(),
+                files=g.manifest(out),
+                **protocol.lineage(),
             ),
         )
     except BaseException as exc:
         write_new(
-            OUT / "FAILED.json",
+            out / "FAILED.json",
             dict(
                 completed=completed,
                 cell=cell,
