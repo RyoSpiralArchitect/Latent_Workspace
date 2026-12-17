@@ -1,0 +1,138 @@
+"""Build the paired schedule from the real sealed V22/V26 rows. No 7B entry point."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path[:0] = [str(ROOT / "src"), str(ROOT / "scripts")]
+import run_v26_phase_b as old  # noqa: E402
+import v27_binding_bank as xbank  # noqa: E402
+
+from latent_workspace import binding_objective as bo  # noqa: E402
+from latent_workspace import execution as ex  # noqa: E402
+
+
+def bind(legacy, groups):
+    pair = {r: bo.BindingBank(r, legacy, groups) for r in bo.ROUTES}
+    a, b = pair.values()
+    ex.require(a.manifest()["digest"] == b.manifest()["digest"], "Only route may differ")
+    for i, w in enumerate(legacy):
+        ex.require(
+            a.window(i) == b.window(i) and a.window(i)[:-8] == tuple(w), "Unchanged V26 prefix"
+        )
+        for k, n in a.trailer(i):
+            u, v = a.row(i, k), b.row(i, k)
+            ex.require(
+                n == 2
+                and u["labels"][-2:] == v["labels"][-2:]
+                and not u["memory_ids"]
+                and v["memory_ids"],
+                "Same target; distinct route",
+            )
+    return pair
+
+
+def prepare(tokenizer):
+    plan = ex.read(ROOT / old.PLAN)
+    ex.require(
+        plan["coefficients"] == {"preservation": 1.0, "distillation": 1.0},
+        "Frozen V26 coefficients",
+    )
+    rows, schedule, _, _ = old.load_v22(plan)
+    bundle = old.load_rows(plan)
+    _, eligible = old.registry(rows, schedule, plan)
+    lookup = old.rows_lookup(rows, bundle)
+    windows = old.windows(schedule, bundle, plan, rows)["training"]
+    d_keys = {x["student"]["key"] for x in bundle["pairs"]}
+    legacy = [[(k, lookup[k]["supervised_tokens"]) for k in w] for w in windows]
+
+    groups = xbank.verify(tokenizer)
+    ex.require(
+        len(windows) == len(groups) == 32
+        and not any(x["key"] in lookup for g in groups for x in g),
+        "Unique V27 training keys",
+    )
+    pair = bind(legacy, groups)
+    x = pair["inline"]
+    ledger = []
+    for i, w in enumerate(legacy):
+        counts = dict(
+            C=sum(n for k, n in w if k not in d_keys),
+            P=sum(n for k, n in w if k in eligible),
+            D=sum(n for k, n in w if k in d_keys),
+            X=sum(n for k, n in x.trailer(i)),
+        )
+        ex.require(all(counts.values()) and counts["X"] == 16, "All terms in every window")
+        ledger.append(
+            dict(
+                step=i + 1,
+                old_rows=len(w),
+                rows=len(x.window(i)),
+                old_order=ex.plan_hash(w),
+                order=ex.plan_hash(x.window(i)),
+                **counts,
+            )
+        )
+    total = {k: sum(x[k] for x in ledger) for k in ("old_rows", "rows", "C", "P", "D", "X")}
+    ex.require(total == dict(old_rows=2259, rows=2515, C=20860, P=16763, D=5755, X=512), "Exposure")
+    contract = dict(
+        v22_manifest_sha256=ex.read(ROOT / plan["reference_plan"])["data_manifest_sha256"],
+        rows_manifest_sha256=plan["prepared"]["rows_manifest_sha256"],
+        x_manifest_sha256=ex.digest(xbank.HERE / "X_MANIFEST.json"),
+        stream="training",
+        ledger_sha256=ex.plan_hash(ledger),
+    )
+    receipt = dict(
+        status="REAL_SCHEDULE_ONLY_NO_MODEL",
+        inputs=contract,
+        data_sha256=ex.plan_hash(contract),
+        total=total,
+        arms={r: b.manifest() for r, b in pair.items()},
+        ledger=ledger,
+        weight_updates=0,
+        old_gate="FAIL",
+        winner="none",
+        non_regression="NOT_ESTABLISHED",
+    )
+    return lookup, pair, receipt
+
+
+def step(owner, lookup, guard):
+    """A single window only. The parent must own its admission, guards and receipts."""
+    from latent_workspace.native_owner import NativeFullUpdateOwner
+    from latent_workspace.teacher_targets import batch
+
+    ex.require(
+        type(owner) is NativeFullUpdateOwner and type(owner.binding) is bo.BindingBank,
+        "An admitted binding owner is required",
+    )
+    i = owner.completed_steps
+    bank = owner.binding
+    plan = bank.window(i)
+    device = next(owner.model.parameters()).device
+    guard("begin")
+    owner.begin_window(plan)
+    out = []
+    for j, (key, n) in enumerate(plan):
+        row = bank.row(i, key) if key.startswith("x/") else lookup[key]
+        ex.require(row["key"] == key and row["supervised_tokens"] == n, "Declared row")
+        guard(f"before:{j}")
+        out.append(owner.accumulate(key, batch(row, device)))
+        guard(f"after:{j}")
+    guard("before_step")
+    receipt = owner.step()
+    guard("after_step")
+    return out, receipt
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--tokenizer", type=Path, required=True)
+    args = parser.parse_args()
+    ex.require(os.environ.get("CUDA_VISIBLE_DEVICES") == "", "Hide CUDA for data replay")
+    print(json.dumps(prepare(args.tokenizer)[2], sort_keys=True))

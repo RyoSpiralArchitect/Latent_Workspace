@@ -10,12 +10,13 @@ invalid payload before writing target tensors or global RNG; device/process
 failure during publication is not an atomic transaction. A failed update
 poisons the owner: recovery requires a fresh model and a recorded checkpoint.
 
-Three objective modes, chosen by the run contract's objective: legacy CE (v1),
+Four objective modes, chosen by the run contract's objective: legacy CE (v1),
 V23's CE + preservation KL (v2), and V26 Phase B's CE + preservation KL +
 KL-only distillation (v3, ``distillation_objective``). In v3 a distillation (D)
 row is a key of the distillation bank; its gold NLL is recorded, never added,
 and its tokens never count in the CE denominator. Every other row is a CE row
-of the preservation bank's registry, with exactly V23's arithmetic.
+of the preservation bank's registry, with exactly V23's arithmetic. V27 (v4)
+appends an independent route-bound X trailer without changing v3 denominators.
 """
 
 from __future__ import annotations
@@ -31,6 +32,7 @@ import torch
 from torch import nn
 from transformers.optimization import Adafactor
 
+from . import binding_objective as bo
 from .distillation_objective import SCHEMA as DISTILLATION_SCHEMA
 from .distillation_objective import validate_objective as validate_distillation_objective
 from .distillation_targets import DistillationTargets
@@ -53,10 +55,12 @@ from .preservation_objective import PreservationTargets, validate_objective
 FORMAT = "ltws-native-owner-v1"
 PRESERVATION_FORMAT = "ltws-native-owner-preservation-v2"
 DISTILLATION_FORMAT = "ltws-native-owner-distillation-v3"
+BINDING_FORMAT = "ltws-native-owner-binding-v4"
 _FORMATS = {
     "ce": FORMAT,
     "preservation": PRESERVATION_FORMAT,
     "distillation": DISTILLATION_FORMAT,
+    "binding": BINDING_FORMAT,
 }
 
 
@@ -160,7 +164,10 @@ def _validate_contract(contract):
 
 
 def _objective_mode(objective):
-    """``"ce"`` (v1), ``"preservation"`` (v2) or ``"distillation"`` (v3); refuses others."""
+    """The validated objective selects the checkpoint schema."""
+    if type(objective) is dict and objective.get("schema") == bo.SCHEMA:
+        bo.validate(objective)
+        return "binding"
     if type(objective) is dict and objective.get("schema") == DISTILLATION_SCHEMA:
         validate_distillation_objective(objective)
         return "distillation"
@@ -179,9 +186,23 @@ def _bind_bank(contract, targets, kind, bank, *, full, owned, mismatch):
     )
 
 
-def _validate_targets(contract, targets, distillation=None, *, full=False):
+def _validate_targets(contract, targets, distillation=None, *, binding=None, full=False):
     """The objective mode, after binding exactly the banks that mode owns."""
     mode = _objective_mode(contract["objective"])
+    if mode == "binding":
+        require(
+            type(binding) is bo.BindingBank
+            and binding.manifest() == contract["objective"]["binding"],
+            "Binding bank identity or route changed",
+        )
+        _validate_targets(
+            contract | {"objective": contract["objective"]["legacy"]},
+            targets,
+            distillation,
+            full=full,
+        )
+        return mode
+    require(binding is None, "Only v4 owns a binding bank")
     if mode == "ce":
         require(targets is None, "Legacy CE must not own preservation targets")
         require(distillation is None, "Only the v3 objective owns distillation targets")
@@ -215,7 +236,7 @@ def _registered(preservation, key):
     return preservation.registered(key)
 
 
-def _split_window(preservation, distillation, rows):
+def _split_window(preservation, distillation, rows, binding=None, step=None):
     """One v3 window's ``(CE rows, P rows, D rows)``, each ordered as declared.
 
     A D row is a key of the distillation bank and declares exactly its answer
@@ -226,6 +247,14 @@ def _split_window(preservation, distillation, rows):
     """
     rows = tuple((k, n) for k, n in rows)
     d_plan = tuple(distillation.window(rows))
+    if binding is not None:
+        require(rows == binding.window(step), "Binding schedule/route prefix mismatch")
+        extra = binding.trailer(step)
+        require(
+            all(k not in distillation and not preservation.registered(k) for k, _ in extra),
+            "Binding row overlaps a teacher bank",
+        )
+        rows = rows[: -len(extra)]
     d_keys = {k for k, _ in d_plan}
     preservation.validate()
     require(
@@ -276,6 +305,7 @@ class NativeFullUpdateOwner:
         run_contract,
         preservation=None,
         distillation=None,
+        binding=None,
         _master_state=None,
     ):
         require(type(graph) is NativeMemoryCausalLM, "Native memory graph required")
@@ -283,10 +313,13 @@ class NativeFullUpdateOwner:
         config.validate()
         _validate_contract(run_contract)
         self._objective_mode = _validate_targets(
-            run_contract, preservation, distillation, full=True
+            run_contract, preservation, distillation, binding=binding, full=True
         )
         self._has_preservation = self._objective_mode != "ce"
-        self._has_distillation = self._objective_mode == "distillation"
+        self._has_distillation = self._objective_mode in ("distillation", "binding")
+        self._has_binding = self._objective_mode == "binding"
+        self.binding, self._binding_id = binding, id(binding)
+        self.binding_tokens_seen, self.binding_history = 0, []
         self.preservation = preservation
         self._preservation_id = id(preservation)
         self.distillation = distillation
@@ -344,6 +377,8 @@ class NativeFullUpdateOwner:
             value += (self.preservation_tokens_seen, self.preservation_history)
         if self._has_distillation:
             value += (self.distillation_tokens_seen, self.distillation_history)
+        if self._has_binding:
+            value += (self.binding_tokens_seen, self.binding_history)
         return value
 
     def _validate(self):
@@ -356,13 +391,26 @@ class NativeFullUpdateOwner:
         require(id(self.preservation) == self._preservation_id, "Target ownership changed")
         require(id(self.distillation) == self._distillation_id, "Distillation ownership changed")
         require(
-            _validate_targets(self.run_contract, self.preservation, self.distillation)
+            id(self.binding) == self._binding_id
+            and self._has_binding == (self.binding is not None),
+            "Binding ownership changed",
+        )
+        require(
+            _validate_targets(
+                self.run_contract, self.preservation, self.distillation, binding=self.binding
+            )
             == self._objective_mode,
             "Objective mode changed",
         )
         if self._has_distillation and self.window is not None:
             require(
-                _split_window(self.preservation, self.distillation, self.plan)
+                _split_window(
+                    self.preservation,
+                    self.distillation,
+                    self.plan,
+                    self.binding,
+                    self.completed_steps,
+                )
                 == (self._ce_plan, self._preservation_plan, self._distillation_plan),
                 "Distillation window plan/denominators changed",
             )
@@ -431,7 +479,7 @@ class NativeFullUpdateOwner:
         require(len({k for k, _ in rows}) == len(rows), "Duplicate window key")
         if self._has_distillation:
             self._ce_plan, self._preservation_plan, self._distillation_plan = _split_window(
-                self.preservation, self.distillation, rows
+                self.preservation, self.distillation, rows, self.binding, self.completed_steps
             )
         elif self._has_preservation:
             self._preservation_plan = tuple(self.preservation.window(rows))
@@ -506,7 +554,11 @@ class NativeFullUpdateOwner:
         a D row adds only ``lambda_D * KL_D / Nd``, its gold NLL recorded, never added."""
         declared = self.plan[self.cursor][1]
         distilled = key in dict(self._distillation_plan)
-        (self.distillation if distilled else self.preservation).require_batch(key, batch)
+        extra = self._has_binding and key in dict(self.binding.trailer(self.completed_steps))
+        if extra:
+            self.binding.require_batch(self.completed_steps, key, batch)
+        else:
+            (self.distillation if distilled else self.preservation).require_batch(key, batch)
         result = self.graph(**batch)
         require(result.supervised_tokens == declared, "Token count mismatch")
         require(
@@ -516,11 +568,28 @@ class NativeFullUpdateOwner:
             "Finite live summed NLL required",
         )
         objective = self.run_contract["objective"]
+        if self._has_binding:
+            objective = objective["legacy"]
         n = sum(n for _, n in self._ce_plan)
         np = sum(n for _, n in self._preservation_plan)
         nd = sum(n for _, n in self._distillation_plan)
         kl = scaled_kl = distillation_kl = scaled_distillation_kl = scaled_ce = None
-        if distilled:
+        receipt = {}
+        if extra:
+            loss = result.loss_sum / n
+            with torch.no_grad():
+                parts = torch.nn.functional.cross_entropy(
+                    result.logits[0, -3:-1].float(), batch["labels"][0, -2:], reduction="none"
+                )
+                receipt = dict(
+                    binding_route=self.binding.route,
+                    scaled_binding_ce=float(loss.detach()),
+                    word_nll=float(parts[0]),
+                    eos_nll=float(parts[1]),
+                    word_argmax=int(result.logits[0, -3].argmax()),
+                    eos_argmax=int(result.logits[0, -2].argmax()),
+                )
+        elif distilled:
             distillation_kl = self.distillation.kl_sum(key, result.logits)
             scaled_distillation_kl = objective["distillation"]["coefficient"] * distillation_kl / nd
             loss = scaled_distillation_kl
@@ -545,7 +614,7 @@ class NativeFullUpdateOwner:
 
         return dict(
             key=key,
-            role="distillation" if distilled else "ce",
+            role="binding" if extra else "distillation" if distilled else "ce",
             tokens=result.supervised_tokens,
             loss_sum=float(result.loss_sum.detach()),
             scaled_ce=value(scaled_ce),
@@ -559,6 +628,7 @@ class NativeFullUpdateOwner:
             scaled_loss=float(loss.detach()),
             native_grad_l2=native_grad_l2,
             transfer=transfer,
+            **receipt,
         )
 
     @torch.no_grad()
@@ -607,6 +677,10 @@ class NativeFullUpdateOwner:
                 self.distillation_tokens_seen += sum(n for _, n in self._distillation_plan)
                 self.distillation_history.append(list(self._distillation_plan))
                 self._ce_plan, self._distillation_plan = (), ()
+            if self._has_binding:
+                extra = self.binding.trailer(self.completed_steps - 1)
+                self.binding_tokens_seen += sum(n for _, n in extra)
+                self.binding_history.append(list(extra))
             self.window, self.plan, self.cursor = None, (), 0
             self._record_versions()
             result = dict(
@@ -623,6 +697,8 @@ class NativeFullUpdateOwner:
                 # torch's clip_grad_norm_ coefficient for this window, as it applied it.
                 coefficient = float(self.config.max_grad_norm) / (norm + 1e-6)
                 result["clip_coefficient"] = float(torch.clamp(coefficient, max=1.0))
+            if self._has_binding:
+                result["binding_tokens_seen"] = self.binding_tokens_seen
             return result
         except Exception:
             self._poison()
@@ -653,6 +729,10 @@ class NativeFullUpdateOwner:
             extra.update(
                 distillation_tokens_seen=self.distillation_tokens_seen,
                 distillation_history=self.distillation_history,
+            )
+        if self._has_binding:
+            extra.update(
+                binding_tokens_seen=self.binding_tokens_seen, binding_history=self.binding_history
             )
         return snapshot(
             dict(
@@ -701,6 +781,7 @@ class NativeFullUpdateOwner:
         expected_state_sha256,
         preservation=None,
         distillation=None,
+        binding=None,
     ):
         """Validate everything on private CPU state, then publish native casts and RNG."""
         require(tree_hash(payload) == expected_state_sha256, "Checkpoint content receipt mismatch")
@@ -722,8 +803,12 @@ class NativeFullUpdateOwner:
         }
         config.validate()
         _validate_contract(expected_run_contract)
-        mode = _validate_targets(expected_run_contract, preservation, distillation, full=True)
-        enabled, distilled = mode != "ce", mode == "distillation"
+        mode = _validate_targets(
+            expected_run_contract, preservation, distillation, binding=binding, full=True
+        )
+        enabled, distilled = mode != "ce", mode in ("distillation", "binding")
+        if mode == "binding":
+            keys |= {"binding_tokens_seen", "binding_history"}
         if enabled:
             keys |= {"preservation_tokens_seen", "preservation_history"}
         if distilled:
@@ -782,7 +867,10 @@ class NativeFullUpdateOwner:
             require(len({k for k, _ in rows}) == len(rows), "Duplicate history key")
         if distilled:
             # Every window is reclassified by the banks: CE, P and D rows as at begin_window.
-            split = [_split_window(preservation, distillation, rows) for rows in history]
+            split = [
+                _split_window(preservation, distillation, rows, binding, step)
+                for step, rows in enumerate(history)
+            ]
             ce_history = [ce for ce, _, _ in split]
         else:
             ce_history = history
@@ -814,6 +902,17 @@ class NativeFullUpdateOwner:
                 type(dn) is int and dn == sum(n for rows in expected_d for _, n in rows),
                 "Distillation token cursor mismatch",
             )
+        if mode == "binding":
+            bh, bn = payload["binding_history"], payload["binding_tokens_seen"]
+            expected_x = [list(binding.trailer(i)) for i in range(steps)]
+            require(
+                type(bh) is list and tree_hash(bh) == tree_hash(expected_x),
+                "Binding history mismatch",
+            )
+            require(
+                type(bn) is int and bn == sum(n for w in expected_x for _, n in w),
+                "Binding token cursor mismatch",
+            )
         require(
             tree_hash(_ProjectedState(graph.model, payload["masters"], aliases))
             == payload["native_sha256"],
@@ -828,6 +927,7 @@ class NativeFullUpdateOwner:
             run_contract=expected_run_contract,
             preservation=preservation,
             distillation=distillation,
+            binding=binding,
             _master_state=payload["masters"],
         )
         validate_optimizer(payload["optimizer"], owner.optimizer, steps, base=True)
@@ -847,5 +947,7 @@ class NativeFullUpdateOwner:
         if distilled:
             owner.distillation_tokens_seen = dn
             owner.distillation_history = copy.deepcopy(dh)
+        if mode == "binding":
+            owner.binding_tokens_seen, owner.binding_history = bn, copy.deepcopy(bh)
         owner._record_versions()
         return owner
