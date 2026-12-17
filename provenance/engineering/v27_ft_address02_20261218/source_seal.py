@@ -28,6 +28,8 @@ if __name__ == "__main__":
         "tests/test_v27_crossed_bank.py",
         "tests/v27_literal_x_scratch.py",
         "src/latent_workspace/readout_cost.py",
+        "src/latent_workspace/palette_cost.py",
+        "tests/test_v27_palette_cost.py",
         *(
             str((here.parent / "v27_ft_bridge01_20261218" / n).relative_to(root))
             for n in ("DESIGN.md", "source_seal.py", "X.jsonl", "X_MANIFEST.json")

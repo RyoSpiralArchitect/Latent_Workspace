@@ -51,6 +51,7 @@ def proof(root, tokenizer, out, *, material="x1"):
         return MistralForCausalLM(cfg).to(device="cpu", dtype=dtype).eval()
 
     groups = bridge.training_bank(material).verify(tokenizer)
+    palette = bridge.PaletteBook(tokenizer, material)
     ids = bridge.alternatives(groups)
     prefixes = [base.declared((base.WINDOW, base.OTHER)[i % 2]) for i in range(32)]
     pair = bridge.bind(prefixes, groups)
@@ -76,7 +77,13 @@ def proof(root, tokenizer, out, *, material="x1"):
 
     def update(s, meter=True):
         book = []
-        rows, step = bridge.step(s, base.ROWS, book.append, observe_ids=ids if meter else None)
+        rows, step = bridge.step(
+            s,
+            base.ROWS,
+            book.append,
+            observe_ids=ids if meter else None,
+            book=palette if meter else None,
+        )
         require(
             len(book) == 2 * len(rows) + 3
             and step["binding_tokens_seen"] == s.completed_steps * 16,
@@ -105,6 +112,18 @@ def proof(root, tokenizer, out, *, material="x1"):
         for r in xs:
             if meter:
                 c = r["word_cost"]
+                d = c["palette"]
+                require(
+                    len(d["logits"]) == 8
+                    and abs(
+                        r["word_nll"]
+                        - sum(
+                            d[k] for k in ("case", "choice", "rest_of_palette", "outside_palette")
+                        )
+                    )
+                    < 1e-5,
+                    "Eight-token fixture",
+                )
                 require(
                     abs(r["word_nll"] - sum(c[k] for k in ("case", "choice", "outside"))) < 1e-5,
                     "Word factorization",

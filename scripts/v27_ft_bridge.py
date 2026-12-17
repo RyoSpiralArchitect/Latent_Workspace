@@ -6,7 +6,9 @@ import argparse
 import json
 import os
 import sys
+from dataclasses import dataclass
 from pathlib import Path
+from types import MappingProxyType
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "src"), str(ROOT / "scripts")]
@@ -128,10 +130,56 @@ def alternatives(groups):
     return out
 
 
-def _observe_row(owner, key, inputs, ids):
+# An opt-in, passively recorded measurement; no additional model calls.
+PALETTE = tuple(s for w in xbank.WORDS for s in (w, w.title()))
+COLOR_IDS = tuple((xbank.CODES | xbank.TITLES)[w] for w in PALETTE)
+
+
+@dataclass(frozen=True, slots=True, init=False)
+class PaletteBook:
+    """Create only from a verified bank, independent of the learner or its answers."""
+
+    table: MappingProxyType
+
+    def __init__(self, tokenizer, material):
+        groups = training_bank(material).verify(tokenizer)
+        table = {}
+        for group in groups:
+            for row in group:
+                _, _, alternate, _ = xbank.parse(row)
+                for route in bo.ROUTES:
+                    view = row["views"][route]
+                    table[route, row["key"]] = (
+                        tuple(view["query_ids"] + row["target_ids"]),
+                        tuple(view["memory_ids"]),
+                        (row["target"], row["neighbor"], alternate),
+                    )
+        ex.require(len(table) == 512, "Every literal X endpoint")
+        object.__setattr__(self, "table", MappingProxyType(table))
+
+
+def _palette_roles(book, bank, i, key, ids, vocabulary):
+    ex.require(type(book) is PaletteBook and (bank.route, key) in book.table, "Palette bank")
+    q, m, roles = book.table[bank.route, key]
+    expected = bank.row(i, key)
+    g, n, _ = roles
+    ex.require(
+        tuple(expected["input_ids"]) == q
+        and tuple(expected["memory_ids"]) == m
+        and tuple(ids)
+        == (xbank.CODES[g], xbank.TITLES[g.title()], xbank.CODES[n], xbank.TITLES[n.title()])
+        and max(COLOR_IDS) < vocabulary,
+        "Palette view, target and alternatives",
+    )
+    return roles
+
+
+def _observe_row(owner, key, inputs, ids, roles=None):
+    from latent_workspace.palette_cost import split
     from latent_workspace.readout_cost import factor, observe
 
     margins = []
+    palette = {}
 
     def read(module, args, kwargs, answer):
         ex.require(
@@ -139,6 +187,9 @@ def _observe_row(owner, key, inputs, ids):
             "One actual binding forward",
         )
         margins.append(observe(answer.logits, ids))
+        if roles is not None:
+            vals = answer.logits.detach()[0, -3, list(COLOR_IDS)].float().cpu().tolist()
+            palette.update(zip(PALETTE, vals, strict=True))
 
     handle = owner.graph.register_forward_hook(read, with_kwargs=True)
     try:
@@ -147,18 +198,26 @@ def _observe_row(owner, key, inputs, ids):
         handle.remove()
     ex.require(len(margins) == 1 and receipt["role"] == "binding", "Complete binding observation")
     b, s, t = margins[0]
+    cost = factor(b, s, t, full_nll=receipt["word_nll"])
+    if roles is not None:
+        full = split(palette, *roles, full_nll=receipt["word_nll"])
+        ex.require(
+            abs(full["outside_palette"] + full["rest_of_palette"] - cost["outside"]) < 1e-5,
+            "Disjoint outside mass",
+        )
+        cost["palette"] = dict(address=roles, logits=palette, **full)
     return receipt | dict(
         word_cost=dict(
             ids=list(ids),
             lower_margin=b,
             title_shift=s,
             neighbor_title_shift=t,
-            **factor(b, s, t, full_nll=receipt["word_nll"]),
+            **cost,
         )
     )
 
 
-def step(owner, lookup, guard, *, observe_ids=None):
+def step(owner, lookup, guard, *, observe_ids=None, book=None):
     """A single window only. The parent must own its admission, guards and receipts."""
     from latent_workspace.native_owner import NativeFullUpdateOwner
     from latent_workspace.teacher_targets import batch
@@ -171,6 +230,8 @@ def step(owner, lookup, guard, *, observe_ids=None):
     bank = owner.binding
     plan = bank.window(i)
     device = next(owner.model.parameters()).device
+    roles = {}
+    ex.require(book is None or observe_ids is not None, "Palette requires registered opponents")
     if observe_ids is not None:
         for key, _ in bank.trailer(i):
             ids = observe_ids[key]
@@ -181,6 +242,10 @@ def step(owner, lookup, guard, *, observe_ids=None):
                 and ids[0] == bank.row(i, key)["labels"][-2],
                 "Bound word and three alternatives",
             )
+            if book is not None:
+                roles[key] = _palette_roles(
+                    book, bank, i, key, ids, owner.graph.host.head.out_features
+                )
     guard("begin")
     owner.begin_window(plan)
     out = []
@@ -190,7 +255,7 @@ def step(owner, lookup, guard, *, observe_ids=None):
         guard(f"before:{j}")
         inputs = batch(row, device)
         out.append(
-            _observe_row(owner, key, inputs, observe_ids[key])
+            _observe_row(owner, key, inputs, observe_ids[key], roles.get(key))
             if key.startswith("x/") and observe_ids is not None
             else owner.accumulate(key, inputs)
         )
