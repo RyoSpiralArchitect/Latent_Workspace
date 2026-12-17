@@ -9,7 +9,7 @@ from pathlib import Path
 here = Path(__file__).resolve().parent
 root = here.parents[2]
 parent = here.parent / "v27_ft_bridge01_20261218" / "source_seal.py"
-scope = runpy.run_path(str(parent))
+scope = runpy.run_path(str(parent))["scope"]
 scope["SCOPE"].append(here.relative_to(root).as_posix())
 
 if __name__ == "__main__":

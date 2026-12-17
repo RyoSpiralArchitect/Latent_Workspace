@@ -2,12 +2,22 @@
 
 import json
 import os
+import runpy
 from collections import Counter
 from pathlib import Path
 
 import pytest
 import v27_crossed_bank as x2
 import v27_ft_bridge as bridge
+
+
+def test_crossed_seal_includes_both_generators_and_banks():
+    scope = runpy.run_path(str(x2.HERE / "source_seal.py"))["scope"]
+    assert callable(scope["seal"])
+    paths = scope["SCOPE"]
+    for root in (x2.HERE, x2.x1.HERE):
+        assert root.relative_to(x2.ROOT).as_posix() in paths
+    assert {"scripts", "tests", "src", "configs/v26"}.issubset(paths)
 
 
 def rows(bank):
