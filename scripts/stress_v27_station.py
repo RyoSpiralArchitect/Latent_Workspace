@@ -14,6 +14,7 @@ SCENARIOS = (
     "case_only",
     "opposite_address",
     "opposite_slot",
+    "opposite_both",
     "wrong_link",
     "replay_before",
     "write_everywhere",
@@ -44,6 +45,8 @@ def fixture(labels, scenario):
                 winner = token(entity=j ^ 1)
             if scenario == "opposite_slot":
                 winner = token(pos=s ^ 1)
+            if scenario == "opposite_both":
+                winner = token(entity=j ^ 1, pos=s ^ 1)
             if scenario == "replay_before" and r["after"]:
                 before = logical[score.bank.twin(r["key"], "after")]
                 winner = token(rid=physical(before))
@@ -95,6 +98,7 @@ def stress(labels, tok):
         per_route=data,
         driver=sha(Path(__file__).read_bytes()),
         scorer=sha(Path(score.__file__).read_bytes()),
+        cell_reader=sha(Path(score.cells.__file__).read_bytes()),
         pilot=sha((HERE / "STATION_02.json").read_bytes()),
     )
 

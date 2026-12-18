@@ -15,6 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "scripts"), str(ROOT / "src")]
 import v27_crossed_bank as bank  # noqa: E402
 import v27_ft_bridge as bridge  # noqa: E402
+import v27_x2_cells as cells  # noqa: E402
 
 from latent_workspace.palette_cost import lse, split  # noqa: E402
 from latent_workspace.readout_cost import factor  # noqa: E402
@@ -194,12 +195,16 @@ def observe(r, e, route, w):
             "insufficient outside mass",
         )
     mass = {k: lse([z[k], z[k.title()]]) for k in bank.WORDS}
+    grid = cells.binding(r)
+    matches = "".join(k for k, word in grid["words"].items() if winner and word == winner.lower())
 
     return dict(
         key=r["key"],
         target=gold,
         winner=winner,
         top_id=e["word_argmax"],
+        cell_shape=grid["shape"],
+        matching_cells=matches or "none",
         role=verified["roles"][winner.lower()] if winner else "outside",
         first=bool(winner and winner.lower() == gold),
         literal_eos=winner == gold and e["eos_argmax"] == 2,

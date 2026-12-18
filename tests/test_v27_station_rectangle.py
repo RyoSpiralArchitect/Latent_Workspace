@@ -72,6 +72,7 @@ def test_traps(panel):
     d = report["per_route"]
     assert d["key"]["whole"] == d["key"]["all_components"] == 16
     assert d["opposite_address"]["bare"] == 32 and d["opposite_address"]["whole"] == 0
+    assert d["opposite_both"]["bare"] == 32 and not d["opposite_both"]["change"]
     assert d["replay_before"]["bare"] == 112 and not d["replay_before"]["change"]
     assert d["write_everywhere"]["change"] == 16 and not d["write_everywhere"]["stable"]
     assert d["wrong_link"]["whole"] == 16 and not d["wrong_link"]["all_components"]
@@ -82,6 +83,32 @@ def test_traps(panel):
         and not d["correct_then_cap"]["bare"]
     )
     assert d["missing_composed"]["missing"] == 128 and not d["missing_composed"]["whole_observed"]
+
+
+def test_four_cell_aliases(panel):
+    _, labels, tok, _, _ = panel
+    census = read.cells.inputs()
+    assert census == json.loads((st.HERE / "CELLS.json").read_bytes())
+    assert census["x2"]["edited_both_unique"] == 0
+    assert census["x2"]["stable_both_unique"] == 32
+    assert census["x2"]["opposite_both"] == 128
+    assert sum(i["n"] for i in census["full"].values()) == 3072
+    for rule in ("opposite_both", "missing_composed", "case_only", "correct_then_cap"):
+        data = read.report(labels, stress.fixture(labels, rule), tok, True)
+        for side in data["routes"].values():
+            groups = side["source_cells"]
+            assert {k: {"n": v["n"]} for k, v in groups.items()} == census["pilot"]
+            for group in groups.values():
+                assert sum(n for k, n in group.items() if k != "n") == group["n"]
+            if rule == "opposite_both":
+                assert groups["TD"]["TD"] == groups["NO+TD"]["TD"] == 16
+                assert groups["distinct"]["D"] == 32
+            elif rule == "missing_composed":
+                assert all(g["missing"] == g["n"] for g in groups.values())
+            elif rule == "case_only":
+                assert groups["distinct"]["T"] == 32 and groups["ND+TO"]["TO"] == 16
+            else:
+                assert all(g["other_or_format"] == g["n"] for g in groups.values())
 
 
 def test_missing_and_faults(panel):

@@ -9,6 +9,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import v27_station_rectangle as bank  # noqa: E402
+import v27_x2_cells as cells  # noqa: E402
 from v27_station_rectangle import CAP, HERE, ROUTES, need, physical, sha  # noqa: E402
 
 SLOTS = tuple(product(range(2), repeat=2))
@@ -267,6 +268,7 @@ def evaluate(logical, physicals, gold, obs):
     return dict(
         unique=flat(gold, obs),
         triples=triples(physicals, gold, obs),
+        source_cells=cells.station(gold, obs),
         edits=edit_table(logical, gold, obs),
         physical_pairs=axes(logical, gold, obs),
         missing_keys=sorted(k for k in gold if k not in obs),

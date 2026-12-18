@@ -120,6 +120,8 @@ def test_balance_and_observation(material):
         before = deepcopy(events)
         result = w.replay(groups, ledger, events, route)
         assert events == before and result["observed_rectangles"] == 64
+        cells = [r["matching_cells"] for step in result["windows"] for r in step["rows"]]
+        assert cells.count("TD") == cells.count("T") == 128
         assert all(z["both_literal"] and z["both_first"] for z in result["windows"])
         assert all(
             x["selectivity"] > 0 and x["bystander_move"] == 0

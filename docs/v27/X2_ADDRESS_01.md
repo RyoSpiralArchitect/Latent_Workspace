@@ -61,6 +61,12 @@ edit to locker 930. Cargo 520 should go from `east` to `south`; cargo 521
 must stay `north`. On both sides, the adjacent word of the edited locker
 is also the other locker's first word. Do **not** diagnose an answer of
 north to the edited query as uniquely a wrong slot or a wrong address.
+After the edit, `south` also occurs at the other locker's **second**
+position. Thus both a correct and an incorrect word have two possible
+sources in that record. The [four-cell census](../../provenance/engineering/v27_x2_design01_20261219/STATION.md#what-word-could-have-come-from-which-cell)
+finds 64/256 training rows with all four words distinct. Report
+`matching_cells` beside first-choice scores; it is an equality check, not
+a claim about attention. Keep all 256 rows for the matched comparison.
 In other windows the same subjects trade assignments, the locker labels
 trade places independently, and reference records get the other ordinal.
 

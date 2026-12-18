@@ -124,6 +124,43 @@ for a change, the three stable pairs separately, and all four together.
 All components also require both link and all direct checks on both sides.
 These are diagnostic counts, not an all-or-nothing new release threshold.
 
+### What word could have come from which cell?
+
+The previous three-way split compares two **single** errors. A separate
+[four-cell check](../../../scripts/v27_x2_cells.py) also includes the
+diagonal: **T** intended cell, **N** same object with wrong ordinal,
+**O** other object at the requested ordinal, **D** other object at the
+wrong ordinal. Equal letters in a group (e.g. TD) mean equal *words*,
+not equal attention. A bare response can match multiple cells. The
+reader counts the complete match set under `source_cells`, with missing
+and other/format replies separate. This does not revise any old score.
+
+| Equalities in the printed words | X2 /256 | Pilot /128 | Full /3,072 |
+|---|---:|---:|---:|
+| None |64|32|1,024|
+| NO only |64|16|384|
+| TD only |64|16|384|
+| NO and TD |64|16|256|
+| TO only |0|16|384|
+| ND only |0|16|384|
+| ND and TO |0|16|256|
+
+These are physical questions per route for Station, not unique experiments.
+Of the pilot's 64 cases with distinct T/N/O, only 32 have four distinct
+words. Keep that subset visible without replacing the full denominator.
+The rule “always D” can hit the correct word on 128 X2 items. In **0/64**
+edited X2 pairs is the correct word unique on *both* sides, versus 32/64
+stable pairs. Each edited pair has exactly one TD endpoint. This does not
+let a constant diagonal rule pass a change pair: the opposite object's
+other word stays put. [Exact census](CELLS.json); replay with
+`python -I -B scripts/v27_x2_cells.py`. No model response is needed.
+
+The single and double mistakes O and D have identical totals in the
+constructed pilot table below, including triple counts (the two direct
+checks are perfect by construction). Their correct sets are disjoint:
+the other platform cannot repeat a word inside the same two-word line.
+Do not infer a source cell from a correct answer or from total accuracy.
+
 ### Can the accounting be fooled?
 
 [Constructed pilot replies](COUNTEREXAMPLES.json) from the answer key,
@@ -137,6 +174,7 @@ below are bare words per route.
 | Emit edited field for every composed question |48|48|16|0|0|0|
 | Always read opposite platform |32|32|0|8|0|0|
 | Always read opposite slot |0|0|0|0|0|0|
+| Always read opposite platform **and** opposite slot |32|32|0|8|0|0|
 | Wrong links only |128|0|16|48|16|0|
 
 All opposite-case replies pass bare matching but fail canonical spelling.
