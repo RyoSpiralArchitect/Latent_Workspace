@@ -73,6 +73,27 @@ words here are distinct from X1/X2; this remains a two-entity schema.
   `6cce73a295a7a3cc1fe4b9e04150d005598e3acffca31f73a01d914f50e8f198`.
   No held-out panels were used. No model calls are part of this document.
 
+### The row-order check is separate
+
+The 32 logs are NOT the [worksheet's four layouts](../../../docs/v27/BINDING_TRAINING_WORKSHEET.md).
+The full grid above changes fact order but still holds train-line order
+within each ID set. Before advancing an order-invariance claim, use the
+[order extension](STATION_ORDERS.json) of those same pilot logs:
+train lines in both orders × platform facts in both orders. Its
+[builder and scorer](../../../scripts/v27_station_orders.py) verify the
+same native token multiset, target, question and unchanged Workspace
+query. Show each order first, only then all four jointly, including
+256 train-only and 256 fact-only pairs per route. A log with one missing
+layout is not fully observed. This does not cross every echo-grid cell
+with the second train order.
+
+This is an input budget, not authorization. The 2,560 views already
+include the 640 pilot views, and share 1,280 with the full grid. The
+union is **16,640 distinct prompts per body across both routes**, not
+18,560. The pilot is a cheap readability question, not a default plan
+to run the union. Only an identical, verified body, route and decoding
+contract can reuse an answer. No policy for protected items changes.
+
 ## How to read it
 
 Measure original inline and original Workspace separately on **all** planned
