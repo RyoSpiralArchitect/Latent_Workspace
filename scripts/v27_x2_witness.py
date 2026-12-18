@@ -17,6 +17,7 @@ import v27_crossed_bank as bank  # noqa: E402
 import v27_ft_bridge as bridge  # noqa: E402
 
 from latent_workspace.palette_cost import lse, split  # noqa: E402
+from latent_workspace.readout_cost import factor  # noqa: E402
 
 need = bank.need
 CODES = bank.x1.CODES | bank.x1.TITLES
@@ -112,6 +113,19 @@ def census(groups, ledger):
     )
 
 
+def derived(a, b):
+    """Allow only libm round-off in recalculated costs, not IDs, stored logits or counters."""
+    if isinstance(b, dict):
+        return (
+            isinstance(a, dict)
+            and a.keys() == b.keys()
+            and all(derived(a[k], v) for k, v in b.items())
+        )
+    if type(b) is float:
+        return type(a) is float and math.isclose(a, b, abs_tol=1e-12, rel_tol=1e-12)
+    return type(a) is type(b) and a == b
+
+
 def observe(r, e, route, w):
     need(
         e["key"] == r["key"]
@@ -148,14 +162,37 @@ def observe(r, e, route, w):
         "two finite losses",
     )
     verified = split(z, gold, neighbor, alternate, full_nll=e["word_nll"])
-    need(all(palette[k] == v for k, v in verified.items()), "replay palette")
+    need(all(derived(palette[k], v) for k, v in verified.items()), "replay palette")
+    gaps = (z[gold] - z[neighbor], z[gold.title()] - z[gold], z[neighbor.title()] - z[neighbor])
+    need(
+        (word["lower_margin"], word["title_shift"], word["neighbor_title_shift"]) == gaps,
+        "stored word margins",
+    )
+    costs = factor(*gaps, full_nll=e["word_nll"])
+    need(all(derived(word[k], v) for k, v in costs.items()), "stored word costs")
     need(
         math.isclose(e["scaled_binding_ce"], e["loss_sum"] / w["C"], abs_tol=1e-9, rel_tol=1e-6)
         and e["scaled_loss"] == e["scaled_binding_ce"],
         "original binding scale",
     )
     winner = REVERSE.get(e["word_argmax"])
-    need(winner is None or z[winner] == max(z.values()), "inconsistent winner")
+    highest = max(z.values())
+    need(
+        e["eos_nll"] <= math.log(32768) + 1e-5
+        if e["eos_argmax"] == 2
+        else e["eos_nll"] >= math.log(2) - 1e-5,
+        "inconsistent EOS loss and argmax",
+    )
+    if winner is not None:
+        need(
+            e["word_argmax"] == min(CODES[k] for k, v in z.items() if v == highest),
+            "inconsistent winner",
+        )
+    else:
+        need(
+            e["word_nll"] + z[gold] + 1e-5 >= lse([*z.values(), highest]),
+            "insufficient outside mass",
+        )
     mass = {k: lse([z[k], z[k.title()]]) for k in bank.WORDS}
 
     return dict(
