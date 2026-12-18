@@ -4,12 +4,14 @@ import argparse
 import csv
 import json
 import math
+import sys
 from collections import Counter, defaultdict
 from pathlib import Path
 from statistics import fmean, median
 
-import v27_x2_path_panel as panel
-from check_v27_x2_recurrence import HISTORY, SOURCE, need, sha
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import v27_x2_path_panel as panel  # noqa: E402
+from check_v27_x2_recurrence import HISTORY, SOURCE, need, sha  # noqa: E402
 
 SITES = tuple(f"{s}{d}" for s, d in panel.SITES)
 ORD = tuple(panel.prior.EDGES)
