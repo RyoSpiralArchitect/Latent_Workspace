@@ -39,6 +39,25 @@ not value-only attention. The last input contains its own key and value
 as well as a query. Scores include later nonlinear interactions. All
 comparisons are at the output, not a decomposition into internal heads.
 
+### Result → design decision
+
+The [measured Path-01 contrasts and limits](../../provenance/engineering/v27_x2_design01_20261219/READOUT.md)
+now support **preserving the requested object and ordinal through the last
+prompt position** as the first X2 hypothesis. A post-17 state transfer
+repairs 7/17 Workspace current-pass losses and 15/21 inline permit losses,
+versus 0/17 and 1/21 at 16. The final-input contribution is closer than the
+earlier-context contribution to the full attention-20 color effect on
+61/64 and 64/64 directions respectively. The spelling contrast behaves
+differently. The final input already contains context: neither a pure
+query intervention nor an instruction to tune blocks 17 or 20 follows.
+
+Keep the reader model-independent. Do not add a layer loss. On the fixed
+body, first ask whether train → platform and platform → word are readable.
+If those work, require a comparison of the changed train/ordinal with its
+other ordinal and both positions of the unchanged train. A repaired word
+with collateral changes is a mixed outcome; a change in spelling alone is
+not a repaired address. No update is authorized by this readout.
+
 ## 2. Keep the dose fixed
 
 Use the [X2 generator](../../scripts/v27_crossed_bank.py),
@@ -155,9 +174,9 @@ admission, checkpoint validation or success certification.
 
 ## 4. Readiness and decision order
 
-1. **Before spending on FT**: independently replay the existing frozen path
-   study and compare its controls. If inconsistent, keep the evidence; no
-   readout claim or automatic rerun. Use the [Station-02 pilot](../../provenance/engineering/v27_x2_design01_20261219/STATION.md)
+1. **Before spending on FT**: the frozen path study has been replayed
+   and its historical controls matched. This does not resolve calibration.
+   Use the [Station-02 pilot](../../provenance/engineering/v27_x2_design01_20261219/STATION.md)
    on the original only after separate approval. Split the 640 planned
    replies by route, four ID sets, direct checks, echo and slot. This
    pilot asks whether the instrument is understandable, not which bank wins.
