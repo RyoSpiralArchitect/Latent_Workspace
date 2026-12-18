@@ -6,6 +6,7 @@ from copy import deepcopy
 
 import check_v27_x2_recurrence as history
 import pytest
+import read_v27_x2_addresses as address
 import score_v27_x2_path as s
 
 p = s.panel
@@ -71,6 +72,19 @@ def test_census():
     rows = make()
     clean, grid = s.pack(rows)
     assert len(clean) == 768 and len(grid) == 176
+    physical = address.by_position(grid)
+    assert len(list(address.mismatches(physical))) == 64
+    cases = list(address.within(physical))
+    assert len(cases) == 800
+    assert all(
+        x["lost_reciprocal"] == 16
+        for x in cases
+        if x["route"] == "workspace" and x["edge"] == "pass.gold" and x["site"] == "V19"
+    )
+    assert all(x["slot2_minus_slot1"] == 0 for x in address.effects(physical))
+    rows_read = list(address.comparisons(physical))
+    assert len(rows_read) == 960
+    assert all(x["abs_interaction"] == x["abs_full_minus_kept"] == 0 for x in rows_read)
     key = ("return", "workspace", 1, "pass.gold")
     focal = grid[key]
     assert len(focal) == 8
