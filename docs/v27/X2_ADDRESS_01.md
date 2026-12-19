@@ -7,6 +7,13 @@ joint layout) is not reversed. No protected data, judge, learner generation,
 new 7B update or release decision is part of this design.
 Old FAIL · winner: none · non_regression: NOT_ESTABLISHED.
 
+**Pilot update.** The [640 original replies](../../provenance/engineering/v27_station02_pilot01_20261219/README.md)
+are complete. Both routes answer 64/64 train links; direct word selection is
+116/128 inline and 97/128 through Workspace. All 22 direct losses fall at
+the two outer positions in the printed facts. This exploratory split is
+confounded with ID. The [fact-only reversal proposal](../../provenance/engineering/v27_station02_pilot01_20261219/NEXT.md)
+is input-only. The earlier calibration hold remains in force.
+
 We want to know whether using Workspace on an otherwise identical teaching
 unit improves access to **the requested object and the requested ordinal**.
 Changing the spelling of a word, being more likely to answer with one token,
