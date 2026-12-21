@@ -19,6 +19,17 @@ when the same platform is printed above. This exposed result changes
 [the measurement design](../../provenance/engineering/v27_station02_prefix01_20261221/NEXT.md),
 not the training schedule or calibration hold.
 
+**Moving one blank line.** The [follow-up comparison](../../provenance/engineering/v27_station02_boundary01_20261221/README.md)
+added 4,096 new original-model replies. Upper first improved in Workspace
+whether the queried letter was on the first train (+7/128) or the second
+(+6/128). Across all sites the bare total stayed 839/1,024: 31 gains,
+31 losses. Every new lower-first loss (20) gave the same line's second
+word; ten of 15 lower-second gains only dropped a period. The next
+comparison must distinguish slot selection from stopping and case.
+Keep [the crossed position and mass checks](../../provenance/engineering/v27_station02_boundary01_20261221/NEXT.md)
+descriptive, including cases in which the two words compete more
+favorably for the target even as their combined mass falls.
+
 We want to know whether using Workspace on an otherwise identical teaching
 unit improves access to **the requested object and the requested ordinal**.
 Changing the spelling of a word, being more likely to answer with one token,
@@ -202,11 +213,14 @@ admission, checkpoint validation or success certification.
    losses and repairs with the second word protected; at each prefix,
    relocate the same platform and check lower second with the first
    word protected. Retain the weaker of the two signed gaps, both native
-   replies and bystanders. The next [spacing control](../../provenance/engineering/v27_station02_prefix01_20261221/BOUNDARY_SPLIT.json)
-   is input-only: no answers acquired. The second train position still
-   coincides with a repeated platform letter across the fact boundary
-   on upper targets. Do not use changed service assignments as a source
-   of old composed labels.
+   replies and bystanders. The [spacing control](../../provenance/engineering/v27_station02_boundary01_20261221/README.md)
+   moved the second train as well as the gap; it does not isolate pure
+   distance. On fresh material keep ND fixed when relocating a named
+   platform, and complement both bits when querying the other platform
+   on the same record. Record the two-word mass, within-pair gap,
+   unrestricted first token and full reply separately. Count protected
+   repairs and new errors at each row and ordinal. Do not apply old
+   composed labels to changed service assignments.
 2. **Interpret the failure first**. Link or direct reading already fails:
    isolate elicitation/comprehension. Both work but composition fails:
    X2 is a candidate to test binding. Good composition with wrong links:
