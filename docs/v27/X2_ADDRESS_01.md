@@ -7,12 +7,15 @@ joint layout) is not reversed. No protected data, judge, learner generation,
 new 7B update or release decision is part of this design.
 Old FAIL · winner: none · non_regression: NOT_ESTABLISHED.
 
-**Pilot update.** The [640 original replies](../../provenance/engineering/v27_station02_pilot01_20261219/README.md)
-are complete. Both routes answer 64/64 train links; direct word selection is
-116/128 inline and 97/128 through Workspace. All 22 direct losses fall at
-the two outer positions in the printed facts. This exploratory split is
-confounded with ID. The [fact-only reversal proposal](../../provenance/engineering/v27_station02_pilot01_20261219/NEXT.md)
-is input-only. The earlier calibration hold remains in force.
+**Station-02 update.** The [four presentations](../../provenance/engineering/v27_station02_train01_20261221/README.md)
+are complete on the original only (2,560 replies). Links were perfect
+but changing the order of the two train lines changed direct word
+selection, even without a train in the question. At upper first, Workspace
+went from 62/64 to 38/64 when the associated train moved from first to
+second. At lower second, 28/64 missed in both orders. A joint reversal
+can hide both single-axis failures and bystander damage.
+See [the measurement design](../../provenance/engineering/v27_station02_train01_20261221/NEXT.md).
+Keep the current training schedule and the calibration hold.
 
 We want to know whether using Workspace on an otherwise identical teaching
 unit improves access to **the requested object and the requested ordinal**.
@@ -181,12 +184,19 @@ admission, checkpoint validation or success certification.
 
 ## 4. Readiness and decision order
 
-1. **Before spending on FT**: the frozen path study has been replayed
-   and its historical controls matched. This does not resolve calibration.
-   Use the [Station-02 pilot](../../provenance/engineering/v27_x2_design01_20261219/STATION.md)
-   on the original only after separate approval. Split the 640 planned
-   replies by route, four ID sets, direct checks, echo and slot. This
-   pilot asks whether the instrument is understandable, not which bank wins.
+1. **Before spending on FT**: path replay and the exposed [Station-02
+   order panel](../../provenance/engineering/v27_station02_train01_20261221/README.md)
+   are complete. They do not resolve calibration. The matched X2 trailers
+   still reverse both sets of lines together. Use them for training-time
+   observations only. In independent fixed-body evaluation, vary the
+   two orders separately. Keep the upper first-word loss, persistent
+   lower second-word errors, both protected inner words and unaffected
+   addresses visible, as well as the two-ordinal by four-layout stress test.
+   Report both the ordinal cue and preference for one word, not only a
+   positive cue. Distinguish ordinal failure on a direct question from a
+   failure specific to composition. Do not label diagonal agreement as
+   four-layout success. The proposed [number/destination control](../../provenance/engineering/v27_station02_train01_20261221/PREFIX_SPLIT.json)
+   is input-only and uses exposed development material.
 2. **Interpret the failure first**. Link or direct reading already fails:
    isolate elicitation/comprehension. Both work but composition fails:
    X2 is a candidate to test binding. Good composition with wrong links:

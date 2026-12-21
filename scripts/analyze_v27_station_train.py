@@ -50,7 +50,7 @@ def flags_of(u, flags):
     return flags[u["pilot"], u["entity"], u["slot"]]
 
 
-def train_tables(units, obs):
+def train_groups(units, obs):
     """Train-only perturbations, oriented physically; keep chronology as a stratum."""
     groups = defaultdict(list)
     controls = prior.eligibility(units, obs)
@@ -72,6 +72,11 @@ def train_tables(units, obs):
                     tags.append(flags_of(u, controls))
             for tag in tags:
                 groups[f"{kind}/{tag}"].append(pair)
+    return groups
+
+
+def train_tables(units, obs):
+    groups = train_groups(units, obs)
     result = {}
     for name, group in groups.items():
         fields = ["p_target"] if name.startswith("link/") else ["p_target", "p_neighbor", "F", "G"]
