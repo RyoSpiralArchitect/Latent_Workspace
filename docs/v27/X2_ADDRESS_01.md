@@ -7,15 +7,17 @@ joint layout) is not reversed. No protected data, judge, learner generation,
 new 7B update or release decision is part of this design.
 Old FAIL · winner: none · non_regression: NOT_ESTABLISHED.
 
-**Station-02 update.** The [four presentations](../../provenance/engineering/v27_station02_train01_20261221/README.md)
-are complete on the original only (2,560 replies). Links were perfect
-but changing the order of the two train lines changed direct word
-selection, even without a train in the question. At upper first, Workspace
-went from 62/64 to 38/64 when the associated train moved from first to
-second. At lower second, 28/64 missed in both orders. A joint reversal
-can hide both single-axis failures and bystander damage.
-See [the measurement design](../../provenance/engineering/v27_station02_train01_20261221/NEXT.md).
-Keep the current training schedule and the calibration hold.
+**Station-02 update.** After the [four presentations](../../provenance/engineering/v27_station02_train01_20261221/README.md),
+the [independent prefix swaps](../../provenance/engineering/v27_station02_prefix01_20261221/README.md)
+completed on the original only. They add 1,024 direct answers and reuse
+1,024; the reused answers are not new trials. On upper first, moving the
+platform letter to the second train line costs 27/64 and 24/64 Workspace
+answers at the two fixed number orders. Moving the numbers alone gives
+net changes of 0 and +3. This is not a global first-word deficit: the
+25/64 persistent lower-second failures become correct at every prefix
+when the same platform is printed above. This exposed result changes
+[the measurement design](../../provenance/engineering/v27_station02_prefix01_20261221/NEXT.md),
+not the training schedule or calibration hold.
 
 We want to know whether using Workspace on an otherwise identical teaching
 unit improves access to **the requested object and the requested ordinal**.
@@ -195,8 +197,16 @@ admission, checkpoint validation or success certification.
    Report both the ordinal cue and preference for one word, not only a
    positive cue. Distinguish ordinal failure on a direct question from a
    failure specific to composition. Do not label diagonal agreement as
-   four-layout success. The proposed [number/destination control](../../provenance/engineering/v27_station02_train01_20261221/PREFIX_SPLIT.json)
-   is input-only and uses exposed development material.
+   four-layout success. The completed [number/destination control](../../provenance/engineering/v27_station02_prefix01_20261221/README.md)
+   motivates two diagnostics: at each number order, count upper first
+   losses and repairs with the second word protected; at each prefix,
+   relocate the same platform and check lower second with the first
+   word protected. Retain the weaker of the two signed gaps, both native
+   replies and bystanders. The next [spacing control](../../provenance/engineering/v27_station02_prefix01_20261221/BOUNDARY_SPLIT.json)
+   is input-only: no answers acquired. The second train position still
+   coincides with a repeated platform letter across the fact boundary
+   on upper targets. Do not use changed service assignments as a source
+   of old composed labels.
 2. **Interpret the failure first**. Link or direct reading already fails:
    isolate elicitation/comprehension. Both work but composition fails:
    X2 is a candidate to test binding. Good composition with wrong links:
