@@ -30,6 +30,19 @@ Keep [the crossed position and mass checks](../../provenance/engineering/v27_sta
 descriptive, including cases in which the two words compete more
 favorably for the target even as their combined mass falls.
 
+**From Workspace to the first generated word.** [RELAY01](../../provenance/engineering/v27_station02_relay01_20261221/README.md)
+reproduced 320 original-model prompts and exchanged aligned states on
+the first decision only. Of 20 selected lower-first losses, transferring
+the entire question repaired 15 after block 16; the final position alone
+repaired one. By block 28 the final position repaired all 20 but cost four
+correct upper answers under the same operation. Reversing the ordinal
+response in log space did not guarantee that the chosen word changed.
+Record the weaker paired margin, actual bare answer and matched upper
+losses alongside the question response. Keep [continuation after a fixed
+first ID](../../provenance/engineering/v27_station02_relay01_20261221/NEXT.md)
+separate from first-token selection: forced prefixes are diagnostics, not
+answer credit. No layer choice, loss change or training permission follows.
+
 We want to know whether using Workspace on an otherwise identical teaching
 unit improves access to **the requested object and the requested ordinal**.
 Changing the spelling of a word, being more likely to answer with one token,
