@@ -43,6 +43,19 @@ first ID](../../provenance/engineering/v27_station02_relay01_20261221/NEXT.md)
 separate from first-token selection: forced prefixes are diagnostics, not
 answer credit. No layer choice, loss change or training permission follows.
 
+**After a fixed start.** [TAIL01](../../provenance/engineering/v27_station02_tail01_20261221/README.md)
+completed the 69 previously unmatched layouts as part of the full 160.
+After the first printed word, asking for the second instead of the first
+changed immediate stops into extensions in 168/320 case-specific pairs.
+After word two, neither question produced anything beyond a period. No
+natural prefix on this panel produced a long reply. In the [matched
+fact swaps](../../provenance/engineering/v27_station02_tail01_20261221/NEXT.md),
+the question changed relative preference for the addressed word even
+when the two relevant tokens together had at most 0.00102% next-step
+probability. Track full-vocabulary mass and the actual free choice as
+well as relative movement. These are exposed conditional probes, not
+answer credit or a reason to train a punctuation or stopping rule.
+
 We want to know whether using Workspace on an otherwise identical teaching
 unit improves access to **the requested object and the requested ordinal**.
 Changing the spelling of a word, being more likely to answer with one token,
