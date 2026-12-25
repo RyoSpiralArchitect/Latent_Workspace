@@ -17,6 +17,14 @@ dated evidence.
 
 ## Reading this repository
 
+**V27 · [X2 pre-FT decision and review map](docs/v27/FT_READINESS_01.md)**
+(25 December 2026). A location can be readable without the requested word
+winning the first free decision. The next comparison isolates the route
+of the same 256 teaching rows, not a layer or a punctuation trick.
+The [input-only dossier](provenance/engineering/v27_x2_readiness01_20261225/README.md)
+locks a new control panel and rechecks the real schedule. No Booth answers
+or V27 full updates were acquired; calibration and launch remain on hold.
+
 **V26 development readout (December 2026):** the [matched main BoolQ
 report](provenance/engineering/v26_paired_boolq_20261203/README.md) compares
 original Mistral and both 32-update FT bodies on the same 3,270 questions.
