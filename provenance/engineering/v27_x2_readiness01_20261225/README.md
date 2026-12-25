@@ -2,7 +2,7 @@
 
 [Decision and review map](../../../docs/v27/FT_READINESS_01.md) ·
 [Fixed contract](../../../configs/v27/FT_READINESS_01.json) ·
-[Control lock on Linux](CONTROL_LOCK.json)
+[Current assignment lock on Linux](ASSIGNMENT_LOCK.json)
 
 The two readouts below have different strength. Both must return
 `HOLD_NO_DISPATCH`. This is deliberately not a training entry point.
@@ -33,6 +33,13 @@ only the analysis graph and generator changed. The records give
 `git archive --format=tar.gz` path lists, commits and transported SHA-256.
 The current checkout and receipts are checks of input identity, **not**
 7B compatibility or authorization.
+
+After independent review the [assignment check](ASSIGNMENT_LOCK.json)
+at `942350d9` added paired-assignment accounting, strict invalidity
+markers, reverse losses and a same-row counterexample. The teaching
+schedule, prompts, answers and comparison edges are unchanged from
+`473afb23`. Both the operator replay and all 14 new tests passed on CPU.
+Earlier lock digests are historical, not accepted as the current contract.
 
 ## Read the seals
 
