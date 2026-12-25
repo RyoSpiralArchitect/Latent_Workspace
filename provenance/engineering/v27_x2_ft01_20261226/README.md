@@ -56,6 +56,8 @@ does not measure allocator release. The [owner](../../../src/latent_workspace/na
 materializes FP32 master gradients as it consumes those buffers. Pinned
 pool retention is a testable explanation, not an observed causal effect:
 this attempt recorded no allocator-level live-vs-reserved counters.
+See [the recovery calculation and proposed controls](HOST_RECOVERY.md);
+the values there are scenarios, not an admission or rerun.
 
 ### What is recoverable?
 
