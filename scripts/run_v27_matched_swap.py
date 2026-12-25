@@ -36,8 +36,8 @@ def run(commit, mode):
     execute(commit, mode, p, CHECKOUT, OP, OUT, capture)
 
 
-def execute(commit, mode, protocol, checkout, operator, out, capture):
-    """Both frozen pulse designs use the same original-graph and guard path."""
+def execute(commit, mode, protocol, checkout, operator, out, capture, *, verify_inputs=attest):
+    """Share the immutable original graph and safety checks across frozen designs."""
     need(sys.flags.isolated and sys.dont_write_bytecode, "isolated source-sealed execution")
     os.environ.update(
         HF_HUB_OFFLINE="1",
@@ -48,7 +48,7 @@ def execute(commit, mode, protocol, checkout, operator, out, capture):
     )
     tree = source(commit, checkout)
 
-    snap, tok, raw = attest(protocol)
+    snap, tok, raw = verify_inputs(protocol)
     if mode == "tokenizer-only":
         need(os.environ.get("CUDA_VISIBLE_DEVICES") == "", "preflight hides GPU")
         print(
@@ -183,7 +183,7 @@ def execute(commit, mode, protocol, checkout, operator, out, capture):
                         fp.flush()
                         os.fsync(fp.fileno())
                         completed += 1
-                    print(f"{completed}/{protocol.COUNT} verified pulses and controls", flush=True)
+                    print(f"{completed}/{protocol.COUNT} verified observations", flush=True)
             guard("after_pulses")
             after = tree_hash(model.state_dict())
             need(before == after and completed == protocol.COUNT, "whole census and body")
