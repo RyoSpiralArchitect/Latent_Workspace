@@ -45,8 +45,8 @@ overlapping panels.
 
 ## Prospective hypotheses
 
-1. **Address under composition.** On the *same* evaluation route, Workspace-
-   taught X2 should recover more genuinely changed composed answers than
+1. **Address under composition.** On the *same* evaluation route, X2
+   taught via Workspace should recover more genuinely changed composed answers than
    inline-taught X2 **without breaking the other six answers**. A stronger
    prediction is that the W-minus-I change is larger on Workspace reading
    than on inline reading. Look for both assignment directions, both ID sets,
@@ -130,6 +130,27 @@ per logical case, not diagonal agreement. Moving the name alone corresponds
 to complementing both assignment and visitor order while keeping the
 letters in place; never reuse a stale composed target.
 
+**Required diagnostic for an addressing interpretation: 128 paired
+assignments per read route.** Pair each eight-response unit with the
+same questions and facts under exchanged visitor-to-booth links. Require
+all 16 composed bare replies correct and show the forward and reverse
+transitions. A protected repair counts as supported under the exchange
+only when its candidate also gets the opposite assignment's eight answers
+right. Show the opposite assignment's before/after status for each repair
+and loss, including unavailable partners. Count pairs once; these 128
+are regroupings of the original 256, not a second primary denominator.
+Inspect direct and link coverage too; success still does not identify
+an internal mechanism.
+
+Why insist on both? A [position-only control](../../scripts/v27_booth_endpoints.py)
+finds the visitor's row and reads the fact in the same position. It never
+consults a booth letter, yet solves **128/256** joint edits. Restoring its
+ability to print the two editable words per group produces **128 protected
+repairs** relative to a version that always misses those words. All 128
+partners still fail: **0/128** paired assignments. This is a deterministic
+counterexample, not measured model behavior. The lock replays this negative
+control on both views.
+
 Freeze the full cohort first. A secondary original-only stratum requires
 the two link and four direct bare controls on **both** edit sides and
 **both** original read routes (24 responses). Seal its membership before
@@ -154,7 +175,7 @@ The interaction is `Δ(workspace) − Δ(inline)` on identical complete keys,
 each fixed r, always with the whole intended census alongside. The
 [measurement functions](../../scripts/v27_booth_endpoints.py) implement
 single-response grading and edit tables; they are not a dispatcher,
-acquisition validator or six-body/route analysis receipt.
+acquisition validator or completed analysis of the six body/read combinations.
 
 ## What could make the next step worth taking?
 

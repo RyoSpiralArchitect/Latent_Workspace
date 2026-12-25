@@ -202,10 +202,19 @@ def test_spill_and_missingness_cannot_disappear(grid):
     assert flow["joint"] == {("right", "right"): 255, ("wrong", "wrong"): 1}
     clean = measure.transitions(reference, table())
     assert clean["target_repairs_by_protection"] == {("right", "right"): 1}
+    assert clean["both_assignments"] == {("wrong", "right"): 1, ("right", "right"): 127}
+    assert clean["protected_repairs_by_swapped_joint"] == {("right", "right"): 1}
+    reverse = measure.transitions(table(), reference)
+    assert reverse["target_losses_by_protection"] == {("right", "right"): 1}
+    assert reverse["protected_losses_by_swapped_joint"] == {("right", "right"): 1}
+    assert measure.transitions(collateral, reference)["target_losses_by_protection"] == {
+        ("wrong", "right"): 1
+    }
     partial = table(missing=[edited], invalid=[other])
     assert partial[BASE]["cells"] == {"missing": 1, "invalid": 1, "right": 6}
     assert measure.transitions(reference, partial)["joint"]["wrong", "unavailable"] == 1
     assert sum(measure.transitions(reference, partial)["joint"].values()) == 256
+    assert Counter(measure.assignment_pairs(partial).values()) == {"right": 127, "unavailable": 1}
     with pytest.raises(ValueError, match="same route"):
         measure.transitions(reference, table("inline"))
     partial.pop(BASE)
@@ -214,3 +223,33 @@ def test_spill_and_missingness_cannot_disappear(grid):
     x = next(scores("workspace"))
     with pytest.raises(ValueError, match="duplicate"):
         measure.edit_table(labels, [x, x], route="workspace", kind="composed", endpoint="bare")
+
+
+@pytest.mark.parametrize("marker", [1, 0, "true", None, []])
+def test_invalid_marker_is_boolean_only(grid, marker):
+    _, labels = grid
+    row = dict(key=labels[IDX]["key"], bare=True, invalid=marker)
+    with pytest.raises(ValueError, match="Boolean"):
+        measure.edit_table(labels, [row], route="workspace", kind="composed", endpoint="bare")
+
+
+def test_fixed_control_stratum_and_position_shortcut(grid):
+    _, labels = grid
+    controls = {r: [] for r in panel.ROUTES}
+    for (_, q, route), lab in labels.items():
+        if q[0] != "composed":
+            controls[route].append(dict(key=lab["key"], bare=True))
+    original = measure.control_stratum(labels, controls)
+    assert Counter(original.values()) == {"right": 256}
+    controls["workspace"][0]["bare"] = False
+    assert measure.control_stratum(labels, controls)[BASE] == "wrong"
+    controls["inline"].pop(0)
+    assert measure.control_stratum(labels, controls)[BASE] == "unavailable"
+    assert original[BASE] == "right"
+    for route in panel.ROUTES:
+        assert measure.position_control(labels, route) == dict(
+            joint=128,
+            protected_repairs=128,
+            both_assignments=0,
+            repaired_but_swap_wrong=128,
+        )

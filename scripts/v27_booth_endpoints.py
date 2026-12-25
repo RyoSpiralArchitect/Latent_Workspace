@@ -70,25 +70,47 @@ def score(tok, labels, idx, *, key, token_ids, first_logits, supplied):
     )
 
 
-def edit_table(labels, rows, *, route, kind, endpoint):
-    """One predeclared row per edit. Keep missing, invalid and wrong separate."""
-    need(route in panel.ROUTES and kind in ("direct", "composed"), "condition")
+def observations(labels, rows, route, endpoint):
+    need(route in panel.ROUTES, "unknown route")
     need(endpoint in ("first", "bare", "exact", "canonical"), "endpoint")
     allowed = {v["key"] for (_, _, r), v in labels.items() if r == route}
     observed = {}
     for x in rows:
         key = x["key"]
         need(key in allowed and key not in observed, "duplicate or outside route")
-        if x.get("invalid") is True:
+        need(type(x.get("invalid", False)) is bool, "invalid marker must be Boolean")
+        if x.get("invalid", False):
             observed[key] = "invalid"
         else:
             need(type(x[endpoint]) is bool, "binary endpoint")
             observed[key] = "right" if x[endpoint] else "wrong"
 
-    def combine(states):
-        if "missing" in states or "invalid" in states:
-            return "unavailable"
-        return "right" if all(x == "right" for x in states) else "wrong"
+    return observed
+
+
+def combine(states):
+    if "missing" in states or "invalid" in states:
+        return "unavailable"
+    return "right" if all(x == "right" for x in states) else "wrong"
+
+
+def control_stratum(labels, by_route):
+    """Freeze once on original data. Later strata describe transitions only."""
+    need(set(by_route) == set(panel.ROUTES), "both reads")
+    observed = {r: observations(labels, by_route[r], r, "bare") for r in panel.ROUTES}
+    groups = {}
+    for (k, q, r), lab in labels.items():
+        if q[0] in ("link", "direct"):
+            before = min(k, panel.flip(k, "edit"))
+            groups.setdefault(before, []).append(observed[r].get(lab["key"], "missing"))
+    need(len(groups) == 256 and all(len(g) == 24 for g in groups.values()), "control census")
+    return {k: combine(g) for k, g in groups.items()}
+
+
+def edit_table(labels, rows, *, route, kind, endpoint):
+    """One predeclared row per edit. Keep missing, invalid and wrong separate."""
+    need(kind in ("direct", "composed"), "condition")
+    observed = observations(labels, rows, route, endpoint)
 
     answer = {}
     for before, _, _ in panel.displays():
@@ -113,6 +135,28 @@ def edit_table(labels, rows, *, route, kind, endpoint):
     return answer
 
 
+def assignment_pairs(table):
+    """One fixed 16-response unit per assignment pair, not 256 new trials."""
+    expected = {k for k, _, _ in panel.displays() if not k[panel.AXES.index("edit")]}
+    need(set(table) == expected, "full edit denominator")
+    need(len({r["condition"] for r in table.values()}) == 1, "one condition")
+    pairs = {}
+    for k in sorted(expected):
+        other = panel.flip(k, "link")
+        if k > other:
+            continue
+        states = table[k]["joint"], table[other]["joint"]
+        pairs[k] = (
+            "unavailable"
+            if "unavailable" in states
+            else "right"
+            if states == ("right", "right")
+            else "wrong"
+        )
+    need(len(pairs) == 128, "assignment denominator")
+    return pairs
+
+
 def transitions(reference, candidate):
     """Keep losses, joint failures and unobserved pairs in the denominator."""
     expected = {k for k, _, _ in panel.displays() if not k[panel.AXES.index("edit")]}
@@ -123,9 +167,51 @@ def transitions(reference, candidate):
         axis: Counter((reference[k][axis], candidate[k][axis]) for k in expected)
         for axis in ("target", "protected", "joint")
     }
-    counts["target_repairs_by_protection"] = Counter(
-        (reference[k]["protected"], candidate[k]["protected"])
-        for k in expected
-        if reference[k]["target"] == "wrong" and candidate[k]["target"] == "right"
-    )
+    a, b = assignment_pairs(reference), assignment_pairs(candidate)
+    counts["both_assignments"] = Counter((a[k], b[k]) for k in a)
+    for name, change in (("repairs", ("wrong", "right")), ("losses", ("right", "wrong"))):
+        protection, paired = Counter(), Counter()
+        for k in expected:
+            if (reference[k]["target"], candidate[k]["target"]) != change:
+                continue
+            controls = reference[k]["protected"], candidate[k]["protected"]
+            protection[controls] += 1
+            if controls == ("right", "right"):
+                other = panel.flip(k, "link")
+                paired[reference[other]["joint"], candidate[other]["joint"]] += 1
+        counts[f"target_{name}_by_protection"] = protection
+        counts[f"protected_{name}_by_swapped_joint"] = paired
     return counts
+
+
+def same_row(text, question):
+    """Deliberately ignore every booth letter. A falsification control, not a model."""
+    links = text.splitlines()[:2]
+    names = [line.split()[1] for line in links]
+    row = names.index(question.removesuffix("?").split()[-1])
+    order = panel.ORD.index(question.split()[3])
+    return text.splitlines()[2 + row].split(": ")[1].removesuffix(".").split(", ")[order]
+
+
+def position_control(labels, route):
+    """Measure apparent repairs from restoring two word types per group, not reading links."""
+    complete, impaired = [], []
+    for k, text, _ in panel.displays():
+        masked = panel.GROUPS[k[0]][2][:2]
+        for j, slot in product(range(2), repeat=2):
+            y = labels[k, ("composed", j, slot), route]
+            guess = same_row(text, y["question"])
+            hit = guess == y["answer"]
+            complete.append(dict(key=y["key"], bare=hit))
+            impaired.append(dict(key=y["key"], bare=hit and guess.lower() not in masked))
+    a, b = [
+        edit_table(labels, rows, route=route, kind="composed", endpoint="bare")
+        for rows in (impaired, complete)
+    ]
+    flow = transitions(a, b)
+    return dict(
+        joint=sum(v["joint"] == "right" for v in b.values()),
+        protected_repairs=flow["target_repairs_by_protection"]["right", "right"],
+        both_assignments=Counter(assignment_pairs(b).values())["right"],
+        repaired_but_swap_wrong=flow["protected_repairs_by_swapped_joint"]["wrong", "wrong"],
+    )

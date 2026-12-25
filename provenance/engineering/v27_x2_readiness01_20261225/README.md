@@ -48,9 +48,12 @@ The current checkout and receipts are checks of input identity, **not**
   contents. The 2,048 ordinal-only pairs change one question ID. There
   is no model readout, hidden-label validation or calibration pass.
 - [Endpoint fixtures](../../../tests/test_v27_ft_readiness.py) cover
-  ambiguous controls, missing cells, mixed repairs, caps, ties,
+  positional shortcuts, missing cells, invalid flags, mixed repairs, caps, ties,
   punctuation and a favorable word contrast that loses to EOS.
-  The grader does not attest how a caller obtained a suffix.
+  The grader does not attest how a caller obtained a suffix. Compare the
+  256 joint edit transitions and the 128 double-assignment transitions.
+  A same-row lookup gets 128/256 but 0/128; the old primary read alone
+  cannot identify address improvements.
 - [Existing tiny replay](../v27_ft_bridge01_20261218/README.md) covers
   neither independent 7B starts nor a v4 file restore. The Mac artificial
   teacher check remains a recorded failure. No protected panel, judge,

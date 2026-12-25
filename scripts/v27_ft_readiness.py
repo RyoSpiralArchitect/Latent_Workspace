@@ -8,12 +8,13 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "scripts"), str(ROOT / "src")]
+import v27_booth_endpoints as metrics  # noqa: E402
 import v27_booth_panel as panel  # noqa: E402
 import v27_x2_witness as witness  # noqa: E402
 from prepare_v27_selectivity_inputs import TEMPLATE_HASH, TOKENIZER_HASH, need, sha  # noqa: E402
 
 LOCK = ROOT / "configs/v27/FT_READINESS_01.json"
-LOCK_SHA = "135ea5209b93c3931d345b153d9f2baaa571f59ad228267de6814bb648bc7dea"
+LOCK_SHA = "9d99adccdd040c6cf1cf0fe8531caf3a11c5655c7a7b36405b5e5f0cc09c3ab7"
 OLD = ROOT / "provenance/engineering/v27_binding_calibration01_20261204/A_REPORT.json"
 OLD_SHA = "c8c158e91b88e3e09cc95afec1409ea4a9067da8fc7f80dcbd91a455350f0108"
 BASE_SHA = "e69e0132ecbe08f309e0d22e3823c27aa6ac9f0a80bc62ace6e662361aa7ef70"
@@ -107,7 +108,19 @@ def build(path, *, prepared=False):
     plan = checked(ROOT / witness.bridge.old.PLAN, BASE_SHA)
     ledger = witness.schedule(live_tokenizer=path if prepared else None)
     check_vocab(witness.bank.verify(path))
-    views = panel.audit(*panel.material(path))
+    tasks, labels = panel.material(path)
+    views = panel.audit(tasks, labels)
+    controls = {r: metrics.position_control(labels, r) for r in panel.ROUTES}
+    need(
+        all(
+            c
+            == dict(
+                joint=128, protected_repairs=128, both_assignments=0, repaired_but_swap_wrong=128
+            )
+            for c in controls.values()
+        ),
+        "position sentinel",
+    )
     return dict(
         schema="ltws-v27-x2-readiness-01",
         status="HOLD_NO_DISPATCH",
@@ -133,6 +146,10 @@ def build(path, *, prepared=False):
             cap=panel.CAP,
             forced_tokens=0,
             per_route=5120,
+            primary="composed_joint_bare_256",
+            addressing_diagnostic="two_assignments_x_eight_cells_128",
+            negative_control=controls,
+            secondary_stratum="original_only_24_link_and_direct_bare",
             bodies=["original", "x2_inline", "x2_workspace"],
             axes=panel.AXES,
             tokenizer=TOKENIZER_HASH,
