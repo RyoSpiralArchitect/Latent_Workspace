@@ -14,11 +14,11 @@ def material():
     return groups, w.schedule()["ledger"]
 
 
-def response(r, m, route, winner):
+def response(r, m, route, winner, *, extra_nll=0.2):
     palette = {k: (4.0 if k == winner else 0.0) for k in w.CODES}
     g, n = r["target"], r["neighbor"]
     roles = [g, n, w.bank.x1.parse(r)[2]]
-    nll = w.lse(list(palette.values())) - palette[g] + 0.2
+    nll = w.lse(list(palette.values())) - palette[g] + extra_nll
     gaps = palette[g] - palette[n], palette[g.title()] - palette[g], palette[n.title()] - palette[n]
     return dict(
         key=r["key"],
@@ -52,6 +52,15 @@ def simulate(group, meta, route="inline"):
         route=route,
         binding=[response(r, meta, route, r["target"]) for r in group],
     )
+
+
+def test_impossible_winning_probability_despite_coherent_costs(material):
+    groups, ledger = material
+    g, m = groups[0], ledger[0]
+    rows = simulate(g, m)["binding"]
+    rows[0] = response(g[0], m, "inline", g[0]["target"], extra_nll=20.2)
+    with pytest.raises(ValueError, match="winning word probability"):
+        w.window(g, m, rows, "inline")
 
 
 def test_hook_to_witness_roundtrip(material):

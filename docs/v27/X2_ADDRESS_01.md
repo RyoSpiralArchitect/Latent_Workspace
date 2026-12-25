@@ -63,8 +63,8 @@ not a repaired address. No update is authorized by this readout.
 Use the [X2 generator](../../scripts/v27_crossed_bank.py),
 [frozen inputs](../../provenance/engineering/v27_ft_address02_20261218/X_MANIFEST.json)
 and [binding bridge](../../scripts/v27_ft_bridge.py) **explicitly with
-material x2**. The historical CLI defaults to X1; reject a different
-bank or missing identifier at the future operator boundary.
+material x2**. The historical CLI defaulted to X1; the review branch
+requires an explicit selector. Reject any other bank at learner admission.
 
 Example, first group, first layout (the reverse order is also present):
 

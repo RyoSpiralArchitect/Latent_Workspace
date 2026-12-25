@@ -186,6 +186,10 @@ def observe(r, e, route, w):
     )
     if winner is not None:
         need(
+            e["word_nll"] + z[gold] - highest <= math.log(32768) + 1e-5,
+            "impossible winning word probability",
+        )
+        need(
             e["word_argmax"] == min(CODES[k] for k, v in z.items() if v == highest),
             "inconsistent winner",
         )

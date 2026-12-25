@@ -2,6 +2,7 @@
 
 import argparse
 import csv
+import hashlib
 import json
 import math
 import sys
@@ -70,11 +71,30 @@ def cell(x, kind):
     return corner, x["route"], x["line"], kind
 
 
+def expected_operations():
+    rows = {r["id"]: r for r in map(json.loads, panel.panel.INLINE.read_bytes().splitlines())}
+    for group in panel.groups(dict.fromkeys(panel.prior.ROUTES, rows)):
+        for op in panel.operations():
+            yield panel.condition(group, op)
+
+
 def pack(records):
     need(len(records) == panel.COUNT, "record budget")
     clean, events = {}, {}
-    for i, x in enumerate(records):
-        need(x["index"] == i, "sequence")
+    for i, (x, spec) in enumerate(zip(records, expected_operations(), strict=True)):
+        need(type(x["index"]) is int and x["index"] == i, "sequence")
+        need(
+            all(type(x[k]) is type(v) and x[k] == v for k, v in spec.items()),
+            "ordered operation",
+        )
+        need(
+            all(
+                type(x[k]) is int and x[k] in (0, 1)
+                for k in ("first_gold", "bare", "strict", "two_tokens")
+            )
+            and x["strict"] <= x["bare"] <= x["first_gold"],
+            "binary grades",
+        )
         x["pooled"] = margin(x)
         recipient = x["route"], x["recipient"]
         if x["kind"] == "clean":
@@ -352,9 +372,28 @@ def write_csv(folder, name, rows, total):
     return dict(n=total, sha256=sha(fn))
 
 
+def historical_inputs(report, terminal, replay):
+    root = Path(__file__).resolve().parents[1]
+    evidence = root / "provenance/engineering/v27_x2_design01_20261219/EVIDENCE.json"
+    manifest = evidence.read_bytes()
+    need(
+        hashlib.sha256(manifest).hexdigest()
+        == "604492b48fa87527d23278d39fcb99933e7da8bf4b45438edaf2ad28e9665c83",
+        "historical evidence",
+    )
+    pins = json.loads(manifest)["selected_sha256"]
+    raw, checks = report.read_bytes(), replay.read_bytes()
+    need(
+        terminal == pins["furnace/FINISHED.json"]
+        and hashlib.sha256(raw).hexdigest() == pins["REPORT.json"]
+        and hashlib.sha256(checks).hexdigest() == pins["RECURRENCE.json"],
+        "historical replay pins",
+    )
+    return json.loads(raw), json.loads(checks), pins
+
+
 def analyze(report, terminal, replay, out):
-    data = json.loads(report.read_bytes())
-    proof = json.loads(replay.read_bytes())
+    data, proof, pins = historical_inputs(report, terminal, replay)
     need(
         proof["old"] == HISTORY and proof["new"] == terminal and proof["matched"] == 4480,
         "recurring measurements",
@@ -384,13 +423,13 @@ def analyze(report, terminal, replay, out):
         )
     }
     receipt = dict(
-        report=sha(report),
-        recurrence=sha(replay),
+        report=pins["REPORT.json"],
+        recurrence=pins["RECURRENCE.json"],
         terminal=terminal,
         source=SOURCE,
         decisions=len(data["records"]),
         clean=len(clean),
-        self_checks=15360,
+        self_checks=sum(x["kind"] == "self" for x in data["records"]),
         cells=cells,
         logical_edits=80,
         layout_controls=96,

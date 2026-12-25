@@ -219,7 +219,8 @@ def read(root, terminal):
         and sha(root / "furnace/FINISHED.json") == terminal,
         "audited report and terminal",
     )
-    raw = json.loads((root / "REPORT.json").read_bytes())
+    raw, _, pins = tab.historical_inputs(root / "REPORT.json", terminal, root / "RECURRENCE.json")
+    need(sha(folder / "RECEIPT.json") == pins["tables/RECEIPT.json"], "historical tables")
     _, grid = tab.pack(raw["records"])
     physical = by_position(grid)
     out = root / "position"

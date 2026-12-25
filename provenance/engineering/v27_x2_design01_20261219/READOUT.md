@@ -1,5 +1,14 @@
 # Path 01 → X2 · the state at the word boundary matters
 
+**Review replay.** The archived [evidence index](EVIDENCE.json) pins the
+original report, recurrence and terminal. Before scoring, the reader now
+checks their identities, each ordered operation (including self-copies)
+and binary grades. All four tables and the table receipt reproduced byte
+for byte after these checks. The [public loss panel](../v27_x2_path01_20261219/README.md)
+is a subset; it cannot replay the full private acquisition. The separate
+X2 witness also rejects a claimed winning palette token with probability
+below 1/32,768 (up to numerical tolerance). No new acquisition or update.
+
 **Frozen original only.** [Protocol](../v27_x2_path01_20261219/PLAN.md)
 · [X2 decision](../../../docs/v27/X2_ADDRESS_01.md). Mistral-7B-Instruct-v0.3,
 cut 4, BF16 eager, no cache. Intervene only at the last prompt position.

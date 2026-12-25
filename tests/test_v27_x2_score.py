@@ -121,6 +121,27 @@ def test_census():
         s.pack(rows)
 
 
+def test_reject_duplicate_self_even_with_identical_logits_and_reindexed_rows():
+    rows = make()
+    i, j = [k for k, r in enumerate(rows) if r["kind"] == "self"][:2]
+    rows[j] = dict(rows[i], index=j)
+    with pytest.raises(ValueError, match="ordered operation"):
+        s.pack(rows)
+
+
+def test_reject_impossible_grade_and_unpinned_replay(tmp_path):
+    rows = make()
+    next(r for r in rows if r["kind"] == "pass.gold")["bare"] = 100
+    with pytest.raises(ValueError, match="binary grades"):
+        s.pack(rows)
+    report, proof = tmp_path / "report", tmp_path / "proof"
+    report.write_text("{}")
+    proof.write_text("{}")
+    with pytest.raises(ValueError, match="historical replay pins"):
+        s.analyze(report, "0" * 64, proof, tmp_path / "out")
+    assert not (tmp_path / "out").exists()
+
+
 def test_case_pooling():
     data = dict(family=1, binding=1, title=-1, spelling=-2, spelling_bal=-1)
     assert s.margin(data) == pytest.approx(math.log((math.exp(1) + math.exp(-1)) / 2))
