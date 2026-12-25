@@ -5,6 +5,7 @@ from pathlib import Path
 
 import analyze_v27_booth_original as study
 import pytest
+import v27_booth_exchange as exchange
 import v27_booth_panel as panel
 
 
@@ -106,3 +107,34 @@ def test_cannot_replace_a_missed_or_duplicate_decision(tmp_path, grid):
         study.load_decisions(file, tasks, labels, study.sha(blob))
     with pytest.raises(ValueError, match="invalid"):
         study.load_decisions(file, tasks, labels, study.sha(blob * 2))
+
+
+def test_exchange_distinguishes_reading_rows_from_reading_links(grid):
+    _, labels = grid
+    data = dict(sentinel(labels))
+    result = exchange.describe(data)
+    cohort = result["assignments"]["matched_components"]["overall"]
+    assert cohort["n"] == 1024
+    assert cohort["workspace"]["pattern"] == {"constant_ordinal_aligned": 1024}
+    assert cohort["workspace"]["bare"]["loss"] == 1024
+    assert cohort["inline"]["pattern"] == {"follows": 1024}
+    assert cohort["routes"]["loss"] == 1024 and cohort["routes"]["gain"] == 0
+    m = result["transitions"]["composed"]
+    assert m["all"] == m["unique_first"]
+    assert m["all"]["lost"] == {"other_same": 1024}
+    data[(0,) * 9, ("link", 0, None), "workspace"]["bare"] = False
+    data[(0,) * 9, ("composed", 0, 0), "inline"]["ties"] = 2
+    second = exchange.describe(data)
+    assert second["assignments"]["matched_components"]["overall"]["n"] == 1022
+    assert second["transitions"]["composed"]["unique_first"]["bare"]["n"] == 2047
+    assert second["transitions"]["composed"]["all"]["bare"]["n"] == 2048
+
+
+def test_same_start_stop_loss_is_not_a_wrong_address():
+    word = dict(target="lake", first=True, bare=True, exact=True, text="lake", stop="eos")
+    later = word | dict(bare=False, exact=False, text="Lake.")
+    cap = later | dict(stop="cap", text="Lake and other words")
+    t = exchange.changes([(word, later), (cap, word)])
+    assert t["bare"]["loss"] == t["bare"]["gain"] == 1
+    assert t["first"]["both"] == t["after_correct_starts"]["n"] == 2
+    assert t["lost"] == {"first_then_period": 1} and t["gained"] == {"first_then_cap": 1}
