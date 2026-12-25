@@ -37,7 +37,7 @@ def state_digest(state):
     )
 
 
-def proof(root, tokenizer, out, *, material="x1", palette_size=8):
+def proof(root, tokenizer, out, *, material, palette_size=8):
     import test_distillation_owner as base
     import torch
     import v27_ft_bridge as bridge
@@ -75,7 +75,7 @@ def proof(root, tokenizer, out, *, material="x1", palette_size=8):
 
     groups = bridge.training_bank(material).verify(tokenizer)
     require(palette_size in (4, 8), "Registered palette width")
-    palette = bridge.PaletteBook(tokenizer, material) if palette_size == 8 else None
+    palette = bridge.PaletteBook(tokenizer, material)
     ids = bridge.alternatives(groups)
     prefixes = [base.declared((base.WINDOW, base.OTHER)[i % 2]) for i in range(32)]
     pair = bridge.bind(prefixes, groups)
@@ -107,6 +107,7 @@ def proof(root, tokenizer, out, *, material="x1", palette_size=8):
             book.append,
             observe_ids=ids if meter else None,
             book=palette if meter else None,
+            meter_width=palette_size,
         )
         require(
             len(book) == 2 * len(rows) + 3
@@ -134,7 +135,7 @@ def proof(root, tokenizer, out, *, material="x1", palette_size=8):
             "Complete X",
         )
         for r in xs:
-            if meter and palette is not None:
+            if meter and palette_size == 8:
                 c = r["word_cost"]
                 d = c["palette"]
                 require(
@@ -151,7 +152,7 @@ def proof(root, tokenizer, out, *, material="x1", palette_size=8):
             if meter:
                 c = r["word_cost"]
                 require(
-                    ("palette" in c) == (palette is not None)
+                    ("palette" in c) == (palette_size == 8)
                     and abs(r["word_nll"] - sum(c[k] for k in ("case", "choice", "outside")))
                     < 1e-5,
                     "Word factorization",
@@ -237,7 +238,7 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--tokenizer", type=Path, required=True)
     ap.add_argument("--out", type=Path, required=True)
-    ap.add_argument("--material", choices=("x1", "x2"), default="x1")
+    ap.add_argument("--material", choices=("x1", "x2"), required=True)
     ap.add_argument("--meter-width", choices=(4, 8), type=int, default=8)
     a = ap.parse_args()
     if os.environ.get("CUDA_VISIBLE_DEVICES") != "" or os.environ.get("LTWS_TEST_DEVICE") != "cpu":

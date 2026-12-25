@@ -376,7 +376,12 @@ def test_no_update_difference_with_passive_word_cost(tmp_path, route):
     digest = tree_hash(owner.payload())
     meter = setup(tmp_path, route)
     base.restore_rng(start)
-    observed, t = bridge.step(meter, base.ROWS, lambda p: None, observe_ids=opts)
+
+    def mutate_after_validation(phase):
+        if phase == "begin":
+            opts.clear()
+
+    observed, t = bridge.step(meter, base.ROWS, mutate_after_validation, observe_ids=opts)
     assert not meter.graph._forward_hooks and s == t and tree_hash(meter.payload()) == digest
     for a, b in zip(rows, observed, strict=True):
         if b["role"] == "binding":
@@ -390,6 +395,17 @@ def test_no_update_difference_with_passive_word_cost(tmp_path, route):
     with pytest.raises(ValueError, match="Bound word"):
         bridge.step(meter, base.ROWS, lambda p: None, observe_ids=bad)
     assert tree_hash(meter.payload()) == digest
+
+
+def test_literal_vocabulary_requires_a_verified_book(tmp_path, monkeypatch):
+    import v27_ft_bridge as bridge
+
+    owner = setup(tmp_path, "inline")
+    monkeypatch.setattr(owner.graph.host.head, "out_features", 32768)
+    phases = []
+    with pytest.raises(ValueError, match="Verified palette"):
+        bridge.step(owner, base.ROWS, phases.append, observe_ids={}, meter_width=4)
+    assert not phases and owner.completed_steps == 0
 
 
 def test_cost_is_conditional_softmax_not_best_case():

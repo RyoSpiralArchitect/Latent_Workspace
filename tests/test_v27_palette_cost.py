@@ -81,6 +81,11 @@ def test_palette_cannot_borrow_an_alternate_from_another_bank(monkeypatch):
             book.table["workspace", key] = ()
         with pytest.raises(ValueError):
             bridge._palette_roles(book, bank, i, key, opts[key][::-1], 32768)
+        gold, title, adjacent, adjacent_title = opts[key]
+        with pytest.raises(ValueError, match="alternatives"):
+            bridge._palette_roles(
+                book, bank, i, key, (gold, adjacent, title, adjacent_title), 32768
+            )
         with pytest.raises(ValueError):
             bridge._palette_roles(dict(book.table), bank, i, key, opts[key], 32768)
         with pytest.raises(ValueError):

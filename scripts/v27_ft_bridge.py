@@ -49,7 +49,7 @@ def training_bank(material):
     raise ValueError("Unknown X material")
 
 
-def prepare(tokenizer, *, material="x1"):
+def prepare(tokenizer, *, material):
     source = training_bank(material)
     plan = ex.read(ROOT / old.PLAN)
     ex.require(
@@ -217,7 +217,7 @@ def _observe_row(owner, key, inputs, ids, roles=None):
     )
 
 
-def step(owner, lookup, guard, *, observe_ids=None, book=None):
+def step(owner, lookup, guard, *, observe_ids=None, book=None, meter_width=8):
     """A single window only. The parent must own its admission, guards and receipts."""
     from latent_workspace.native_owner import NativeFullUpdateOwner
     from latent_workspace.teacher_targets import batch
@@ -230,11 +230,16 @@ def step(owner, lookup, guard, *, observe_ids=None, book=None):
     bank = owner.binding
     plan = bank.window(i)
     device = next(owner.model.parameters()).device
-    roles = {}
+    roles, opponents = {}, {}
     ex.require(book is None or observe_ids is not None, "Palette requires registered opponents")
     if observe_ids is not None:
+        vocabulary = owner.graph.host.head.out_features
+        # The small synthetic owner has no literal compass words. Real X rows must
+        # check the full meaning of the four IDs even when logging only four.
+        ex.require(book is not None or vocabulary < min(COLOR_IDS), "Verified palette required")
+        ex.require(type(meter_width) is int and meter_width in (4, 8), "Meter width")
         for key, _ in bank.trailer(i):
-            ids = observe_ids[key]
+            ids = opponents[key] = tuple(observe_ids[key])
             ex.require(
                 len(ids) == 4
                 and len(set(ids)) == 4
@@ -243,9 +248,9 @@ def step(owner, lookup, guard, *, observe_ids=None, book=None):
                 "Bound word and three alternatives",
             )
             if book is not None:
-                roles[key] = _palette_roles(
-                    book, bank, i, key, ids, owner.graph.host.head.out_features
-                )
+                address = _palette_roles(book, bank, i, key, ids, vocabulary)
+                if meter_width == 8:
+                    roles[key] = address
     guard("begin")
     owner.begin_window(plan)
     out = []
@@ -255,7 +260,7 @@ def step(owner, lookup, guard, *, observe_ids=None, book=None):
         guard(f"before:{j}")
         inputs = batch(row, device)
         out.append(
-            _observe_row(owner, key, inputs, observe_ids[key], roles.get(key))
+            _observe_row(owner, key, inputs, opponents[key], roles.get(key))
             if key.startswith("x/") and observe_ids is not None
             else owner.accumulate(key, inputs)
         )
@@ -269,7 +274,7 @@ def step(owner, lookup, guard, *, observe_ids=None, book=None):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--tokenizer", type=Path, required=True)
-    parser.add_argument("--material", choices=("x1", "x2"), default="x1")
+    parser.add_argument("--material", choices=("x1", "x2"), required=True)
     args = parser.parse_args()
     ex.require(os.environ.get("CUDA_VISIBLE_DEVICES") == "", "Hide CUDA for data replay")
     print(json.dumps(prepare(args.tokenizer, material=args.material)[2], sort_keys=True))
