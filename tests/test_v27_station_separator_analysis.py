@@ -100,6 +100,25 @@ def test_independent_projection_pins(monkeypatch, name):
             follow.load()
 
 
+def test_original_and_portable_score_digests(monkeypatch):
+    tok = a.run.pilot.form.tokenizer(Path(os.environ["V27_TOKENIZER"]))
+    archived = (a.ROOT / "SCORES.json").read_bytes()
+    original = a.compare_scores
+    calls = []
+
+    def check(computed, reference):
+        calls.append((a.sha(computed), a.sha(reference)))
+        original(computed, reference)
+        with pytest.raises(ValueError, match="score digests"):
+            original(reference, computed)
+        with pytest.raises(ValueError, match="score digests"):
+            original(computed, reference + b" ")
+
+    monkeypatch.setattr(a, "compare_scores", check)
+    assert a.products(tok, a.TERMINAL)["SCORES.json"] == archived
+    assert calls == [(a.PORTABLE, a.HISTORICAL)]
+
+
 def fake():
     grid, _ = a.prior_grid()
     for r in grid:
