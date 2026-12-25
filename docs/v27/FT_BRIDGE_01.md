@@ -7,6 +7,10 @@ stand: only 1/4 calibration groups had any joint-correct layout. This
 note adds a way to teach address selection without treating an easier or
 more forgiving grade as evidence of success.
 
+Follow-up: [X2 address design and pre-FT checks](X2_ADDRESS_01.md).
+The frozen bank is unchanged. Its link, tag and ordinal twins occur in
+different optimizer windows; an independent fixed-body check is needed.
+
 ## The diagnostic that changes the proposal
 
 At fixed original weights the same one-word retrieval task can fail on
