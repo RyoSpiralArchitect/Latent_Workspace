@@ -73,6 +73,11 @@ def focal(raw):
 
 
 EXTRACTS = {
+    "path": (
+        "v27_x2_path01_20261219",
+        "08f341d05ae392f7f3604eb4b32c9eb45f9371cba5b0aaf46f4eb2f9376a3439",
+        "21b64a401bb14691ad6477008bb32f09d64f306feb9f741d4cb74e9695d4ccaa",
+    ),
     "writes": (
         "v27_writes01_20261218",
         "3e1af4a9e705b91747e60965268403b5bd75aaea138a22bdb6e62be4ae40b2bc",
@@ -102,7 +107,8 @@ def main():
     )
     args = parser.parse_args()
     if args.study in EXTRACTS:
-        for key, counts in sorted(tally(extract(args.study, args.raw), per_cohort=True).items()):
+        counts_by_cell = tally(extract(args.study, args.raw), per_cohort=args.study == "writes")
+        for key, counts in sorted(counts_by_cell.items()):
             print(*key, dict(counts))
         return
     if args.raw is not None:
