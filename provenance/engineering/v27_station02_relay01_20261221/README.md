@@ -1,5 +1,17 @@
 # Station-02 RELAY01 · When does Workspace reach the next word?
 
+**Review correction — donor identity.** The original
+[curve table](https://github.com/RyoSpiralArchitect/Latent_Workspace/blob/22581a9e14549f076b7b1ea369dd14150e32e282/provenance/engineering/v27_station02_relay01_20261221/CURVES.tsv)
+reported the opposite gap as the donor even for self-copies and unpatched
+rows. The [corrected table](CURVES.tsv) uses the actual operation indices:
+`emitted_donor1/2` now count 1,920/1,920 self matches (previously 1,452)
+and 320/320 clean identities (previously 242). These are **identity
+checks**, not transfers. Exactly 84 self fields and 14 clean fields
+changed. No other curve fields, intervention outcomes, raw observations,
+case rows, lenses or score summaries changed. [Rebuilt manifest](EVIDENCE.json).
+The full and portable readers also reject impossible tie counts and a
+known smaller tied token beating the recorded greedy winner.
+
 **21 December 2026 · original Mistral-7B-Instruct-v0.3 · exposed cases only.**
 
 [Twenty cases](READING.md) · [Plan](PLAN.md) · [Layer curves](CURVES.tsv) ·

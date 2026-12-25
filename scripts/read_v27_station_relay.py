@@ -19,6 +19,20 @@ def digest(value):
     return isinstance(value, str) and bool(re.fullmatch(r"[a-f0-9]{64}", value))
 
 
+def greedy_consistent(top, ties, maximum, z, logits):
+    """A missing logit cannot overrule a known smaller tied ID or consume negative mass."""
+    known = [p.IDS[k] for k, v in logits.items() if v == maximum]
+    return (
+        all(i >= top for i in known)
+        and len(known) + int(top not in p.IDS.values()) <= ties
+        and ties <= 32768 - top
+        and z + 1e-10 >= maximum + math.log(ties)
+        and (ties - len(known)) * math.exp(maximum - z)
+        + sum(math.exp(v - z) for v in logits.values())
+        <= 1 + 1e-9
+    )
+
+
 def decision(x):
     need(
         set(x) == {"sha256", "top", "ties", "z", "logits", "max"}
@@ -30,7 +44,7 @@ def decision(x):
         and all(math.isfinite(u) for u in (x["max"], x["z"], *x["logits"].values()))
         and x["max"] <= x["z"] <= x["max"] + math.log(32768) + 1e-12
         and max(x["logits"].values()) <= x["max"]
-        and sum(math.exp(v - x["z"]) for v in x["logits"].values()) <= 1 + 1e-9
+        and greedy_consistent(x["top"], x["ties"], x["max"], x["z"], x["logits"])
         and all(x["logits"][s] == x["max"] for s, i in p.IDS.items() if i == x["top"]),
         "invalid full-vocabulary decision",
     )

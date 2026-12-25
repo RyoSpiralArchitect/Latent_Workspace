@@ -1,6 +1,7 @@
 """Exercise RELAY01 contrasts and the compact answer path without a model load."""
 
 import copy
+import csv
 import math
 import os
 from pathlib import Path
@@ -42,6 +43,30 @@ def test_axes_preserve_bias_and_miss():
     assert h == pytest.approx(-16.0)
     assert m == pytest.approx(2 * math.exp(-1) + 2 * math.exp(-17))
     assert a.margin(v, ("moon", "tree")) == pytest.approx((-h, m))
+
+
+def test_actual_donor_is_recipient_on_identity_rows():
+    with (a.ROOT / "CURVES.tsv").open() as f:
+        rows = list(csv.DictReader(f, delimiter="\t"))
+    for site, expected in (("clean", 320), ("self", 1920)):
+        cells = [row for row in rows if row["site"] == site]
+        assert sum(2 * int(r["n"]) for r in cells) == expected
+        assert all(r["emitted_donor1"] == r["emitted_donor2"] == r["n"] for r in cells)
+
+
+@pytest.mark.parametrize("smaller", [True, False])
+def test_bad_greedy_tie_in_both_formats(smaller):
+    v = sample("Fish")
+    v[1] = 2
+    if smaller:
+        v[4 + a.ORDER.index("fish")] = v[2]
+    else:
+        v[3] = v[2] + 0.5
+    with pytest.raises(ValueError, match="vocabulary consistency"):
+        a.validate(v)
+    full = dict(top=v[0], ties=v[1], max=v[2], z=v[3], logits=a.logits(v), sha256="0" * 64)
+    with pytest.raises(ValueError, match="invalid full"):
+        a.replay.decision(full)
 
 
 def test_preserve_unrestricted_top_and_case():
@@ -123,7 +148,7 @@ def test_projection_round_trip():
     assert all((a.ROOT / k).read_bytes() == v for k, v in data.items())
     assert (
         a.sha(data["EVIDENCE.json"])
-        == "f08a6effbca7b8be4c832364d6dd5388162163a708e222e65cdce3e0010bf652"
+        == "d13167baeecfba39e131d643374421acd61f2dd19a56b348f745df7c199c330d"
     )
 
 

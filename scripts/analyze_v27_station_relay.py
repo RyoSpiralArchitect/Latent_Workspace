@@ -87,7 +87,7 @@ def validate(x):
         and max(w.values()) <= top
         and all(w[name] == top for name, i in p.IDS.items() if i == k)
         and sum(math.exp(a - z) for a in w.values()) <= 1 + 1e-10
-        and sum(a == top for a in w.values()) + int(k not in p.IDS.values()) <= ties,
+        and replay.greedy_consistent(k, ties, top, z, w),
         "vocabulary consistency",
     )
 
@@ -389,6 +389,7 @@ def calculate(path, blob):
                     )
             for d in range(33):
                 panel[c, gap, "lens", d].append(pair(t, u["words"], "lens", d, g))
+    donors = {(s, d, r): j for s, d, r, j in p.operations()}
     curves = []
     lenses = []
     contrast = []
@@ -400,7 +401,11 @@ def calculate(path, blob):
                 dict(cohort=c, recipient=gap, **compare(opposite, orig, opposite, False))
             )
             for site, d in kinds:
-                stats = compare(panel[c, gap, site, d], orig, opposite, site.startswith("ask"))
+                # Identity, other ordinal and other gap have different clean references.
+                a, b = (donors[site, d, 2 * g + j] for j in (0, 1))
+                need(b == (a ^ 1) and (not a % 2 or a // 2 == g), "paired donor geometry")
+                source = panel[c, GAPS[a // 2], "clean", 0]
+                stats = compare(panel[c, gap, site, d], orig, source, bool(a % 2))
                 curves.append(dict(cohort=c, recipient=gap, site=site, depth=d, **stats))
             for d in range(33):
                 stats = aggregates(panel[c, gap, "lens", d])
