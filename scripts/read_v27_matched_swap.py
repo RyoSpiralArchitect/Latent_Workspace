@@ -165,7 +165,7 @@ def analysis(raw, obs, tok):
     return phases, dict(sections=dict(sections), records=records)
 
 
-def audit(folder, parent, tok, source, terminal, window):
+def audit(folder, parent, tok, source, terminal, window, *, protocol=p, replay=analysis):
     def read(name):
         return json.loads((folder / name).read_bytes())
 
@@ -190,13 +190,13 @@ def audit(folder, parent, tok, source, terminal, window):
         g.git("rev-parse", "HEAD") == source
         and read("FINISHED.json")
         == dict(
-            status=p.STATUS,
+            status=protocol.STATUS,
             source=source,
             tree=tree,
-            completed=p.COUNT,
+            completed=protocol.COUNT,
             updates=0,
             files=files,
-            **p.lineage(),
+            **protocol.lineage(),
         )
         and start
         == dict(
@@ -207,7 +207,7 @@ def audit(folder, parent, tok, source, terminal, window):
             cut=4,
             policy=p.panel.base.POLICY,
             no_retry=True,
-            **p.lineage(),
+            **protocol.lineage(),
         ),
         "source/receipt",
     )
@@ -216,7 +216,7 @@ def audit(folder, parent, tok, source, terminal, window):
         and files["BODY_BEFORE.json"]["sha256"] == p.panel.BODY,
         "immutable graph",
     )
-    phases, report = analysis(p.parent(parent, tok), rows(folder / "PULSES.jsonl"), tok)
+    phases, report = replay(protocol.parent(parent, tok), rows(folder / "PULSES.jsonl"), tok)
     cfg = read_cfg()
     lim = cfg["resources"]
     adm = read("ADMISSION.json")
@@ -277,7 +277,7 @@ def audit(folder, parent, tok, source, terminal, window):
     return dict(
         source=source,
         terminal=terminal,
-        decisions=p.COUNT,
+        decisions=protocol.COUNT,
         forwards=len(phases),
         elapsed=last,
         min_gib={k: min(r[k] for r in guards) / g.GIB for k in ("disk", "available", "free")},
