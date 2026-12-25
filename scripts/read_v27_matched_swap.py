@@ -3,16 +3,19 @@
 import argparse
 import json
 import re
+import sys
 from collections import Counter, defaultdict
 from pathlib import Path
 from statistics import mean
 
-import run_v27_binding_calibration as g
-import v27_swap_panel as p
-from read_v27_crossover_layers import scores
-from read_v27_single_inline import ORIGINAL_SHA
-from run_v27_binding_calibration import need, sha
-from v27_card_first_decision import validate
+ROOT = Path(__file__).resolve().parents[1]
+sys.path[:0] = [str(ROOT / "scripts"), str(ROOT / "src")]
+import run_v27_binding_calibration as g  # noqa: E402
+import v27_swap_panel as p  # noqa: E402
+from read_v27_crossover_layers import scores  # noqa: E402
+from read_v27_single_inline import ORIGINAL_SHA  # noqa: E402
+from run_v27_binding_calibration import need, sha  # noqa: E402
+from v27_card_first_decision import validate  # noqa: E402
 
 
 def rows(path):

@@ -12,6 +12,15 @@ from latent_workspace.native_evaluation import tensor_batch
 from latent_workspace.native_memory import NativeMemoryCausalLM
 
 
+def test_isolated_reader_imports():
+    import subprocess
+    import sys
+    from pathlib import Path
+
+    reader = Path(__file__).resolve().parents[1] / "scripts/read_v27_matched_swap.py"
+    subprocess.run([sys.executable, "-I", "-B", str(reader), "--help"], check=True)
+
+
 def tiny():
     cfg = MistralConfig(
         vocab_size=48,
