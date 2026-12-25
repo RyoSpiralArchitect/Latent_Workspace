@@ -1,6 +1,6 @@
-# Station-02 · original Mistral reads the link; ordinal selection is uneven
+# Station-02 · perfect link answers but uneven ordinal selection
 
-**Dec 19, 2026 · 640/640 independent replies · no training.** The train-to-platform
+**Dec 19, 2026 · 640/640 separately prompted replies · no training.** The train-to-platform
 questions were easy in both views. Naming the platform directly did **not**
 guarantee the requested word. Keep X2 as a candidate, not an admitted learner.
 The next discriminating test is the [same question after a fact-line reversal](NEXT.md).
@@ -11,6 +11,23 @@ See [all literal answers](READING.md), [original plan](PLAN.md),
 [score tables](SCORES.json), [pair diagnostics](PROFILE.json) and [replay](REPLAY.md).
 
 ### What changed with the input route?
+
+**Review qualification.** A table fitted to the modal answer for each
+literal question on this panel gets 64/64 links without seeing the log:
+each train maps to only one platform here. Its ceilings are 80/128
+direct and 80/128 composed per route. These are in-sample lookup bounds,
+not observed strategies. Both routes get all 16 links per ID set; this
+does not establish link use. In ID-set order 0–3, bare first/second
+counts (out of 16 each) are:
+
+| Task | Inline | Workspace |
+|---|---|---|
+| Direct | 16/13, 14/16, 15/15, 14/13 | 16/11, 11/14, 15/12, 9/9 |
+| Composed | 15/8, 8/11, 14/14, 13/10 | 16/9, 7/13, 11/14, 11/10 |
+
+After the [public material build](REPLAY.md), use
+`python -I -B scripts/v27_station_pilot_ceiling.py --tokenizer "$V27_TOKENIZER" --labels "$PANEL/offline_only/rows.jsonl"`.
+Require a fixed-question assignment reversal for a link-use test.
 
 Same unmodified Mistral-7B-Instruct-v0.3, independent full-vocabulary greedy
 answers, no cross-question history. Inline puts the log in the user message.

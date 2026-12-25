@@ -11,11 +11,18 @@ import read_v27_station_pilot as reader
 import run_v27_binding_calibration as g
 import torch
 import v27_station_pilot as p
+import v27_station_pilot_ceiling as ceiling
 import v27_station_rectangle as st
 from transformers import MistralConfig, MistralForCausalLM
 
 from latent_workspace.native_evaluation import generate, tensor_batch
 from latent_workspace.native_memory import NativeMemoryCausalLM
+
+
+def test_pilot_question_lookup_and_absolute_ordinals():
+    limits, cells = ceiling.breakdown()
+    assert limits == {"link": (64, 64), "direct": (80, 128), "composed": (80, 128)}
+    assert len(cells) == 20 and all(len(v) == 16 for v in cells.values())
 
 
 @pytest.fixture(scope="module")
