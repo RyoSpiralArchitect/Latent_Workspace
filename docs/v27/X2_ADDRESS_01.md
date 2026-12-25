@@ -56,6 +56,19 @@ probability. Track full-vocabulary mass and the actual free choice as
 well as relative movement. These are exposed conditional probes, not
 answer credit or a reason to train a punctuation or stopping rule.
 
+**After a fixed boundary.** [SEP01](../../provenance/engineering/v27_station02_separator01_20261225/README.md)
+crossed the same assignments, platforms and questions after a second
+supplied ID. After `moon,`, the first free ID followed the addressed
+second word in all four assignment × platform cells on 16/16 backgrounds
+for Q2 and 0/16 for Q1. After `Moon,` it did so on 0/16 for either.
+Both remaining boundaries had zero immediate word hits. At the comma,
+all 256 relative two-word preferences favored the addressed line; the
+other vocabulary (usually `as`) often won instead. Unforced Q2 already
+gave the requested bare word on 64/64 layouts; Q1 did on 35/64. Measure
+the first decision, competition against the full vocabulary, and stopping
+separately. Neither the comma nor a case match is an answer strategy.
+Keep X2 on hold pending fresh, spelling-balanced inline/Workspace controls.
+
 We want to know whether using Workspace on an otherwise identical teaching
 unit improves access to **the requested object and the requested ordinal**.
 Changing the spelling of a word, being more likely to answer with one token,
