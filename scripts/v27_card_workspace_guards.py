@@ -17,6 +17,7 @@ def replay(
     expected_terminal_sha256,
     source,
     report_fn,
+    panel=panel,
 ):
     from run_v27_binding_calibration import GIB, REPO, REV
 
