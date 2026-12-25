@@ -3,13 +3,16 @@
 import argparse
 import json
 import re
+import sys
 from collections import Counter, defaultdict
 from pathlib import Path
 from statistics import mean
 
-import read_v27_matched_swap as old
-import v27_write_panel as p
-from run_v27_binding_calibration import need, write_new
+ROOT = Path(__file__).resolve().parents[1]
+sys.path[:0] = [str(ROOT / "scripts"), str(ROOT / "src")]
+import read_v27_matched_swap as old  # noqa: E402
+import v27_write_panel as p  # noqa: E402
+from run_v27_binding_calibration import need, write_new  # noqa: E402
 
 
 def extend(r, row, tok):

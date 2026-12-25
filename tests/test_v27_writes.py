@@ -14,6 +14,15 @@ from latent_workspace.native_evaluation import tensor_batch
 from latent_workspace.native_memory import NativeMemoryCausalLM
 
 
+def test_isolated_reader_imports():
+    import subprocess
+    import sys
+    from pathlib import Path
+
+    reader = Path(__file__).resolve().parents[1] / "scripts/read_v27_writes.py"
+    subprocess.run([sys.executable, "-I", "-B", str(reader), "--help"], check=True)
+
+
 def test_paired_census():
     inline = {x["id"]: x for x in map(json.loads, p.panel.INLINE.read_bytes().splitlines())}
     raw = dict(
