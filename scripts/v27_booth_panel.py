@@ -127,7 +127,26 @@ def material(path):
 
 
 # Count changed IDs in the *actual* native inputs, not the English strings.
-CHANGES = dict(link=2, tag=2, name_order=4, fact_order=6, slot=2, other_slot=2, edit=1, title=4)
+CHANGES = dict(
+    link=2,
+    tag=2,
+    name_order=4,
+    fact_order=6,
+    slot=2,
+    other_slot=2,
+    edit=1,
+    title=4,
+    names_only=2,
+    contents_only=4,
+)
+
+
+def partner(key, axis):
+    if axis == "names_only":
+        return flip(flip(key, "link"), "name_order")
+    if axis == "contents_only":
+        return flip(flip(key, "tag"), "fact_order")
+    return flip(key, axis)
 
 
 def distance(x, y):
@@ -146,9 +165,9 @@ def role(key, qid):
 
 
 def changes(axis, kind, location):
-    if axis == "link":
+    if axis in ("link", "names_only"):
         return kind != "direct"
-    if axis == "tag":
+    if axis in ("tag", "contents_only"):
         return kind != "link"
     if axis == "slot":
         return location in ("edited", "sibling")
@@ -165,7 +184,7 @@ def edges(tasks, labels, route):
         place = role(key, qid)
         a = labels[key, qid, route]
         for axis, n in CHANGES.items():
-            dest = flip(key, axis)
+            dest = partner(key, axis)
             if key > dest:
                 continue
             b = labels[dest, qid, route]

@@ -13,7 +13,7 @@ import v27_x2_witness as witness  # noqa: E402
 from prepare_v27_selectivity_inputs import TEMPLATE_HASH, TOKENIZER_HASH, need, sha  # noqa: E402
 
 LOCK = ROOT / "configs/v27/FT_READINESS_01.json"
-LOCK_SHA = "a6ebd1e58c3246d7dee92b5580903f0d33ca5691aade16ef3159603b95fd2045"
+LOCK_SHA = "135ea5209b93c3931d345b153d9f2baaa571f59ad228267de6814bb648bc7dea"
 OLD = ROOT / "provenance/engineering/v27_binding_calibration01_20261204/A_REPORT.json"
 OLD_SHA = "c8c158e91b88e3e09cc95afec1409ea4a9067da8fc7f80dcbd91a455350f0108"
 BASE_SHA = "e69e0132ecbe08f309e0d22e3823c27aa6ac9f0a80bc62ace6e662361aa7ef70"
