@@ -8,6 +8,8 @@ import math
 import re
 import sys
 from collections import Counter, defaultdict
+from decimal import Context, Decimal, localcontext
+from functools import lru_cache
 from pathlib import Path
 from statistics import mean, median
 
@@ -15,6 +17,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import read_v27_station_separator as native  # noqa: E402
 import v27_station_separator_panel as panel  # noqa: E402
 from run_v27_binding_calibration import encoded, need, output_tokens, sha  # noqa: E402
+from v27_station_tail_followthrough import correction  # noqa: E402
 
 ROOT = panel.ROOT
 run = panel.run
@@ -23,6 +26,8 @@ TERMINAL = "96ac8141499aaaa244e49d00f50a483a30a6d9c44c86a17a0ef7827f0962382b"
 AUDIT = "ea1f97cd211356012e365763300a9db30a5c867846a32d2d42fa6978b9e03835"
 COMPACT = "368a2030d41ed5e0b8bc0fe4aa9b73f41fcd6a661ecae516b9e17c22fe777b46"
 EVIDENCE = "e2815161d8f15dc336c83d81b679dacd7cfcd3ccd12bda3d61510d7331d1c101"
+HISTORICAL = "8ace1c56a8ddbaf58de6c21855fc0c73000deff6a2f9f8d44408b8e602314ea5"
+PORTABLE = "09da25c968ed590be18af3d0cb75b9ffae5e7bc6e1edb42391a89c6c45ed5ff6"
 SEPS = tuple(panel.LABELS[s] for s in run.SEPS)
 IDS = {"fish": (8774, 23552), "stone": (8021, 12543)}
 OTHER = {"fish": "stone", "stone": "fish"}
@@ -112,9 +117,15 @@ def extract(folder, end, cells, tok):
     return b"".join(entries)
 
 
+@lru_cache(maxsize=8192)
+def probability(logp):
+    with localcontext(Context(prec=64)):
+        return float(Decimal.from_float(logp).exp())
+
+
 def word_logprob(z, w):
     hi, lo = sorted([z["logits"][w], z["logits"][w.title()]], reverse=True)
-    return hi + math.log1p(math.exp(lo - hi)) - z["z"]
+    return hi + correction(lo - hi) - z["z"]
 
 
 def classify(top):
@@ -151,7 +162,7 @@ def score(r, x, tok):
     target = r["second"]
     foil = OTHER[target]
     ln = {w: word_logprob(z, w) for w in IDS}
-    q = {w: math.exp(v) for w, v in ln.items()}
+    q = {w: probability(v) for w, v in ln.items()}
     return dict(
         index=r["index"],
         layout=r["layout"],
@@ -177,7 +188,7 @@ def score(r, x, tok):
         foil_rank=x["ranks"][foil],
         p_fish=q["fish"],
         p_stone=q["stone"],
-        p_eos=math.exp(z["logits"]["eos"] - z["z"]),
+        p_eos=probability(z["logits"]["eos"] - z["z"]),
         mass=sum(q.values()),
         h=ln["stone"] - ln["fish"],
         d=ln[target] - ln[foil],
@@ -442,7 +453,28 @@ def summarize(data, steps):
     return summary, swaps, addr
 
 
-def products(tok, terminal, folder=None):
+def compare_scores(computed, archived):
+    """Pin both versions, then verify the full, documented one-ULP delta."""
+    need(sha(computed) == PORTABLE and sha(archived) == HISTORICAL, "score digests")
+    old = json.loads(archived)
+    new = json.loads(computed)
+    for path in (
+        "addresses/newline/Q2/mass/mean",
+        "swaps/newline/Q2/mass/mean",
+        "cells/comma_Q2/all/mass/mean",
+        "cells/comma_Q2/all/mass/median",
+        "cells/paren_Q2/all/mass/median",
+    ):
+        a, b = old, new
+        *parts, leaf = path.split("/")
+        for k in parts:
+            a, b = a[k], b[k]
+        x, y = a.pop(leaf), b.pop(leaf)
+        need(x != y and math.nextafter(x, y) == y, "score rounding")
+    need(render(old) == render(new), "other score changes")
+
+
+def products(tok, terminal, folder=None, historical=None):
     cells, old = prior_grid()
     fin = (ROOT / "FINISHED.json").read_bytes()
     read = (ROOT / "READBACK.json").read_bytes()
@@ -479,12 +511,14 @@ def products(tok, terminal, folder=None):
         data.append(score(r, x, tok))
     need(sum(r["tied"] for r in data) == audit["next_tied"], "preserve ties")
     info, swaps, addr = summarize(data, steps)
+    archived = (historical or ROOT / "SCORES.json").read_bytes()
+    compare_scores(render(info), archived)
     files = {
         name: blob,
         "PATHS.tsv": table(data),
         "SWAPS.tsv": table(swaps),
         "ADDRESSES.tsv": table(addr),
-        "SCORES.json": render(info),
+        "SCORES.json": archived,
     }
     ev = dict(
         terminal=terminal,
@@ -506,10 +540,13 @@ if __name__ == "__main__":
     p.add_argument("--tokenizer", type=Path, required=True)
     p.add_argument("--terminal", required=True)
     p.add_argument("--folder", type=Path)
+    p.add_argument("--historical-scores", type=Path, help="Original SCORES.json for reconstruction")
     p.add_argument("--verify-only", action="store_true")
     a = p.parse_args()
-    need(a.verify_only or a.folder, "creation requires native data")
-    files = products(run.pilot.form.tokenizer(a.tokenizer), a.terminal, a.folder)
+    need(a.verify_only or (a.folder and a.historical_scores), "need raw and original scores")
+    files = products(
+        run.pilot.form.tokenizer(a.tokenizer), a.terminal, a.folder, a.historical_scores
+    )
     if not a.verify_only:
         need(not any((ROOT / n).exists() for n in files), "no overwrite")
         for n, d in files.items():
@@ -517,3 +554,4 @@ if __name__ == "__main__":
                 f.write(d)
     need(all((ROOT / n).read_bytes() == d for n, d in files.items()), "report mismatch")
     print(files["EVIDENCE.json"].decode().strip())
+    print("Portable scores:", PORTABLE, "vs original:", HISTORICAL)

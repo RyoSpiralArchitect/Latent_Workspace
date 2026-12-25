@@ -35,7 +35,8 @@ in this report tree.
 
 Use the repository Python environment and the pinned tokenizer JSON. The parent
 prompt directory contains the **original** RELAY01 `rows.jsonl`. Use an empty
-output path only for creating a new, separately authorized report; these
+output path only for separately authorized reconstruction (requires both
+`--folder` and `--historical-scores` pointing at the archived SCORES.json); these
 commands verify existing files and do not run the model.
 
 ```sh
@@ -60,6 +61,31 @@ the other word's best spelling constrain competition ranks. These are
 necessary checks, not recovery of the unobserved logits. Both projections
 were also regenerated from the sealed raw log in verify-only mode. No
 historical observation, answer or score changed.
+
+### Cross-host rounding
+
+The original reader used system exp/log1p. On Linux we observed 20
+floating-point differences in SCORES.json. The portable reader uses a
+64-digit local decimal context with binary64 stage boundaries, and compares
+two exact SHA-256 values, not an epsilon:
+
+- Original [SCORES.json](SCORES.json), still in [EVIDENCE.json](EVIDENCE.json):
+  `8ace1c56a8ddbaf58de6c21855fc0c73000deff6a2f9f8d44408b8e602314ea5`.
+- Independent recomputation from the projection or raw log:
+  `09da25c968ed590be18af3d0cb75b9ffae5e7bc6e1edb42391a89c6c45ed5ff6`.
+
+| Field | Original | Portable |
+| --- | ---: | ---: |
+| addresses/newline/Q2/mass/mean | 4.6197702493129247e-7 | 4.619770249312925e-7 |
+| swaps/newline/Q2/mass/mean | 4.6197702493129247e-7 | 4.619770249312925e-7 |
+| cells/comma_Q2/all/mass/mean | 0.6090355760946251 | 0.609035576094625 |
+| cells/comma_Q2/all/mass/median | 0.7665636620881482 | 0.7665636620881481 |
+| cells/paren_Q2/all/mass/median | 0.0001006655376941849 | 0.00010066553769418488 |
+
+Each pair must be adjacent floats. All other fields, every published table
+and all native evidence must match exactly. The historical JSON is retained,
+not re-created by adjusting the computed values. These are two numerical
+representations of the same observations, never additional outcomes.
 
 For the raw replay in a clean checkout at the execution commit (no weights),
 set the private operator directory `SEP_DIR`, the tokenizer and parent

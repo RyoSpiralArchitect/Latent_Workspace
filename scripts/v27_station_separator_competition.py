@@ -8,7 +8,6 @@ import argparse
 import csv
 import io
 import json
-import math
 import sys
 from collections import Counter
 from pathlib import Path
@@ -139,8 +138,8 @@ def link(grids, seq, heads, clean):
                 top=z["top"],
                 hit=int(z["top"] in a.IDS[word]),
                 other_id=r["other_id"],
-                mass=sum(math.exp(a.word_logprob(z, w)) for w in a.IDS),
-                as_prob=math.exp(r["as_logit"] - z["z"]),
+                mass=sum(a.probability(a.word_logprob(z, w)) for w in a.IDS),
+                as_prob=a.probability(r["as_logit"] - z["z"]),
                 best_vs_other=r["lead"],
                 best_vs_as=best - r["as_logit"],
                 expanded_vs_other=r["wide_lead"],
