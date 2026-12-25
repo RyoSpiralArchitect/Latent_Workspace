@@ -62,6 +62,31 @@ def test_pins_and_replay(post, swap, tmp_path):
         ft.products(root=tmp_path)
 
 
+def test_portable_logsum_does_not_use_system_log1p(monkeypatch):
+    from decimal import localcontext
+
+    ft.correction.cache_clear()
+    monkeypatch.setattr(math, "log1p", lambda _: pytest.fail("platform log1p used"))
+    with localcontext() as ctx:
+        ctx.prec = 4
+        assert ft.correction(-100) == math.exp(-100)
+        assert ft.sha(ft.products()["FOLLOWUP.json"]) == ft.SUPPLEMENT
+
+
+def test_summary_drift_is_not_tolerated(monkeypatch):
+    original = ft.cross_summary
+
+    def drift(rows):
+        stats = original(rows)
+        group = stats["groups"]["all"]["interaction"]
+        group["mean"] = math.nextafter(group["mean"], math.inf)
+        return stats
+
+    monkeypatch.setattr(ft, "cross_summary", drift)
+    with pytest.raises(ValueError, match="summary drift"):
+        ft.products()
+
+
 def test_private_projection(swap):
     if not os.getenv("RELAY_PROMPTS"):
         pytest.skip("private prompt ledger not supplied")
