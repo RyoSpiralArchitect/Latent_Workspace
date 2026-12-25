@@ -9,6 +9,8 @@ from pathlib import Path
 import analyze_v27_station_separator as a
 import numpy as np
 import pytest
+import v27_station_separator_competition as comp
+import v27_station_separator_followthrough as follow
 
 
 def test_native_join():
@@ -33,6 +35,8 @@ def test_rank_and_spelling():
 
 def test_matching_history_rejects_drift():
     grid, old = a.prior_grid()
+    _, closed = a.closed_evidence("RESPONSES.jsonl")
+    ranks = [json.loads(row)["ranks"] for row in closed["RESPONSES.jsonl"].splitlines()]
     steps = hits = 0
     tok = a.run.pilot.form.tokenizer(Path(os.environ["V27_TOKENIZER"]))
     for r in grid:
@@ -46,13 +50,9 @@ def test_matching_history_rejects_drift():
             forced=y["token_ids"][:2],
             route="workspace",
             tail=y["tail"][1:],
-            ranks={"fish": 1, "stone": 1},
+            ranks=ranks[r["index"]],
         )
         steps += a.match(r, x, old)
-        for w in a.IDS:
-            z = x["tail"][0]
-            if max(z["logits"][w], z["logits"][w.title()]) != z["max"]:
-                x["ranks"][w] = 2
         path = a.score(r, x, tok)
         hits += path["follows"]
         assert json.loads(path["reply"]) == y["text"]
@@ -63,6 +63,41 @@ def test_matching_history_rejects_drift():
         with pytest.raises(ValueError, match="condition"):
             a.match(dict(r, ask=1, key="wrong"), x, old)
     assert (steps, hits) == (1513, 8)
+
+
+def test_known_ranks_constrain_compact_observation():
+    grid, old = a.prior_grid()
+    x = json.loads((a.ROOT / "RESPONSES.jsonl").read_bytes().splitlines()[2])
+    assert x["ranks"] == {"fish": 134, "stone": 4286}
+    a.match(grid[2], x, old)
+    tok = a.run.pilot.form.tokenizer(Path(os.environ["V27_TOKENIZER"]))
+    for wrong in (134, 2):
+        x["ranks"] = {"fish": 4286, "stone": wrong}
+        with pytest.raises(ValueError, match="rank"):
+            a.score(grid[2], x, tok)
+    z = dict(max=9, ties=3, logits={"fish": 6, "Fish": 4, "stone": 6, "Stone": 4})
+    a.check_ranks(z, {"fish": 4, "stone": 4})
+    for f, s in [(4, 5), (3, 3), (32768, 32768), (True, 4)]:
+        with pytest.raises(ValueError, match="rank"):
+            a.check_ranks(z, {"fish": f, "stone": s})
+    z["logits"]["stone"] = 3
+    with pytest.raises(ValueError, match="relative rank"):
+        a.check_ranks(z, {"fish": 11, "stone": 10})
+
+
+@pytest.mark.parametrize("name", ["EVIDENCE.json", "RESPONSES.jsonl", "COMMA_HEAD.jsonl"])
+def test_independent_projection_pins(monkeypatch, name):
+    original = Path.read_bytes
+
+    def tamper(path):
+        return original(path) + (b" " if path == a.ROOT / name else b"")
+
+    monkeypatch.setattr(Path, "read_bytes", tamper)
+    with pytest.raises(ValueError, match="closed"):
+        comp.products()
+    if name != "COMMA_HEAD.jsonl":
+        with pytest.raises(ValueError, match="closed"):
+            follow.load()
 
 
 def fake():

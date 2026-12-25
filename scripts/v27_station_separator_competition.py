@@ -6,6 +6,7 @@ Not a classifier or a prescription for changing decoding.
 
 import argparse
 import csv
+import io
 import json
 import math
 import sys
@@ -21,13 +22,16 @@ from run_v27_binding_calibration import need, sha  # noqa: E402
 ROOT = a.ROOT
 CLEAN = ROOT.parent / "v27_station02_relay01_20261221" / "CASES.tsv"
 CLEAN_SHA = "b6cfcdd1b5e27b6cf34dd57e6de9201e07bc3ebda727f53c32daeec374378af7"
+COMMA_HEAD = "2f04c24c468d548098565976dc350fcf36b8fd31c030766a8b24e8700ce63ff4"
 PRIMARY = [8774, 23552, 8021, 12543]
 EXTENDED = PRIMARY + [17251, 10734]
 AS = 1158
 
 
-def tab(path):
-    with path.open(encoding="utf-8", newline="") as f:
+def tab(path, pin=None):
+    raw = path.read_bytes()
+    need(pin is None or sha(raw) == pin, "RELAY01 clean pin")
+    with io.StringIO(raw.decode(), newline="") as f:
         return list(csv.DictReader(f, delimiter="\t", quoting=csv.QUOTE_NONE))
 
 
@@ -56,9 +60,8 @@ def probe(v, word):
 
 
 def sources():
-    need(sha(CLEAN.read_bytes()) == CLEAN_SHA, "RELAY01 clean pin")
     clean = {}
-    for x in tab(CLEAN):
+    for x in tab(CLEAN, CLEAN_SHA):
         if x["site"] == "clean" and 8 <= int(x["block"]) < 40:
             i = int(x["block"]) * 2 + int(x["gap"] == "B")
             need(i not in clean, "clean uniqueness")
@@ -67,10 +70,9 @@ def sources():
     return clean
 
 
-def extract(raw, grids, seq):
-    end = json.loads((ROOT / "FINISHED.json").read_bytes())
+def extract(raw, grids, seq, pulses):
     body = (raw / "PULSES.jsonl").read_bytes()
-    need(sha(body) == end["files"]["PULSES.jsonl"]["sha256"], "raw vector file")
+    need(sha(body) == pulses, "raw vector file")
     rows = []
     for g, x, blob in zip(grids, seq, body.splitlines(), strict=True):
         if g["separator"] != 29493:
@@ -198,16 +200,12 @@ def summary(cases):
 
 
 def products(folder=None):
-    ev = json.loads((ROOT / "EVIDENCE.json").read_bytes())
-    need(
-        sha((ROOT / "FINISHED.json").read_bytes()) == ev["terminal"]
-        and sha((ROOT / "RESPONSES.jsonl").read_bytes()) == ev["products"]["RESPONSES.jsonl"],
-        "closed run",
-    )
+    ev, inputs = a.closed_evidence("RESPONSES.jsonl")
     grids, _ = a.prior_grid()
-    seq = list(map(json.loads, (ROOT / "RESPONSES.jsonl").read_bytes().splitlines()))
+    seq = list(map(json.loads, inputs["RESPONSES.jsonl"].splitlines()))
     projection = "COMMA_HEAD.jsonl"
-    data = extract(folder, grids, seq) if folder else (ROOT / projection).read_bytes()
+    data = extract(folder, grids, seq, ev["pulses"]) if folder else (ROOT / projection).read_bytes()
+    need(sha(data) == COMMA_HEAD, "closed comma projection")
     cases = link(grids, seq, list(map(json.loads, data.splitlines())), sources())
     out = dict(
         terminal=ev["terminal"],

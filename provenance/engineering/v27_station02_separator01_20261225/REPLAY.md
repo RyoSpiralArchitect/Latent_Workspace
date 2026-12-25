@@ -53,6 +53,14 @@ all 32,768 logits from the report projection. For that add
 `--folder "$SEP_DIR/furnace"` to the second command. The third needs
 the sealed report projection and the previous report files, not a tokenizer.
 
+Review hardening pins the terminal, readback, compact responses, evidence
+manifest and comma heads outside the report files. Primary and secondary
+readers consume the same bytes they check. Known logits, maximum ties and
+the other word's best spelling constrain competition ranks. These are
+necessary checks, not recovery of the unobserved logits. Both projections
+were also regenerated from the sealed raw log in verify-only mode. No
+historical observation, answer or score changed.
+
 For the raw replay in a clean checkout at the execution commit (no weights),
 set the private operator directory `SEP_DIR`, the tokenizer and parent
 variables above, and run:

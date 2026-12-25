@@ -19,6 +19,10 @@ from run_v27_binding_calibration import encoded, need, output_tokens, sha  # noq
 ROOT = panel.ROOT
 run = panel.run
 PANEL = "d74d95acb18d9dba2f1bd90ecce6cbbadff39221a11f2cd5c60b203a0502ca9a"
+TERMINAL = "96ac8141499aaaa244e49d00f50a483a30a6d9c44c86a17a0ef7827f0962382b"
+AUDIT = "ea1f97cd211356012e365763300a9db30a5c867846a32d2d42fa6978b9e03835"
+COMPACT = "368a2030d41ed5e0b8bc0fe4aa9b73f41fcd6a661ecae516b9e17c22fe777b46"
+EVIDENCE = "e2815161d8f15dc336c83d81b679dacd7cfcd3ccd12bda3d61510d7331d1c101"
 SEPS = tuple(panel.LABELS[s] for s in run.SEPS)
 IDS = {"fish": (8774, 23552), "stone": (8021, 12543)}
 OTHER = {"fish": "stone", "stone": "fish"}
@@ -27,6 +31,44 @@ OTHER = {"fish": "stone", "stone": "fish"}
 def rank(v, word):
     """Competition rank; better of the two spellings, counting strictly higher logits."""
     return 1 + int((v > max(v[k] for k in IDS[word])).sum())
+
+
+def check_ranks(z, ranks):
+    """Necessary rank constraints from the known IDs, not a full-vector replay."""
+    logits = z["logits"]
+    best = {w: max(logits[w], logits[w.title()]) for w in IDS}
+    need(set(ranks) == set(best), "rank coverage")
+    for word, value in best.items():
+        n = ranks[word]
+        higher = z["ties"] + sum(value < v < z["max"] for v in logits.values())
+        not_higher = sum(v <= value for v in logits.values())
+        need(
+            type(n) is int
+            and (n == 1 if value == z["max"] else 1 + higher <= n <= 32769 - not_higher),
+            "native rank",
+        )
+    lo, hi = sorted(best, key=best.get)
+    between = sum(best[lo] < v <= best[hi] for v in logits.values())
+    need(
+        ranks[lo] == ranks[hi] if not between else ranks[lo] >= ranks[hi] + between,
+        "relative rank",
+    )
+
+
+def closed_evidence(*names):
+    """Read secondary inputs once and bind the manifest outside the report tree."""
+    raw = (ROOT / "EVIDENCE.json").read_bytes()
+    need(sha(raw) == EVIDENCE, "closed manifest")
+    ev = json.loads(raw)
+    need(
+        sha((ROOT / "FINISHED.json").read_bytes()) == ev["terminal"] == TERMINAL
+        and sha((ROOT / "READBACK.json").read_bytes()) == ev["audit"] == AUDIT
+        and ev["products"]["RESPONSES.jsonl"] == COMPACT,
+        "closed run",
+    )
+    data = {name: (ROOT / name).read_bytes() for name in names}
+    need(all(sha(b) == ev["products"][k] for k, b in data.items()), "closed evidence")
+    return ev, data
 
 
 def prior_grid():
@@ -101,14 +143,7 @@ def score(r, x, tok):
     z = tail[0]
     top = z["top"]
     choice = classify(top)
-    for k in IDS:
-        n = x["ranks"][k]
-        need(
-            type(n) is int
-            and 1 <= n <= 32768
-            and (n == 1) == (max(z["logits"][k], z["logits"][k.title()]) == z["max"]),
-            "native rank",
-        )
+    check_ranks(z, x["ranks"])
     prefix = tok.decode(x["forced"], skip_special_tokens=False)
     need(x["text"].startswith(prefix), "prefix not preserved")
     suffix = x["text"][len(prefix) :]
@@ -414,7 +449,8 @@ def products(tok, terminal, folder=None):
     status = json.loads(fin)
     audit = json.loads(read)
     need(
-        sha(fin) == terminal == audit["terminal"]
+        sha(fin) == terminal == audit["terminal"] == TERMINAL
+        and sha(read) == AUDIT
         and status["source"] == audit["source"] == panel.SOURCE
         and status["status"] == run.STATUS
         and status["completed"] == audit["decisions"] == 768
@@ -427,6 +463,7 @@ def products(tok, terminal, folder=None):
     )
     name = "RESPONSES.jsonl"
     blob = extract(folder, status, cells, tok) if folder else (ROOT / name).read_bytes()
+    need(sha(blob) == COMPACT, "closed responses")
     obs = list(map(json.loads, blob.splitlines()))
     need(
         len(obs) == audit["decisions"]
@@ -460,6 +497,7 @@ def products(tok, terminal, folder=None):
         products={k: sha(v) for k, v in files.items()},
     )
     files["EVIDENCE.json"] = render(ev)
+    need(sha(files["EVIDENCE.json"]) == EVIDENCE, "closed manifest")
     return files
 
 

@@ -2,6 +2,7 @@
 
 import argparse
 import csv
+import io
 import json
 import re
 import sys
@@ -50,13 +51,11 @@ def difference(a, b):
 
 
 def load():
-    ev = json.loads((ROOT / "EVIDENCE.json").read_bytes())
-    for name in ("RESPONSES.jsonl", "PATHS.tsv", "SCORES.json"):
-        need(sha((ROOT / name).read_bytes()) == ev["products"][name], "closed evidence")
+    ev, files = main.closed_evidence("RESPONSES.jsonl", "PATHS.tsv", "SCORES.json")
     grid, prior = main.prior_grid()
-    with (ROOT / "PATHS.tsv").open(newline="", encoding="utf-8") as fp:
+    with io.StringIO(files["PATHS.tsv"].decode(), newline="") as fp:
         paths = list(csv.DictReader(fp, delimiter="\t", quoting=csv.QUOTE_NONE))
-    seq = [json.loads(x) for x in (ROOT / "RESPONSES.jsonl").read_bytes().splitlines()]
+    seq = [json.loads(x) for x in files["RESPONSES.jsonl"].splitlines()]
     rows = []
     for g, r, x in zip(grid, paths, seq, strict=True):
         main.match(g, x, prior)
