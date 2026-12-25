@@ -1,5 +1,9 @@
 # V27 binding pilot: which route should receive identical supervision?
 
+**Engineering addendum, 2026-12-18:** [Word choice, ordinal controls and the
+two X candidates](FT_BRIDGE_01.md) records the subsequent data and owner
+work. The original proposal below is historical; no production run follows.
+
 **Draft, not a training manifest.** No cut winner, new authorization, checkpoint
 or result follows. This is the binding branch of the [V27 decision note](SHARED_QUERY_AND_FIRST_LEARNER.md).
 Choose it only if the closed diagnostics show a reproducible identity-selection
