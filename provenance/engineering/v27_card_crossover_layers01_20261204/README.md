@@ -44,8 +44,11 @@ toward the final direction. It counts only if the final D is at least 1.0 in
 magnitude; otherwise it is null, never 32. It is a reading convention, not a
 causal switch. Because it needs three consecutive depths, no onset can start
 after depth 30: a change that begins at depth 31 or 32 has no onset by
-construction. "No D_S onset" therefore means the spelling shift does not start
-before depth 31, and the `binding_only` tally partly follows from this rule.
+construction. "No D_S onset" means only that no three-depth run meets
+the declared threshold toward the final direction. It does not bound
+when the spelling shift starts. For example, `nc4.x1y1.n1b1l0s1` has
+D_S of +1.5390625, +1.0625 and +0.5 at depths 20–22: the third reading
+breaks the run. The `binding_only` tally partly follows from this rule.
 
 ## Per ID (threshold 1.0)
 
