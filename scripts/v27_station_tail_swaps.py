@@ -13,7 +13,7 @@ import v27_station_tail_followthrough as ft  # noqa: E402
 
 ROOT = ft.ROOT
 need = ft.need
-SUPPLEMENT = "2ef74609dcf0c9fea96d12caf61e8d5e947643594be3e6777b813a00ed552b0e"
+SUPPLEMENT = ft.SUPPLEMENT
 MASKS = "SWAP_KEYS.jsonl"
 KEY_SHA = "60e1e2718e5c62f3445f167090b01cdd803d5e11db60ca3c9694e79c4c01a92b"
 

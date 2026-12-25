@@ -8,11 +8,14 @@ import json
 import math
 import re
 from collections import Counter, defaultdict
+from decimal import Context, Decimal, localcontext
+from functools import lru_cache
 from pathlib import Path
 from statistics import mean, median
 
 ROOT = Path(__file__).resolve().parents[1] / "provenance/engineering/v27_station02_tail01_20261221"
 SEAL = "ec841152811e3ec4e0b88e1655199b1207c53893cc83960e0df963674d1c5498"
+SUPPLEMENT = "2ef74609dcf0c9fea96d12caf61e8d5e947643594be3e6777b813a00ed552b0e"
 MEMORY = "CONTEXT.jsonl"
 CONTEXT_SHA = "803ca66eefb99a4b5ec5ad95c4e3db3150ec08504163e34ba716ea0aac0bbd58"
 DIRECTIONS = {
@@ -109,10 +112,21 @@ def table(rows):
     return f.getvalue().encode()
 
 
+@lru_cache(maxsize=8192)
+def correction(delta):
+    """Portable binary64 exp then log1p for the two-spelling log-sum-exp."""
+    with localcontext(Context(prec=64)):
+        small = float(Decimal.from_float(delta).exp())
+        # Below this point the quadratic term is too small to change the float.
+        if small < 2**-54:
+            return small
+        return float((1 + Decimal.from_float(small)).ln())
+
+
 def lp(step, word):
     vals = step["logits"]
     hi, lo = sorted((vals[word], vals[word.title()]), reverse=True)
-    return hi + math.log1p(math.exp(lo - hi)) - step["z"]
+    return hi + correction(lo - hi) - step["z"]
 
 
 def describe(xs):
@@ -531,6 +545,7 @@ def products(parent=None, root=ROOT):
         motion={str(k): measures([r for r in motions if r["slot"] == k], support) for k in (1, 2)},
     )
     files["FOLLOWUP.json"] = encode(info, pretty=True)
+    need(sha(files["FOLLOWUP.json"]) == SUPPLEMENT, "follow-up summary drift")
     return files
 
 

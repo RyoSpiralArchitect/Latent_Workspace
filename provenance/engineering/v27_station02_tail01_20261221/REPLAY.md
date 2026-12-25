@@ -6,6 +6,13 @@
 
 ## Lineage and limits of replay
 
+**Portability note.** The original secondary follow-through reader produced
+four one-ULP mean differences on x86 Linux (Python 3.12 and 3.14). The
+two-spelling log-sum-exp correction now computes exp and log1p in a local
+64-digit decimal context, rounding each result to binary64. This reproduces
+the original Mac summary and downstream swaps without changing the archive
+or allowing numerical tolerance. Replay still checks the complete digest.
+
 - Selection/plan checkout `1ff2b041a9b8841612f25b35c3f46daeaef3191f` and
   isolated execution commit `109056bb933f9ff60bfd6c6787bf385dd2c0716e`,
   tree `a9a61146e3a74ca90971945303fe481bac92a13d`. 959 files verified
