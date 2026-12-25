@@ -21,6 +21,23 @@ This is a research target, not a new V26 gate or authority to train.
 
 ## Discriminating tests before changing the learner
 
+The [shared-question design and first-learner decision](SHARED_QUERY_AND_FIRST_LEARNER.md)
+separates repairs where the original already mentioned the target from those
+where it did not. It works through how to test one record edit on three different
+questions, with a fixed cut and a separate check on when to abstain. The new
+gate-log example is a tokenizer-tested design, not a queued run or a result.
+
+The [closed world-bank pair analysis](../../provenance/engineering/v26_preservation_outcomes_20261203/WORLD_GROUPS.md)
+puts a number on the first distinction: the original, cut 4 and cut 8 got
+**both** answers on edited facts exactly right in 4, 11 and 6 of 16 groups
+on the latent route (13, 14 and 14 inline). The original's latent replies were
+read at cut 4 only, so the comparison with cut 8 also changes read depth. An abstention becoming the correct
+entity and an already-correct entity losing its prefix can both repair exact
+match. Inspect these separately in the new diagnostic; do not infer a reader
+boundary or general ability from this count. An [offline role reader](../../provenance/engineering/v27_diagnostic_closed_20261204/README.md)
+can replay the free answers and patch controls after a V27 role closes; the reader's
+synthetic tests are not diagnostic results.
+
 1. [Free answers under matched inputs and random seeds](FREE_GENERATION.md):
    both word orders/paraphrases must track a changed fact in the correct
    direction, and unrelated/empty evidence permits Unknown. Separate short

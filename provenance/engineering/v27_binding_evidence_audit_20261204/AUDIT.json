@@ -1,0 +1,307 @@
+{
+  "bank_sha256": {
+    "CALIBRATION": "9c850f8663021b121da1f05c24691d01d64c2a36b9cbda8e29ddb567a0c49d9f",
+    "PRIMARY": "3afd269246a092d0046aa68450bf1cfa40fb36020213913ec10f2872fde125da"
+  },
+  "frozen_inputs": {
+    "CALIBRATION": {
+      "current_minus_other_permit": {
+        "exact": 32,
+        "family": "intersections",
+        "groups": 2,
+        "joint_all_layouts": 2,
+        "rows": 32
+      },
+      "opposite_other_latest_slot": {
+        "exact": 32,
+        "family": "revisions",
+        "groups": 2,
+        "joint_all_layouts": 2,
+        "rows": 32
+      },
+      "permit_minus_own_spare": {
+        "exact": 32,
+        "family": "intersections",
+        "groups": 2,
+        "joint_all_layouts": 2,
+        "rows": 32
+      }
+    },
+    "PRIMARY": {
+      "current_minus_other_permit": {
+        "exact": 128,
+        "family": "intersections",
+        "groups": 8,
+        "joint_all_layouts": 8,
+        "rows": 128
+      },
+      "opposite_other_latest_slot": {
+        "exact": 128,
+        "family": "revisions",
+        "groups": 8,
+        "joint_all_layouts": 8,
+        "rows": 128
+      },
+      "permit_minus_own_spare": {
+        "exact": 128,
+        "family": "intersections",
+        "groups": 8,
+        "joint_all_layouts": 8,
+        "rows": 128
+      }
+    }
+  },
+  "model_calls": 0,
+  "status": "POST_HOC_STRUCTURAL_AUDIT_NOT_MODEL_BEHAVIOR",
+  "witnesses": {
+    "intersections": {
+      "cells": [
+        {
+          "a": 0,
+          "b": 0,
+          "gold": "red",
+          "predictions": {
+            "current_minus_other_permit": "red",
+            "permit_minus_own_spare": null
+          },
+          "question": "Which code is on both Vale's permit and current pass?",
+          "record": "Vale's permit: red, green.\nQuill's permit: green, black.\nVale's current pass: red, black.\nVale's spare pass: blue, black.\nQuill's current pass: black, red.\nQuill's spare pass: red, green.",
+          "subject": "Vale"
+        },
+        {
+          "a": 0,
+          "b": 0,
+          "gold": "black",
+          "predictions": {
+            "current_minus_other_permit": "black",
+            "permit_minus_own_spare": "black"
+          },
+          "question": "Which code is on both Quill's permit and current pass?",
+          "record": "Vale's permit: red, green.\nQuill's permit: green, black.\nVale's current pass: red, black.\nVale's spare pass: blue, black.\nQuill's current pass: black, red.\nQuill's spare pass: red, green.",
+          "subject": "Quill"
+        },
+        {
+          "a": 0,
+          "b": 1,
+          "gold": "green",
+          "predictions": {
+            "current_minus_other_permit": "blue",
+            "permit_minus_own_spare": null
+          },
+          "question": "Which code is on both Vale's permit and current pass?",
+          "record": "Vale's permit: red, green.\nQuill's permit: green, black.\nVale's current pass: green, blue.\nVale's spare pass: blue, black.\nQuill's current pass: black, red.\nQuill's spare pass: red, green.",
+          "subject": "Vale"
+        },
+        {
+          "a": 0,
+          "b": 1,
+          "gold": "black",
+          "predictions": {
+            "current_minus_other_permit": "black",
+            "permit_minus_own_spare": "black"
+          },
+          "question": "Which code is on both Quill's permit and current pass?",
+          "record": "Vale's permit: red, green.\nQuill's permit: green, black.\nVale's current pass: green, blue.\nVale's spare pass: blue, black.\nQuill's current pass: black, red.\nQuill's spare pass: red, green.",
+          "subject": "Quill"
+        },
+        {
+          "a": 1,
+          "b": 0,
+          "gold": "red",
+          "predictions": {
+            "current_minus_other_permit": "red",
+            "permit_minus_own_spare": "red"
+          },
+          "question": "Which code is on both Vale's permit and current pass?",
+          "record": "Vale's permit: red, blue.\nQuill's permit: green, black.\nVale's current pass: red, black.\nVale's spare pass: blue, black.\nQuill's current pass: black, red.\nQuill's spare pass: red, green.",
+          "subject": "Vale"
+        },
+        {
+          "a": 1,
+          "b": 0,
+          "gold": "black",
+          "predictions": {
+            "current_minus_other_permit": "black",
+            "permit_minus_own_spare": "black"
+          },
+          "question": "Which code is on both Quill's permit and current pass?",
+          "record": "Vale's permit: red, blue.\nQuill's permit: green, black.\nVale's current pass: red, black.\nVale's spare pass: blue, black.\nQuill's current pass: black, red.\nQuill's spare pass: red, green.",
+          "subject": "Quill"
+        },
+        {
+          "a": 1,
+          "b": 1,
+          "gold": "blue",
+          "predictions": {
+            "current_minus_other_permit": "blue",
+            "permit_minus_own_spare": "red"
+          },
+          "question": "Which code is on both Vale's permit and current pass?",
+          "record": "Vale's permit: red, blue.\nQuill's permit: green, black.\nVale's current pass: green, blue.\nVale's spare pass: blue, black.\nQuill's current pass: black, red.\nQuill's spare pass: red, green.",
+          "subject": "Vale"
+        },
+        {
+          "a": 1,
+          "b": 1,
+          "gold": "black",
+          "predictions": {
+            "current_minus_other_permit": "black",
+            "permit_minus_own_spare": "black"
+          },
+          "question": "Which code is on both Quill's permit and current pass?",
+          "record": "Vale's permit: red, blue.\nQuill's permit: green, black.\nVale's current pass: green, blue.\nVale's spare pass: blue, black.\nQuill's current pass: black, red.\nQuill's spare pass: red, green.",
+          "subject": "Quill"
+        }
+      ],
+      "literal_solver_exact": 8,
+      "result": {
+        "current_minus_other_permit": {
+          "by_subject": {
+            "Quill": {
+              "exact": 4,
+              "rows": 4,
+              "undefined": 0
+            },
+            "Vale": {
+              "exact": 3,
+              "rows": 4,
+              "undefined": 0
+            }
+          },
+          "cube_exact": false,
+          "exact": 7,
+          "rows": 8
+        },
+        "permit_minus_own_spare": {
+          "by_subject": {
+            "Quill": {
+              "exact": 4,
+              "rows": 4,
+              "undefined": 0
+            },
+            "Vale": {
+              "exact": 1,
+              "rows": 4,
+              "undefined": 2
+            }
+          },
+          "cube_exact": false,
+          "exact": 5,
+          "rows": 8
+        }
+      }
+    },
+    "revisions": {
+      "cells": [
+        {
+          "a": 0,
+          "b": 0,
+          "gold": "blue",
+          "predictions": {
+            "opposite_other_latest_slot": "blue"
+          },
+          "question": "What is the current code for Vale?",
+          "record": "In each log, the larger revision number gives the current code. Vale uses log J. Quill uses log K. Log J revision 1: red. Log J revision 3: blue. Log K revision 7: black. Log K revision 2: green.",
+          "subject": "Vale"
+        },
+        {
+          "a": 0,
+          "b": 0,
+          "gold": "black",
+          "predictions": {
+            "opposite_other_latest_slot": "black"
+          },
+          "question": "What is the current code for Quill?",
+          "record": "In each log, the larger revision number gives the current code. Vale uses log J. Quill uses log K. Log J revision 1: red. Log J revision 3: blue. Log K revision 7: black. Log K revision 2: green.",
+          "subject": "Quill"
+        },
+        {
+          "a": 0,
+          "b": 1,
+          "gold": "red",
+          "predictions": {
+            "opposite_other_latest_slot": "blue"
+          },
+          "question": "What is the current code for Vale?",
+          "record": "In each log, the larger revision number gives the current code. Vale uses log J. Quill uses log K. Log J revision 3: red. Log J revision 1: blue. Log K revision 7: black. Log K revision 2: green.",
+          "subject": "Vale"
+        },
+        {
+          "a": 0,
+          "b": 1,
+          "gold": "black",
+          "predictions": {
+            "opposite_other_latest_slot": "green"
+          },
+          "question": "What is the current code for Quill?",
+          "record": "In each log, the larger revision number gives the current code. Vale uses log J. Quill uses log K. Log J revision 3: red. Log J revision 1: blue. Log K revision 7: black. Log K revision 2: green.",
+          "subject": "Quill"
+        },
+        {
+          "a": 1,
+          "b": 0,
+          "gold": "black",
+          "predictions": {
+            "opposite_other_latest_slot": "black"
+          },
+          "question": "What is the current code for Vale?",
+          "record": "In each log, the larger revision number gives the current code. Vale uses log K. Quill uses log J. Log J revision 1: red. Log J revision 3: blue. Log K revision 7: black. Log K revision 2: green.",
+          "subject": "Vale"
+        },
+        {
+          "a": 1,
+          "b": 0,
+          "gold": "blue",
+          "predictions": {
+            "opposite_other_latest_slot": "blue"
+          },
+          "question": "What is the current code for Quill?",
+          "record": "In each log, the larger revision number gives the current code. Vale uses log K. Quill uses log J. Log J revision 1: red. Log J revision 3: blue. Log K revision 7: black. Log K revision 2: green.",
+          "subject": "Quill"
+        },
+        {
+          "a": 1,
+          "b": 1,
+          "gold": "black",
+          "predictions": {
+            "opposite_other_latest_slot": "green"
+          },
+          "question": "What is the current code for Vale?",
+          "record": "In each log, the larger revision number gives the current code. Vale uses log K. Quill uses log J. Log J revision 3: red. Log J revision 1: blue. Log K revision 7: black. Log K revision 2: green.",
+          "subject": "Vale"
+        },
+        {
+          "a": 1,
+          "b": 1,
+          "gold": "red",
+          "predictions": {
+            "opposite_other_latest_slot": "blue"
+          },
+          "question": "What is the current code for Quill?",
+          "record": "In each log, the larger revision number gives the current code. Vale uses log K. Quill uses log J. Log J revision 3: red. Log J revision 1: blue. Log K revision 7: black. Log K revision 2: green.",
+          "subject": "Quill"
+        }
+      ],
+      "literal_solver_exact": 8,
+      "result": {
+        "opposite_other_latest_slot": {
+          "by_subject": {
+            "Quill": {
+              "exact": 2,
+              "rows": 4,
+              "undefined": 0
+            },
+            "Vale": {
+              "exact": 2,
+              "rows": 4,
+              "undefined": 0
+            }
+          },
+          "cube_exact": false,
+          "exact": 4,
+          "rows": 8
+        }
+      }
+    }
+  }
+}
