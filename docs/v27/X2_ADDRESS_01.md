@@ -7,6 +7,11 @@ joint layout) is not reversed. No protected data, judge, learner generation,
 new 7B update or release decision is part of this design.
 Old FAIL · winner: none · non_regression: NOT_ESTABLISHED.
 
+**Next decision:** [X2 readiness, hypotheses and the Booth-01 input lock](FT_READINESS_01.md).
+The independent link control must change the assignment with the question
+fixed. All intended keys, including failures of direct reading, stay in
+the primary denominator; post-training outcomes cannot redefine it.
+
 **Station-02 update.** After the [four presentations](../../provenance/engineering/v27_station02_train01_20261221/README.md),
 the [independent prefix swaps](../../provenance/engineering/v27_station02_prefix01_20261221/README.md)
 completed on the original only. They add 1,024 direct answers and reuse
