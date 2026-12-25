@@ -17,6 +17,18 @@ dated evidence.
 
 ## Reading this repository
 
+**V27 · [X2 teaching-route experiment](docs/v27/X2_FT_01.md)** (26 December 2026).
+The [first attempt](provenance/engineering/v27_x2_ft01_20261226/README.md)
+passed small CPU/CUDA qualification and both teacher checks, then
+stopped before the first engineering save on the host memory reserve.
+One check update observed; neither scientific body started.
+
+**[V28 design](docs/v28/SHARED_READOUT_01.md) · [original-only route bounds](provenance/engineering/v28_booth_route_bounds01_20261226/README.md).**
+Even hindsight selection per reply solves only 11/128 full Booth
+exchanges. A symmetric first-logit mean recovers 18 double misses but
+loses 101 net starts relative to Workspace. No continuation was generated
+for the mean. The proposed shared request/record test is not a result.
+
 **V27 · [Booth-01: who, which booth, which word?](provenance/engineering/v27_booth01_original_20261226/README.md)**
 (26 December 2026). On the same original Mistral, inline → native
 Workspace improved bare composed answers from 1,349 to 1,631 of 2,048:
