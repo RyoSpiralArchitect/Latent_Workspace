@@ -214,7 +214,11 @@ def check_learner(raw, role, plan, ledger):
     for i in range(1 + int(replay), stop + 1):
         step = ex.read(folder / f"step{i}.json")
         ft.host.inspect(
-            folder, i, step["update"], plan["resources"]["host_abort_available_gib"] * ex.GIB
+            folder,
+            i,
+            step["update"],
+            plan["resources"]["host_abort_available_gib"] * ex.GIB,
+            group_bytes=ft.host.conversion_budget(plan),
         )
         meta = ledger[i - 1]
         rows = step["rows"]
