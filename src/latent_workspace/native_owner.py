@@ -36,7 +36,7 @@ from . import binding_objective as bo
 from .distillation_objective import SCHEMA as DISTILLATION_SCHEMA
 from .distillation_objective import validate_objective as validate_distillation_objective
 from .distillation_targets import DistillationTargets
-from .native_audit import AuditedCPUWindow, finite_tree, master_hashes, tree_hash
+from .native_audit import AuditedCPUWindow, finite_tree, gradients_finite, master_hashes, tree_hash
 from .native_memory import NativeMemoryCausalLM
 from .optimizer_state import (
     checkpoint_policy,
@@ -547,9 +547,7 @@ class NativeFullUpdateOwner:
                 )
             loss.backward()
             require(
-                all(
-                    p.grad is not None and bool(torch.isfinite(p.grad).all()) for _, p in self.named
-                ),
+                gradients_finite(self.named),
                 "Missing/nonfinite physical gradient",
             )
             transfer = self.window.spill()
@@ -619,7 +617,7 @@ class NativeFullUpdateOwner:
                 loss = loss + scaled_kl
         loss.backward()
         require(
-            all(p.grad is not None and bool(torch.isfinite(p.grad).all()) for _, p in self.named),
+            gradients_finite(self.named),
             "Missing/nonfinite physical gradient",
         )
         native_grad_l2 = _gradient_l2(p.grad for _, p in self.named)
