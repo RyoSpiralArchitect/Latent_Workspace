@@ -22,6 +22,7 @@ BOUND = "258491afd535f1b234d159caecb8d19c4fee7c66"
 EARLY = "625e12a30a034870fbff26ef8bdcb3f6c1e46b7c"
 DEVICE = "1c4dea4d386db75515be60d501d15c55cc3a102a"
 INTEGRATED = "025af028e0bba379d1f163f90fdd5801f36a0dee"
+FINAL_CHECKS = "a8c170e9f448c7e011fd4099179c1811a9daf724"
 
 
 def require(ok, name):
@@ -302,6 +303,29 @@ def smoke(rec, n):
 
 
 def verify():
+    checks = read("CHECKS")
+    smoke(checks, 74)
+    plan = json.loads((ROOT / "configs/v27/X2_FT_02.json").read_text())
+    additions = [
+        "tests/test_v27_host_imports.py",
+        "tests/test_native_audit.py",
+        "tests/test_v27_x2_efficiency.py",
+    ]
+    require(
+        checks["source"] == FINAL_CHECKS
+        and checks["engine"] == INTEGRATED
+        and checks["mac"]["files"] == plan["qualification_test_files"] + additions
+        and checks["mac"]["exit_code"] == 0
+        and checks["mac"]["result"].startswith("1466 passed in "),
+        "Final synthetic checks",
+    )
+    require(
+        not subprocess.check_output(
+            ["git", "diff", "--name-only", INTEGRATED, FINAL_CHECKS, "--", "src", "scripts"],
+            cwd=ROOT,
+        ),
+        "Final checks must use the measured engine",
+    )
     first = read("SMOKE_01_STOP")
     require(
         first["source"] == FIRST
@@ -369,4 +393,6 @@ def verify():
 
 
 if __name__ == "__main__":
-    print(json.dumps(verify(), indent=2, sort_keys=True))
+    summary = verify()
+    require(summary == read("SUMMARY"), "Stored and recomputed summaries differ")
+    print(json.dumps(summary, indent=2, sort_keys=True))
