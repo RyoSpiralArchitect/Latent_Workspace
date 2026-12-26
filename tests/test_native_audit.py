@@ -1,5 +1,6 @@
 """Exact audit streams against the untouched promoted implementations."""
 
+import os
 import threading
 
 import numpy as np
@@ -104,6 +105,34 @@ def test_two_lanes_join_and_retain_order(monkeypatch):
     monkeypatch.setattr(torch, "get_num_threads", lambda: 1)
     assert audit.master_hashes(masters) == expected
     assert seen == {threading.get_ident()}
+
+
+@pytest.mark.parametrize("dtype", [torch.bfloat16, torch.float32])
+def test_gradient_all_elements_one_device(dtype):
+    device = os.environ.get("LTWS_TEST_DEVICE", "cpu")
+    hi = torch.arange(-32768, 32768, dtype=torch.int32)
+    raw = hi.short() if dtype == torch.bfloat16 else (hi << 16) | 1
+    values = raw.view(dtype).to(device)
+    expected = torch.isfinite(values)
+    assert torch.equal(
+        torch.cat(list(audit._exponent_blocks(values))) != audit._EXPONENT[dtype][1], expected
+    )
+    a = torch.nn.Parameter(torch.zeros_like(values))
+    b = torch.nn.Parameter(torch.ones(2, device=device, dtype=dtype))
+    named = [("a", a), ("b", b)]
+    a.grad = values
+    assert not audit.gradients_finite(named)
+    b.grad = torch.ones_like(b)
+    assert not audit.gradients_finite(named)
+    a.grad = torch.where(expected, values, 0.0)
+    before = old.tree_hash(a.grad)
+    assert audit.gradients_finite(named)
+    assert old.tree_hash(a.grad) == before
+    b.grad[1] = float("nan")
+    assert not audit.gradients_finite(named)
+    b.grad.fill_(0)
+    a.grad[-1] = -float("inf")
+    assert not audit.gradients_finite(named)
 
 
 def test_worker_error_join_before_optimizer(monkeypatch):

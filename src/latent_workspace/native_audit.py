@@ -51,12 +51,12 @@ def tree_hash(value):
     return digest.hexdigest()
 
 
-def _exponent_blocks(value):
+def _exponent_blocks(value, *, block_size=None):
     # Integer views retain signalling NaNs. Removing sign and mantissa gives
     # exactly one maximal exponent code, shared by infinities and all NaNs.
     integer, mask = _EXPONENT[value.dtype]
     bits = value.detach().view(-1).view(integer)
-    for block in bits.split(_BLOCK):
+    for block in bits.split(_BLOCK if block_size is None else block_size):
         yield block.bitwise_and(mask)
 
 
@@ -79,6 +79,32 @@ def finite_tree(value):
     if isinstance(value, (tuple, list)):
         return all(finite_tree(v) for v in value)
     return not isinstance(value, float) or math.isfinite(value)
+
+
+@torch.no_grad()
+def gradients_finite(named):
+    """All native gradients, one CUDA verdict; no tensor-sized host transfer."""
+    gradients = [p.grad for _, p in named]
+    if not gradients or any(g is None for g in gradients):
+        return False
+    if gradients[0].device.type != "cuda":
+        return all(finite_tree(g) for g in gradients)
+    flags = []
+    for g in gradients:
+        if (
+            g.dtype in _EXPONENT
+            and g.numel() >= _MIN_ELEMENTS
+            and g.is_contiguous()
+            and not g.is_neg()
+        ):
+            mask = _EXPONENT[g.dtype][1]
+            # Keep the temporary integer mask at or below 32 MiB per block.
+            for exp in _exponent_blocks(g, block_size=(32 << 20) // g.element_size()):
+                flags.append(exp.amax().ne(mask))
+                del exp
+        else:
+            flags.append(torch.isfinite(g).all())
+    return bool(torch.stack(flags).all())
 
 
 class AuditedCPUWindow(CompleteCPUWindow):
