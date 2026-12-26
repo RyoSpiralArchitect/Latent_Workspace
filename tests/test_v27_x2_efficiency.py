@@ -193,3 +193,33 @@ def test_two_updates_identical_with_grouped_returns(tmp_path):
             assert extra.is_pinned() and torch.equal(extra, torch.arange(32))
         else:
             assert hook is None and not list(tmp_path.glob("HOST_RETURN_*.json"))
+
+
+@pytest.mark.parametrize("arm", ["I", "W"])
+def test_x2_grouped_checks_resume_and_science(monkeypatch, tmp_path, arm):
+    """Reuse the complete X2 fixture; force multiple releases in a tiny bank."""
+    import test_v27_x2_ft as original
+
+    ft = original.ft
+    update = ft.update
+    observed = []
+    floor = 24 * ex.GIB
+    group = 256 << 10
+
+    def instrumented(owner, ctx, guard, output, step, *, checking):
+        record = update(
+            owner, ctx, guard, output, step, checking=checking, host_floor=floor, group_bytes=group
+        )
+        if base.device() == "cuda":
+            assert list(output.glob(f"HOST_RETURN_{step}_during_conversion_*.json"))
+            replay = host.inspect(output, step, record["update"], floor, group_bytes=group)
+            assert replay["min_available"] >= floor
+        else:
+            assert not list(output.glob("HOST_RETURN_*.json"))
+        observed.append((step, checking))
+        return record
+
+    monkeypatch.setattr(ft, "update", instrumented)
+    plan = ex.read(ft.old.ROOT / original.audit.PLAN)
+    original.test_exact_meter_file_resume_and_fresh_start(plan, monkeypatch, tmp_path, arm)
+    assert observed == [(1, True), (2, True), (2, True), (1, False), (2, False)]
