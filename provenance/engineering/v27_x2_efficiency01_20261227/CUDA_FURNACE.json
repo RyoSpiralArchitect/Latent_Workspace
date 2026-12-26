@@ -1,0 +1,1553 @@
+{
+ "source": "37374a82b6efe57be9626308c594c80ae01e8abe",
+ "smoke": {
+  "cpu": "................................................................         [100%]\n64 passed in 15.32s\n{\"admission\": null, \"cuda_initialized\": false, \"device\": \"cpu\", \"exit_code\": 0, \"peak_reserved_bytes\": null, \"torch\": \"2.13.0+cu132\"}\n",
+  "cuda": "................................................................         [100%]\n64 passed in 12.90s\n{\"admission\": {\"before_free_mib\": 32110, \"context_free_bytes\": 33138868224}, \"cuda_initialized\": true, \"device\": \"cuda\", \"exit_code\": 0, \"peak_reserved_bytes\": 140509184, \"torch\": \"2.13.0+cu132\"}\n"
+ },
+ "first_controlled_pair": {
+  "admission": {
+   "before_free_mib": 32110,
+   "context_free_bytes": 33138868224
+  },
+  "cap_bytes": 4294967296,
+  "device": "NVIDIA GeForce RTX 5090",
+  "median": {
+   "classic": {
+    "pinned_allocated_plus_logical_fp32": 541065216,
+    "spill_seconds": 0.11920072749489918,
+    "take_convert_return_seconds": 0.1727278950274922,
+    "total_seconds": 0.29142055299598724
+   },
+   "grouped": {
+    "pinned_allocated_plus_logical_fp32": 385875968,
+    "spill_seconds": 0.1359434945625253,
+    "take_convert_return_seconds": 0.17525845003547147,
+    "total_seconds": 0.3110003675101325
+   }
+  },
+  "native_mib": [
+   32,
+   28,
+   8,
+   2,
+   28,
+   8,
+   2,
+   28,
+   32
+  ],
+  "peak_gpu_reserved": 352321536,
+  "samples": [
+   {
+    "events": [
+     {
+      "after": {
+       "available": 102749114368,
+       "gpu_live": 176160768,
+       "gpu_reserved": 352321536,
+       "pinned": {
+        "active_bytes.current": 188743744,
+        "allocated_bytes.current": 188743744,
+        "num_host_free": 9
+       },
+       "swap_free": 8404992
+      },
+      "before": {
+       "available": 102713683968,
+       "gpu_live": 176160768,
+       "gpu_reserved": 352321536,
+       "pinned": {
+        "active_bytes.current": 377487424,
+        "allocated_bytes.current": 377487424,
+        "num_host_free": 0
+       },
+       "swap_free": 8404992
+      },
+      "expansion_bytes": 352321536,
+      "host_floor_bytes": 25769803776,
+      "phase": "after_take",
+      "seconds": 0.010314268991351128
+     },
+     {
+      "after": {
+       "available": 102637502464,
+       "gpu_live": 176160768,
+       "gpu_reserved": 352321536,
+       "pinned": {
+        "active_bytes.current": 64,
+        "allocated_bytes.current": 64,
+        "num_host_free": 18
+       },
+       "swap_free": 8404992
+      },
+      "before": {
+       "available": 102568779776,
+       "gpu_live": 176160768,
+       "gpu_reserved": 352321536,
+       "pinned": {
+        "active_bytes.current": 188743744,
+        "allocated_bytes.current": 188743744,
+        "num_host_free": 9
+       },
+       "swap_free": 8404992
+      },
+      "expansion_bytes": 0,
+      "host_floor_bytes": 25769803776,
+      "phase": "after_conversion",
+      "seconds": 0.009806079091504216
+     }
+    ],
+    "grad_sha256": "bed012e850d6897937d544dc588fc86289fd3eba7fe1e18e58712d2a033341e4",
+    "mode": "classic",
+    "pinned_allocated_plus_logical_fp32": 541065216,
+    "spill_seconds": 0.12362063303589821,
+    "take_convert_return_seconds": 0.22201268700882792,
+    "total_seconds": 0.34563332004472613,
+    "transfer": {
+     "consumed_parameter_count": 9,
+     "consumer": "CPU master plus FP32 bridge",
+     "cumulative_current_gradient_bytes": 528482304,
+     "first_spill_count": 9,
+     "live_cpu_buffer_bytes": 352321536,
+     "live_cpu_buffer_count": 18,
+     "merge_count": 18,
+     "peak_cpu_accumulator_bytes": 176160768,
+     "peak_cpu_staging_bytes": 176160768,
+     "peak_cpu_total_bytes": 352321536,
+     "spill_count": 3
+    },
+    "unrelated_pinned": 64
+   },
+   {
+    "events": [
+     {
+      "after": {
+       "available": 102372655104,
+       "gpu_live": 176160768,
+       "gpu_reserved": 352321536,
+       "pinned": {
+        "active_bytes.current": 188743744,
+        "allocated_bytes.current": 188743744,
+        "num_host_free": 27
+       },
+       "swap_free": 8404992
+      },
+      "before": {
+       "available": 102337376256,
+       "gpu_live": 176160768,
+       "gpu_reserved": 352321536,
+       "pinned": {
+        "active_bytes.current": 377487424,
+        "allocated_bytes.current": 377487424,
+        "num_host_free": 18
+       },
+       "swap_free": 8404992
+      },
+      "expansion_bytes": 352321536,
+      "host_floor_bytes": 25769803776,
+      "phase": "after_take",
+      "seconds": 0.010247598984278738
+     },
+     {
+      "after": {
+       "available": 102333669376,
+       "gpu_live": 176160768,
+       "gpu_reserved": 352321536,
+       "pinned": {
+        "active_bytes.current": 155189312,
+        "allocated_bytes.current": 155189312,
+        "num_host_free": 28
+       },
+       "swap_free": 8404992
+      },
+      "before": {
+       "available": 102333100032,
+       "gpu_live": 176160768,
+       "gpu_reserved": 352321536,
+       "pinned": {
+        "active_bytes.current": 188743744,
+        "allocated_bytes.current": 188743744,
+        "num_host_free": 27
+       },
+       "swap_free": 8404992
+      },
+      "bf16_bytes": [
+       33554432
+      ],
+      "expansion_bytes": 285212672,
+      "group_index": 0,
+      "host_floor_bytes": 25769803776,
+      "phase": "during_conversion",
+      "seconds": 0.00187614094465971,
+      "target_bytes": 16777216
+     },
+     {
+      "after": {
+       "available": 102313750528,
+       "gpu_live": 176160768,
+       "gpu_reserved": 352321536,
+       "pinned": {
+        "active_bytes.current": 121634880,
+        "allocated_bytes.current": 121634880,
+        "num_host_free": 29
+       },
+       "swap_free": 8404992
+      },
+      "before": {
+       "available": 102313271296,
+       "gpu_live": 176160768,
+       "gpu_reserved": 352321536,
+       "pinned": {
+        "active_bytes.current": 155189312,
+        "allocated_bytes.current": 155189312,
+        "num_host_free": 28
+       },
+       "swap_free": 8404992
+      },
+      "bf16_bytes": [
+       29360128
+      ],
+      "expansion_bytes": 226492416,
+      "group_index": 1,
+      "host_floor_bytes": 25769803776,
+      "phase": "during_conversion",
+      "seconds": 0.0020456359488889575,
+      "target_bytes": 16777216
+     },
+     {
+      "after": {
+       "available": 102250586112,
+       "gpu_live": 176160768,
+       "gpu_reserved": 352321536,
+       "pinned": {
+        "active_bytes.current": 77594688,
+        "allocated_bytes.current": 77594688,
+        "num_host_free": 32
+       },
+       "swap_free": 8404992
+      },
+      "before": {
+       "available": 102250098688,
+       "gpu_live": 176160768,
+       "gpu_reserved": 352321536,
+       "pinned": {
+        "active_bytes.current": 121634880,
+        "allocated_bytes.current": 121634880,
+        "num_host_free": 29
+       },
+       "swap_free": 8404992
+      },
+      "bf16_bytes": [
+       8388608,
+       2097152,
+       29360128
+      ],
+      "expansion_bytes": 146800640,
+      "group_index": 2,
+      "host_floor_bytes": 25769803776,
+      "phase": "during_conversion",
+      "seconds": 0.002705081948079169,
+      "target_bytes": 16777216
+     },
+     {
+      "after": {
+       "available": 102190116864,
+       "gpu_live": 176160768,
+       "gpu_reserved": 352321536,
+       "pinned": {
+        "active_bytes.current": 33554496,
+        "allocated_bytes.current": 33554496,
+        "num_host_free": 35
+       },
+       "swap_free": 8404992
+      },
+      "before": {
+       "available": 102190116864,
+       "gpu_live": 176160768,
+       "gpu_reserved": 352321536,
+       "pinned": {
+        "active_bytes.current": 77594688,
+        "allocated_bytes.current": 77594688,
+        "num_host_free": 32
+       },
+       "swap_free": 8404992
+      },
+      "bf16_bytes": [
+       8388608,
+       2097152,
+       29360128
+      ],
+      "expansion_bytes": 67108864,
+      "group_index": 3,
+      "host_floor_bytes": 25769803776,
+      "phase": "during_conversion",
+      "seconds": 0.002491172985173762,
+      "target_bytes": 16777216
+     },
+     {
+      "after": {
+       "available": 102125101056,
+       "gpu_live": 176160768,
+       "gpu_reserved": 352321536,
+       "pinned": {
+        "active_bytes.current": 64,
+        "allocated_bytes.current": 64,
+        "num_host_free": 36
+       },
+       "swap_free": 8404992
+      },
+      "before": {
+       "available": 102125101056,
+       "gpu_live": 176160768,
+       "gpu_reserved": 352321536,
+       "pinned": {
+        "active_bytes.current": 33554496,
+        "allocated_bytes.current": 33554496,
+        "num_host_free": 35
+       },
+       "swap_free": 8404992
+      },
+      "bf16_bytes": [
+       33554432
+      ],
+      "expansion_bytes": 0,
+      "group_index": 4,
+      "host_floor_bytes": 25769803776,
+      "phase": "after_conversion",
+      "seconds": 0.0021001589484512806,
+      "target_bytes": 16777216
+     }
+    ],
+    "grad_sha256": "bed012e850d6897937d544dc588fc86289fd3eba7fe1e18e58712d2a033341e4",
+    "mode": "grouped",
+    "pinned_allocated_plus_logical_fp32": 385875968,
+    "spill_seconds": 0.1154411539901048,
+    "take_convert_return_seconds": 0.1821267589693889,
+    "total_seconds": 0.2975679129594937,
+    "transfer": {
+     "consumed_parameter_count": 9,
+     "consumer": "CPU master plus FP32 bridge",
+     "cumulative_current_gradient_bytes": 528482304,
+     "first_spill_count": 9,
+     "live_cpu_buffer_bytes": 352321536,
+     "live_cpu_buffer_count": 18,
+     "merge_count": 18,
+     "peak_cpu_accumulator_bytes": 176160768,
+     "peak_cpu_staging_bytes": 176160768,
+     "peak_cpu_total_bytes": 352321536,
+     "spill_count": 3
+    },
+    "unrelated_pinned": 64
+   },
+   {
+    "events": [
+     {
+      "after": {
+       "available": 102063947776,
+       "gpu_live": 176160768,
+       "gpu_reserved": 352321536,
+       "pinned": {
+        "active_bytes.current": 188743744,
+        "allocated_bytes.current": 188743744,
+        "num_host_free": 45
+       },
+       "swap_free": 8404992
+      },
+      "before": {
+       "available": 101986975744,
+       "gpu_live": 176160768,
+       "gpu_reserved": 352321536,
+       "pinned": {
+        "active_bytes.current": 377487424,
+        "allocated_bytes.current": 377487424,
+        "num_host_free": 36
+       },
+       "swap_free": 8404992
+      },
+      "expansion_bytes": 352321536,
+      "host_floor_bytes": 25769803776,
+      "phase": "after_take",
+      "seconds": 0.009866859996691346
+     },
+     {
+      "after": {
+       "available": 102031769600,
+       "gpu_live": 176160768,
+       "gpu_reserved": 352321536,
+       "pinned": {
+        "active_bytes.current": 155189312,
+        "allocated_bytes.current": 155189312,
+        "num_host_free": 46
+       },
+       "swap_free": 8404992
+      },
+      "before": {
+       "available": 102031212544,
+       "gpu_live": 176160768,
+       "gpu_reserved": 352321536,
+       "pinned": {
+        "active_bytes.current": 188743744,
+        "allocated_bytes.current": 188743744,
+        "num_host_free": 45
+       },
+       "swap_free": 8404992
+      },
+      "bf16_bytes": [
+       33554432
+      ],
+      "expansion_bytes": 285212672,
+      "group_index": 0,
+      "host_floor_bytes": 25769803776,
+      "phase": "during_conversion",
+      "seconds": 0.002245769021101296,
+      "target_bytes": 16777216
+     },
+     {
+      "after": {
+       "available": 102007812096,
+       "gpu_live": 176160768,
+       "gpu_reserved": 352321536,
+       "pinned": {
+        "active_bytes.current": 121634880,
+        "allocated_bytes.current": 121634880,
+        "num_host_free": 47
+       },
+       "swap_free": 8404992
+      },
+      "before": {
+       "available": 102006763520,
+       "gpu_live": 176160768,
+       "gpu_reserved": 352321536,
+       "pinned": {
+        "active_bytes.current": 155189312,
+        "allocated_bytes.current": 155189312,
+        "num_host_free": 46
+       },
+       "swap_free": 8404992
+      },
+      "bf16_bytes": [
+       29360128
+      ],
+      "expansion_bytes": 226492416,
+      "group_index": 1,
+      "host_floor_bytes": 25769803776,
+      "phase": "during_conversion",
+      "seconds": 0.0019471519626677036,
+      "target_bytes": 16777216
+     },
+     {
+      "after": {
+       "available": 101999869952,
+       "gpu_live": 176160768,
+       "gpu_reserved": 352321536,
+       "pinned": {
+        "active_bytes.current": 77594688,
+        "allocated_bytes.current": 77594688,
+        "num_host_free": 50
+       },
+       "swap_free": 8404992
+      },
+      "before": {
+       "available": 101982978048,
+       "gpu_live": 176160768,
+       "gpu_reserved": 352321536,
+       "pinned": {
+        "active_bytes.current": 121634880,
+        "allocated_bytes.current": 121634880,
+        "num_host_free": 47
+       },
+       "swap_free": 8404992
+      },
+      "bf16_bytes": [
+       8388608,
+       2097152,
+       29360128
+      ],
+      "expansion_bytes": 146800640,
+      "group_index": 2,
+      "host_floor_bytes": 25769803776,
+      "phase": "during_conversion",
+      "seconds": 0.002575355931185186,
+      "target_bytes": 16777216
+     },
+     {
+      "after": {
+       "available": 102017232896,
+       "gpu_live": 176160768,
+       "gpu_reserved": 352321536,
+       "pinned": {
+        "active_bytes.current": 33554496,
+        "allocated_bytes.current": 33554496,
+        "num_host_free": 53
+       },
+       "swap_free": 8404992
+      },
+      "before": {
+       "available": 101999869952,
+       "gpu_live": 176160768,
+       "gpu_reserved": 352321536,
+       "pinned": {
+        "active_bytes.current": 77594688,
+        "allocated_bytes.current": 77594688,
+        "num_host_free": 50
+       },
+       "swap_free": 8404992
+      },
+      "bf16_bytes": [
+       8388608,
+       2097152,
+       29360128
+      ],
+      "expansion_bytes": 67108864,
+      "group_index": 3,
+      "host_floor_bytes": 25769803776,
+      "phase": "during_conversion",
+      "seconds": 0.0026836240431293845,
+      "target_bytes": 16777216
+     },
+     {
+      "after": {
+       "available": 102009069568,
+       "gpu_live": 176160768,
+       "gpu_reserved": 352321536,
+       "pinned": {
+        "active_bytes.current": 64,
+        "allocated_bytes.current": 64,
+        "num_host_free": 54
+       },
+       "swap_free": 8404992
+      },
+      "before": {
+       "available": 102008594432,
+       "gpu_live": 176160768,
+       "gpu_reserved": 352321536,
+       "pinned": {
+        "active_bytes.current": 33554496,
+        "allocated_bytes.current": 33554496,
+        "num_host_free": 53
+       },
+       "swap_free": 8404992
+      },
+      "bf16_bytes": [
+       33554432
+      ],
+      "expansion_bytes": 0,
+      "group_index": 4,
+      "host_floor_bytes": 25769803776,
+      "phase": "after_conversion",
+      "seconds": 0.002271158038638532,
+      "target_bytes": 16777216
+     }
+    ],
+    "grad_sha256": "bed012e850d6897937d544dc588fc86289fd3eba7fe1e18e58712d2a033341e4",
+    "mode": "grouped",
+    "pinned_allocated_plus_logical_fp32": 385875968,
+    "spill_seconds": 0.13534648704808205,
+    "take_convert_return_seconds": 0.1760564639698714,
+    "total_seconds": 0.31140295101795346,
+    "transfer": {
+     "consumed_parameter_count": 9,
+     "consumer": "CPU master plus FP32 bridge",
+     "cumulative_current_gradient_bytes": 528482304,
+     "first_spill_count": 9,
+     "live_cpu_buffer_bytes": 352321536,
+     "live_cpu_buffer_count": 18,
+     "merge_count": 18,
+     "peak_cpu_accumulator_bytes": 176160768,
+     "peak_cpu_staging_bytes": 176160768,
+     "peak_cpu_total_bytes": 352321536,
+     "spill_count": 3
+    },
+    "unrelated_pinned": 64
+   },
+   {
+    "events": [
+     {
+      "after": {
+       "available": 102058008576,
+       "gpu_live": 176160768,
+       "gpu_reserved": 352321536,
+       "pinned": {
+        "active_bytes.current": 188743744,
+        "allocated_bytes.current": 188743744,
+        "num_host_free": 63
+       },
+       "swap_free": 8404992
+      },
+      "before": {
+       "available": 102021640192,
+       "gpu_live": 176160768,
+       "gpu_reserved": 352321536,
+       "pinned": {
+        "active_bytes.current": 377487424,
+        "allocated_bytes.current": 377487424,
+        "num_host_free": 54
+       },
+       "swap_free": 8404992
+      },
+      "expansion_bytes": 352321536,
+      "host_floor_bytes": 25769803776,
+      "phase": "after_take",
+      "seconds": 0.009441767004318535
+     },
+     {
+      "after": {
+       "available": 101953028096,
+       "gpu_live": 176160768,
+       "gpu_reserved": 352321536,
+       "pinned": {
+        "active_bytes.current": 64,
+        "allocated_bytes.current": 64,
+        "num_host_free": 72
+       },
+       "swap_free": 8404992
+      },
+      "before": {
+       "available": 101885239296,
+       "gpu_live": 176160768,
+       "gpu_reserved": 352321536,
+       "pinned": {
+        "active_bytes.current": 188743744,
+        "allocated_bytes.current": 188743744,
+        "num_host_free": 63
+       },
+       "swap_free": 8404992
+      },
+      "expansion_bytes": 0,
+      "host_floor_bytes": 25769803776,
+      "phase": "after_conversion",
+      "seconds": 0.009747780044563115
+     }
+    ],
+    "grad_sha256": "bed012e850d6897937d544dc588fc86289fd3eba7fe1e18e58712d2a033341e4",
+    "mode": "classic",
+    "pinned_allocated_plus_logical_fp32": 541065216,
+    "spill_seconds": 0.1278663909761235,
+    "take_convert_return_seconds": 0.17359687597490847,
+    "total_seconds": 0.301463266951032,
+    "transfer": {
+     "consumed_parameter_count": 9,
+     "consumer": "CPU master plus FP32 bridge",
+     "cumulative_current_gradient_bytes": 528482304,
+     "first_spill_count": 9,
+     "live_cpu_buffer_bytes": 352321536,
+     "live_cpu_buffer_count": 18,
+     "merge_count": 18,
+     "peak_cpu_accumulator_bytes": 176160768,
+     "peak_cpu_staging_bytes": 176160768,
+     "peak_cpu_total_bytes": 352321536,
+     "spill_count": 3
+    },
+    "unrelated_pinned": 64
+   },
+   {
+    "events": [
+     {
+      "after": {
+       "available": 101901377536,
+       "gpu_live": 176160768,
+       "gpu_reserved": 352321536,
+       "pinned": {
+        "active_bytes.current": 188743744,
+        "allocated_bytes.current": 188743744,
+        "num_host_free": 81
+       },
+       "swap_free": 8404992
+      },
+      "before": {
+       "available": 101865598976,
+       "gpu_live": 176160768,
+       "gpu_reserved": 352321536,
+       "pinned": {
+        "active_bytes.current": 377487424,
+        "allocated_bytes.current": 377487424,
+        "num_host_free": 72
+       },
+       "swap_free": 8404992
+      },
+      "expansion_bytes": 352321536,
+      "host_floor_bytes": 25769803776,
+      "phase": "after_take",
+      "seconds": 0.00965829601045698
+     },
+     {
+      "after": {
+       "available": 101676691456,
+       "gpu_live": 176160768,
+       "gpu_reserved": 352321536,
+       "pinned": {
+        "active_bytes.current": 64,
+        "allocated_bytes.current": 64,
+        "num_host_free": 90
+       },
+       "swap_free": 8404992
+      },
+      "before": {
+       "available": 101648932864,
+       "gpu_live": 176160768,
+       "gpu_reserved": 352321536,
+       "pinned": {
+        "active_bytes.current": 188743744,
+        "allocated_bytes.current": 188743744,
+        "num_host_free": 81
+       },
+       "swap_free": 8404992
+      },
+      "expansion_bytes": 0,
+      "host_floor_bytes": 25769803776,
+      "phase": "after_conversion",
+      "seconds": 0.009574117022566497
+     }
+    ],
+    "grad_sha256": "bed012e850d6897937d544dc588fc86289fd3eba7fe1e18e58712d2a033341e4",
+    "mode": "classic",
+    "pinned_allocated_plus_logical_fp32": 541065216,
+    "spill_seconds": 0.11965670494828373,
+    "take_convert_return_seconds": 0.1723149720346555,
+    "total_seconds": 0.29197167698293924,
+    "transfer": {
+     "consumed_parameter_count": 9,
+     "consumer": "CPU master plus FP32 bridge",
+     "cumulative_current_gradient_bytes": 528482304,
+     "first_spill_count": 9,
+     "live_cpu_buffer_bytes": 352321536,
+     "live_cpu_buffer_count": 18,
+     "merge_count": 18,
+     "peak_cpu_accumulator_bytes": 176160768,
+     "peak_cpu_staging_bytes": 176160768,
+     "peak_cpu_total_bytes": 352321536,
+     "spill_count": 3
+    },
+    "unrelated_pinned": 64
+   },
+   {
+    "events": [
+     {
+      "after": {
+       "available": 101723230208,
+       "gpu_live": 176160768,
+       "gpu_reserved": 352321536,
+       "pinned": {
+        "active_bytes.current": 188743744,
+        "allocated_bytes.current": 188743744,
+        "num_host_free": 99
+       },
+       "swap_free": 8404992
+      },
+      "before": {
+       "available": 101695512576,
+       "gpu_live": 176160768,
+       "gpu_reserved": 352321536,
+       "pinned": {
+        "active_bytes.current": 377487424,
+        "allocated_bytes.current": 377487424,
+        "num_host_free": 90
+       },
+       "swap_free": 8404992
+      },
+      "expansion_bytes": 352321536,
+      "host_floor_bytes": 25769803776,
+      "phase": "after_take",
+      "seconds": 0.009450378944166005
+     },
+     {
+      "after": {
+       "available": 101691019264,
+       "gpu_live": 176160768,
+       "gpu_reserved": 352321536,
+       "pinned": {
+        "active_bytes.current": 155189312,
+        "allocated_bytes.current": 155189312,
+        "num_host_free": 100
+       },
+       "swap_free": 8404992
+      },
+      "before": {
+       "available": 101690494976,
+       "gpu_live": 176160768,
+       "gpu_reserved": 352321536,
+       "pinned": {
+        "active_bytes.current": 188743744,
+        "allocated_bytes.current": 188743744,
+        "num_host_free": 99
+       },
+       "swap_free": 8404992
+      },
+      "bf16_bytes": [
+       33554432
+      ],
+      "expansion_bytes": 285212672,
+      "group_index": 0,
+      "host_floor_bytes": 25769803776,
+      "phase": "during_conversion",
+      "seconds": 0.0019887409871444106,
+      "target_bytes": 16777216
+     },
+     {
+      "after": {
+       "available": 101658292224,
+       "gpu_live": 176160768,
+       "gpu_reserved": 352321536,
+       "pinned": {
+        "active_bytes.current": 121634880,
+        "allocated_bytes.current": 121634880,
+        "num_host_free": 101
+       },
+       "swap_free": 8404992
+      },
+      "before": {
+       "available": 101657767936,
+       "gpu_live": 176160768,
+       "gpu_reserved": 352321536,
+       "pinned": {
+        "active_bytes.current": 155189312,
+        "allocated_bytes.current": 155189312,
+        "num_host_free": 100
+       },
+       "swap_free": 8404992
+      },
+      "bf16_bytes": [
+       29360128
+      ],
+      "expansion_bytes": 226492416,
+      "group_index": 1,
+      "host_floor_bytes": 25769803776,
+      "phase": "during_conversion",
+      "seconds": 0.0020721949404105544,
+      "target_bytes": 16777216
+     },
+     {
+      "after": {
+       "available": 101609701376,
+       "gpu_live": 176160768,
+       "gpu_reserved": 352321536,
+       "pinned": {
+        "active_bytes.current": 77594688,
+        "allocated_bytes.current": 77594688,
+        "num_host_free": 104
+       },
+       "swap_free": 8404992
+      },
+      "before": {
+       "available": 101609189376,
+       "gpu_live": 176160768,
+       "gpu_reserved": 352321536,
+       "pinned": {
+        "active_bytes.current": 121634880,
+        "allocated_bytes.current": 121634880,
+        "num_host_free": 101
+       },
+       "swap_free": 8404992
+      },
+      "bf16_bytes": [
+       8388608,
+       2097152,
+       29360128
+      ],
+      "expansion_bytes": 146800640,
+      "group_index": 2,
+      "host_floor_bytes": 25769803776,
+      "phase": "during_conversion",
+      "seconds": 0.0026589110493659973,
+      "target_bytes": 16777216
+     },
+     {
+      "after": {
+       "available": 101557420032,
+       "gpu_live": 176160768,
+       "gpu_reserved": 352321536,
+       "pinned": {
+        "active_bytes.current": 33554496,
+        "allocated_bytes.current": 33554496,
+        "num_host_free": 107
+       },
+       "swap_free": 8404992
+      },
+      "before": {
+       "available": 101556961280,
+       "gpu_live": 176160768,
+       "gpu_reserved": 352321536,
+       "pinned": {
+        "active_bytes.current": 77594688,
+        "allocated_bytes.current": 77594688,
+        "num_host_free": 104
+       },
+       "swap_free": 8404992
+      },
+      "bf16_bytes": [
+       8388608,
+       2097152,
+       29360128
+      ],
+      "expansion_bytes": 67108864,
+      "group_index": 3,
+      "host_floor_bytes": 25769803776,
+      "phase": "during_conversion",
+      "seconds": 0.0027587530203163624,
+      "target_bytes": 16777216
+     },
+     {
+      "after": {
+       "available": 101492502528,
+       "gpu_live": 176160768,
+       "gpu_reserved": 352321536,
+       "pinned": {
+        "active_bytes.current": 64,
+        "allocated_bytes.current": 64,
+        "num_host_free": 108
+       },
+       "swap_free": 8404992
+      },
+      "before": {
+       "available": 101491949568,
+       "gpu_live": 176160768,
+       "gpu_reserved": 352321536,
+       "pinned": {
+        "active_bytes.current": 33554496,
+        "allocated_bytes.current": 33554496,
+        "num_host_free": 107
+       },
+       "swap_free": 8404992
+      },
+      "bf16_bytes": [
+       33554432
+      ],
+      "expansion_bytes": 0,
+      "group_index": 4,
+      "host_floor_bytes": 25769803776,
+      "phase": "after_conversion",
+      "seconds": 0.002019836916588247,
+      "target_bytes": 16777216
+     }
+    ],
+    "grad_sha256": "bed012e850d6897937d544dc588fc86289fd3eba7fe1e18e58712d2a033341e4",
+    "mode": "grouped",
+    "pinned_allocated_plus_logical_fp32": 385875968,
+    "spill_seconds": 0.13654050207696855,
+    "take_convert_return_seconds": 0.17405728192534298,
+    "total_seconds": 0.3105977840023115,
+    "transfer": {
+     "consumed_parameter_count": 9,
+     "consumer": "CPU master plus FP32 bridge",
+     "cumulative_current_gradient_bytes": 528482304,
+     "first_spill_count": 9,
+     "live_cpu_buffer_bytes": 352321536,
+     "live_cpu_buffer_count": 18,
+     "merge_count": 18,
+     "peak_cpu_accumulator_bytes": 176160768,
+     "peak_cpu_staging_bytes": 176160768,
+     "peak_cpu_total_bytes": 352321536,
+     "spill_count": 3
+    },
+    "unrelated_pinned": 64
+   },
+   {
+    "events": [
+     {
+      "after": {
+       "available": 101586657280,
+       "gpu_live": 176160768,
+       "gpu_reserved": 352321536,
+       "pinned": {
+        "active_bytes.current": 188743744,
+        "allocated_bytes.current": 188743744,
+        "num_host_free": 117
+       },
+       "swap_free": 8404992
+      },
+      "before": {
+       "available": 101559451648,
+       "gpu_live": 176160768,
+       "gpu_reserved": 352321536,
+       "pinned": {
+        "active_bytes.current": 377487424,
+        "allocated_bytes.current": 377487424,
+        "num_host_free": 108
+       },
+       "swap_free": 8404992
+      },
+      "expansion_bytes": 352321536,
+      "host_floor_bytes": 25769803776,
+      "phase": "after_take",
+      "seconds": 0.010166692081838846
+     },
+     {
+      "after": {
+       "available": 101555879936,
+       "gpu_live": 176160768,
+       "gpu_reserved": 352321536,
+       "pinned": {
+        "active_bytes.current": 155189312,
+        "allocated_bytes.current": 155189312,
+        "num_host_free": 118
+       },
+       "swap_free": 8404992
+      },
+      "before": {
+       "available": 101554831360,
+       "gpu_live": 176160768,
+       "gpu_reserved": 352321536,
+       "pinned": {
+        "active_bytes.current": 188743744,
+        "allocated_bytes.current": 188743744,
+        "num_host_free": 117
+       },
+       "swap_free": 8404992
+      },
+      "bf16_bytes": [
+       33554432
+      ],
+      "expansion_bytes": 285212672,
+      "group_index": 0,
+      "host_floor_bytes": 25769803776,
+      "phase": "during_conversion",
+      "seconds": 0.0023777669994160533,
+      "target_bytes": 16777216
+     },
+     {
+      "after": {
+       "available": 101523148800,
+       "gpu_live": 176160768,
+       "gpu_reserved": 352321536,
+       "pinned": {
+        "active_bytes.current": 121634880,
+        "allocated_bytes.current": 121634880,
+        "num_host_free": 119
+       },
+       "swap_free": 8404992
+      },
+      "before": {
+       "available": 101522690048,
+       "gpu_live": 176160768,
+       "gpu_reserved": 352321536,
+       "pinned": {
+        "active_bytes.current": 155189312,
+        "allocated_bytes.current": 155189312,
+        "num_host_free": 118
+       },
+       "swap_free": 8404992
+      },
+      "bf16_bytes": [
+       29360128
+      ],
+      "expansion_bytes": 226492416,
+      "group_index": 1,
+      "host_floor_bytes": 25769803776,
+      "phase": "during_conversion",
+      "seconds": 0.002102186088450253,
+      "target_bytes": 16777216
+     },
+     {
+      "after": {
+       "available": 101490925568,
+       "gpu_live": 176160768,
+       "gpu_reserved": 352321536,
+       "pinned": {
+        "active_bytes.current": 77594688,
+        "allocated_bytes.current": 77594688,
+        "num_host_free": 122
+       },
+       "swap_free": 8404992
+      },
+      "before": {
+       "available": 101490401280,
+       "gpu_live": 176160768,
+       "gpu_reserved": 352321536,
+       "pinned": {
+        "active_bytes.current": 121634880,
+        "allocated_bytes.current": 121634880,
+        "num_host_free": 119
+       },
+       "swap_free": 8404992
+      },
+      "bf16_bytes": [
+       8388608,
+       2097152,
+       29360128
+      ],
+      "expansion_bytes": 146800640,
+      "group_index": 2,
+      "host_floor_bytes": 25769803776,
+      "phase": "during_conversion",
+      "seconds": 0.0030469089979305863,
+      "target_bytes": 16777216
+     },
+     {
+      "after": {
+       "available": 101458784256,
+       "gpu_live": 176160768,
+       "gpu_reserved": 352321536,
+       "pinned": {
+        "active_bytes.current": 33554496,
+        "allocated_bytes.current": 33554496,
+        "num_host_free": 125
+       },
+       "swap_free": 8404992
+      },
+      "before": {
+       "available": 101457735680,
+       "gpu_live": 176160768,
+       "gpu_reserved": 352321536,
+       "pinned": {
+        "active_bytes.current": 77594688,
+        "allocated_bytes.current": 77594688,
+        "num_host_free": 122
+       },
+       "swap_free": 8404992
+      },
+      "bf16_bytes": [
+       8388608,
+       2097152,
+       29360128
+      ],
+      "expansion_bytes": 67108864,
+      "group_index": 3,
+      "host_floor_bytes": 25769803776,
+      "phase": "during_conversion",
+      "seconds": 0.0026116659864783287,
+      "target_bytes": 16777216
+     },
+     {
+      "after": {
+       "available": 101426573312,
+       "gpu_live": 176160768,
+       "gpu_reserved": 352321536,
+       "pinned": {
+        "active_bytes.current": 64,
+        "allocated_bytes.current": 64,
+        "num_host_free": 126
+       },
+       "swap_free": 8404992
+      },
+      "before": {
+       "available": 101426049024,
+       "gpu_live": 176160768,
+       "gpu_reserved": 352321536,
+       "pinned": {
+        "active_bytes.current": 33554496,
+        "allocated_bytes.current": 33554496,
+        "num_host_free": 125
+       },
+       "swap_free": 8404992
+      },
+      "bf16_bytes": [
+       33554432
+      ],
+      "expansion_bytes": 0,
+      "group_index": 4,
+      "host_floor_bytes": 25769803776,
+      "phase": "after_conversion",
+      "seconds": 0.002072951989248395,
+      "target_bytes": 16777216
+     }
+    ],
+    "grad_sha256": "bed012e850d6897937d544dc588fc86289fd3eba7fe1e18e58712d2a033341e4",
+    "mode": "grouped",
+    "pinned_allocated_plus_logical_fp32": 385875968,
+    "spill_seconds": 0.17247493099421263,
+    "take_convert_return_seconds": 0.18996275204699486,
+    "total_seconds": 0.3624376830412075,
+    "transfer": {
+     "consumed_parameter_count": 9,
+     "consumer": "CPU master plus FP32 bridge",
+     "cumulative_current_gradient_bytes": 528482304,
+     "first_spill_count": 9,
+     "live_cpu_buffer_bytes": 352321536,
+     "live_cpu_buffer_count": 18,
+     "merge_count": 18,
+     "peak_cpu_accumulator_bytes": 176160768,
+     "peak_cpu_staging_bytes": 176160768,
+     "peak_cpu_total_bytes": 352321536,
+     "spill_count": 3
+    },
+    "unrelated_pinned": 64
+   },
+   {
+    "events": [
+     {
+      "after": {
+       "available": 101368791040,
+       "gpu_live": 176160768,
+       "gpu_reserved": 352321536,
+       "pinned": {
+        "active_bytes.current": 188743744,
+        "allocated_bytes.current": 188743744,
+        "num_host_free": 135
+       },
+       "swap_free": 8404992
+      },
+      "before": {
+       "available": 101333409792,
+       "gpu_live": 176160768,
+       "gpu_reserved": 352321536,
+       "pinned": {
+        "active_bytes.current": 377487424,
+        "allocated_bytes.current": 377487424,
+        "num_host_free": 126
+       },
+       "swap_free": 8404992
+      },
+      "expansion_bytes": 352321536,
+      "host_floor_bytes": 25769803776,
+      "phase": "after_take",
+      "seconds": 0.009863801067695022
+     },
+     {
+      "after": {
+       "available": 101166665728,
+       "gpu_live": 176160768,
+       "gpu_reserved": 352321536,
+       "pinned": {
+        "active_bytes.current": 64,
+        "allocated_bytes.current": 64,
+        "num_host_free": 144
+       },
+       "swap_free": 8404992
+      },
+      "before": {
+       "available": 101130821632,
+       "gpu_live": 176160768,
+       "gpu_reserved": 352321536,
+       "pinned": {
+        "active_bytes.current": 188743744,
+        "allocated_bytes.current": 188743744,
+        "num_host_free": 135
+       },
+       "swap_free": 8404992
+      },
+      "expansion_bytes": 0,
+      "host_floor_bytes": 25769803776,
+      "phase": "after_conversion",
+      "seconds": 0.010196387069299817
+     }
+    ],
+    "grad_sha256": "bed012e850d6897937d544dc588fc86289fd3eba7fe1e18e58712d2a033341e4",
+    "mode": "classic",
+    "pinned_allocated_plus_logical_fp32": 541065216,
+    "spill_seconds": 0.11874475004151464,
+    "take_convert_return_seconds": 0.1721246789675206,
+    "total_seconds": 0.29086942900903523,
+    "transfer": {
+     "consumed_parameter_count": 9,
+     "consumer": "CPU master plus FP32 bridge",
+     "cumulative_current_gradient_bytes": 528482304,
+     "first_spill_count": 9,
+     "live_cpu_buffer_bytes": 352321536,
+     "live_cpu_buffer_count": 18,
+     "merge_count": 18,
+     "peak_cpu_accumulator_bytes": 176160768,
+     "peak_cpu_staging_bytes": 176160768,
+     "peak_cpu_total_bytes": 352321536,
+     "spill_count": 3
+    },
+    "unrelated_pinned": 64
+   },
+   {
+    "events": [
+     {
+      "after": {
+       "available": 101030539264,
+       "gpu_live": 176160768,
+       "gpu_reserved": 352321536,
+       "pinned": {
+        "active_bytes.current": 188743744,
+        "allocated_bytes.current": 188743744,
+        "num_host_free": 153
+       },
+       "swap_free": 8404992
+      },
+      "before": {
+       "available": 100995153920,
+       "gpu_live": 176160768,
+       "gpu_reserved": 352321536,
+       "pinned": {
+        "active_bytes.current": 377487424,
+        "allocated_bytes.current": 377487424,
+        "num_host_free": 144
+       },
+       "swap_free": 8404992
+      },
+      "expansion_bytes": 352321536,
+      "host_floor_bytes": 25769803776,
+      "phase": "after_take",
+      "seconds": 0.009875221992842853
+     },
+     {
+      "after": {
+       "available": 100952276992,
+       "gpu_live": 176160768,
+       "gpu_reserved": 352321536,
+       "pinned": {
+        "active_bytes.current": 64,
+        "allocated_bytes.current": 64,
+        "num_host_free": 162
+       },
+       "swap_free": 8404992
+      },
+      "before": {
+       "available": 100916420608,
+       "gpu_live": 176160768,
+       "gpu_reserved": 352321536,
+       "pinned": {
+        "active_bytes.current": 188743744,
+        "allocated_bytes.current": 188743744,
+        "num_host_free": 153
+       },
+       "swap_free": 8404992
+      },
+      "expansion_bytes": 0,
+      "host_floor_bytes": 25769803776,
+      "phase": "after_conversion",
+      "seconds": 0.00943945290055126
+     }
+    ],
+    "grad_sha256": "bed012e850d6897937d544dc588fc86289fd3eba7fe1e18e58712d2a033341e4",
+    "mode": "classic",
+    "pinned_allocated_plus_logical_fp32": 541065216,
+    "spill_seconds": 0.11735035106539726,
+    "take_convert_return_seconds": 0.17314081802032888,
+    "total_seconds": 0.29049116908572614,
+    "transfer": {
+     "consumed_parameter_count": 9,
+     "consumer": "CPU master plus FP32 bridge",
+     "cumulative_current_gradient_bytes": 528482304,
+     "first_spill_count": 9,
+     "live_cpu_buffer_bytes": 352321536,
+     "live_cpu_buffer_count": 18,
+     "merge_count": 18,
+     "peak_cpu_accumulator_bytes": 176160768,
+     "peak_cpu_staging_bytes": 176160768,
+     "peak_cpu_total_bytes": 352321536,
+     "spill_count": 3
+    },
+    "unrelated_pinned": 64
+   },
+   {
+    "events": [
+     {
+      "after": {
+       "available": 100807479296,
+       "gpu_live": 176160768,
+       "gpu_reserved": 352321536,
+       "pinned": {
+        "active_bytes.current": 188743744,
+        "allocated_bytes.current": 188743744,
+        "num_host_free": 171
+       },
+       "swap_free": 8404992
+      },
+      "before": {
+       "available": 100780486656,
+       "gpu_live": 176160768,
+       "gpu_reserved": 352321536,
+       "pinned": {
+        "active_bytes.current": 377487424,
+        "allocated_bytes.current": 377487424,
+        "num_host_free": 162
+       },
+       "swap_free": 8404992
+      },
+      "expansion_bytes": 352321536,
+      "host_floor_bytes": 25769803776,
+      "phase": "after_take",
+      "seconds": 0.009516468038782477
+     },
+     {
+      "after": {
+       "available": 100775497728,
+       "gpu_live": 176160768,
+       "gpu_reserved": 352321536,
+       "pinned": {
+        "active_bytes.current": 155189312,
+        "allocated_bytes.current": 155189312,
+        "num_host_free": 172
+       },
+       "swap_free": 8404992
+      },
+      "before": {
+       "available": 100774449152,
+       "gpu_live": 176160768,
+       "gpu_reserved": 352321536,
+       "pinned": {
+        "active_bytes.current": 188743744,
+        "allocated_bytes.current": 188743744,
+        "num_host_free": 171
+       },
+       "swap_free": 8404992
+      },
+      "bf16_bytes": [
+       33554432
+      ],
+      "expansion_bytes": 285212672,
+      "group_index": 0,
+      "host_floor_bytes": 25769803776,
+      "phase": "during_conversion",
+      "seconds": 0.0022464169887825847,
+      "target_bytes": 16777216
+     },
+     {
+      "after": {
+       "available": 100776022016,
+       "gpu_live": 176160768,
+       "gpu_reserved": 352321536,
+       "pinned": {
+        "active_bytes.current": 121634880,
+        "allocated_bytes.current": 121634880,
+        "num_host_free": 173
+       },
+       "swap_free": 8404992
+      },
+      "before": {
+       "available": 100775497728,
+       "gpu_live": 176160768,
+       "gpu_reserved": 352321536,
+       "pinned": {
+        "active_bytes.current": 155189312,
+        "allocated_bytes.current": 155189312,
+        "num_host_free": 172
+       },
+       "swap_free": 8404992
+      },
+      "bf16_bytes": [
+       29360128
+      ],
+      "expansion_bytes": 226492416,
+      "group_index": 1,
+      "host_floor_bytes": 25769803776,
+      "phase": "during_conversion",
+      "seconds": 0.002174446010030806,
+      "target_bytes": 16777216
+     },
+     {
+      "after": {
+       "available": 100767002624,
+       "gpu_live": 176160768,
+       "gpu_reserved": 352321536,
+       "pinned": {
+        "active_bytes.current": 77594688,
+        "allocated_bytes.current": 77594688,
+        "num_host_free": 176
+       },
+       "swap_free": 8404992
+      },
+      "before": {
+       "available": 100766474240,
+       "gpu_live": 176160768,
+       "gpu_reserved": 352321536,
+       "pinned": {
+        "active_bytes.current": 121634880,
+        "allocated_bytes.current": 121634880,
+        "num_host_free": 173
+       },
+       "swap_free": 8404992
+      },
+      "bf16_bytes": [
+       8388608,
+       2097152,
+       29360128
+      ],
+      "expansion_bytes": 146800640,
+      "group_index": 2,
+      "host_floor_bytes": 25769803776,
+      "phase": "during_conversion",
+      "seconds": 0.0025648869341239333,
+      "target_bytes": 16777216
+     },
+     {
+      "after": {
+       "available": 100743401472,
+       "gpu_live": 176160768,
+       "gpu_reserved": 352321536,
+       "pinned": {
+        "active_bytes.current": 33554496,
+        "allocated_bytes.current": 33554496,
+        "num_host_free": 179
+       },
+       "swap_free": 8404992
+      },
+      "before": {
+       "available": 100742905856,
+       "gpu_live": 176160768,
+       "gpu_reserved": 352321536,
+       "pinned": {
+        "active_bytes.current": 77594688,
+        "allocated_bytes.current": 77594688,
+        "num_host_free": 176
+       },
+       "swap_free": 8404992
+      },
+      "bf16_bytes": [
+       8388608,
+       2097152,
+       29360128
+      ],
+      "expansion_bytes": 67108864,
+      "group_index": 3,
+      "host_floor_bytes": 25769803776,
+      "phase": "during_conversion",
+      "seconds": 0.003236128017306328,
+      "target_bytes": 16777216
+     },
+     {
+      "after": {
+       "available": 100743925760,
+       "gpu_live": 176160768,
+       "gpu_reserved": 352321536,
+       "pinned": {
+        "active_bytes.current": 64,
+        "allocated_bytes.current": 64,
+        "num_host_free": 180
+       },
+       "swap_free": 8404992
+      },
+      "before": {
+       "available": 100743401472,
+       "gpu_live": 176160768,
+       "gpu_reserved": 352321536,
+       "pinned": {
+        "active_bytes.current": 33554496,
+        "allocated_bytes.current": 33554496,
+        "num_host_free": 179
+       },
+       "swap_free": 8404992
+      },
+      "bf16_bytes": [
+       33554432
+      ],
+      "expansion_bytes": 0,
+      "group_index": 4,
+      "host_floor_bytes": 25769803776,
+      "phase": "after_conversion",
+      "seconds": 0.0018895319662988186,
+      "target_bytes": 16777216
+     }
+    ],
+    "grad_sha256": "bed012e850d6897937d544dc588fc86289fd3eba7fe1e18e58712d2a033341e4",
+    "mode": "grouped",
+    "pinned_allocated_plus_logical_fp32": 385875968,
+    "spill_seconds": 0.13533369591459632,
+    "take_convert_return_seconds": 0.17446043610107154,
+    "total_seconds": 0.30979413201566786,
+    "transfer": {
+     "consumed_parameter_count": 9,
+     "consumer": "CPU master plus FP32 bridge",
+     "cumulative_current_gradient_bytes": 528482304,
+     "first_spill_count": 9,
+     "live_cpu_buffer_bytes": 352321536,
+     "live_cpu_buffer_count": 18,
+     "merge_count": 18,
+     "peak_cpu_accumulator_bytes": 176160768,
+     "peak_cpu_staging_bytes": 176160768,
+     "peak_cpu_total_bytes": 352321536,
+     "spill_count": 3
+    },
+    "unrelated_pinned": 64
+   }
+  ],
+  "scope": "Synthetic CUDA transport, no model update; excludes masters, process RSS and optimizer scratch",
+  "sentinel_unchanged": true,
+  "target_bytes": 16777216,
+  "torch": "2.13.0+cu132",
+  "warmups": 2
+ }
+}

@@ -10,6 +10,7 @@ import torch
 
 from latent_workspace import native_audit as audit
 from latent_workspace import optimizer_state as old
+from latent_workspace.offload import CompleteCPUWindow
 
 
 @pytest.mark.parametrize("dtype", [torch.bfloat16, torch.float16, torch.float32, torch.float64])
@@ -41,6 +42,7 @@ def test_no_python_tensor_sized_bytes(monkeypatch):
 @pytest.mark.parametrize("dtype", [torch.float32, torch.bfloat16])
 def test_bounded_finite_full_coverage(monkeypatch, dtype):
     monkeypatch.setattr(audit, "_BLOCK", 64)
+    monkeypatch.setattr(audit, "_MIN_ELEMENTS", 1)
     tensor = torch.ones(257, dtype=dtype)
     for position in (0, 63, 64, 255, 256):
         tensor.fill_(1)
@@ -51,6 +53,36 @@ def test_bounded_finite_full_coverage(monkeypatch, dtype):
                 nested = {"a": [(item, None)]}
                 assert audit.finite_tree(nested) == old.finite_tree(nested)
     assert not audit.finite_tree([{"a": float("nan")}])
+
+
+@pytest.mark.parametrize("dtype", [torch.float32, torch.bfloat16])
+def test_every_bf16_encoding_and_all_fp32_sign_exponent_pairs(dtype):
+    high = torch.arange(-32768, 32768, dtype=torch.int32)
+    if dtype == torch.bfloat16:
+        data = high.short().view(dtype)
+    else:
+        # Include no low bits, a single bit (signalling NaN included), and all bits.
+        data = torch.cat([(high << 16) | low for low in (0, 1, 65535)]).view(dtype)
+    before = old.tree_hash(data)
+    mask = audit._EXPONENT[dtype][1]
+    actual = torch.cat(list(audit._exponent_blocks(data))) != mask
+    assert torch.equal(actual, torch.isfinite(data))
+    assert not audit.finite_tree(data)
+    assert audit.finite_tree(data[actual].repeat(2))
+    assert old.tree_hash(data) == before
+
+
+@pytest.mark.parametrize("window_cls", [CompleteCPUWindow, audit.AuditedCPUWindow])
+@pytest.mark.parametrize("dtype", [torch.float32, torch.bfloat16])
+def test_nonfinite_final_element_is_rejected_before_release(window_cls, dtype):
+    param = torch.nn.Parameter(torch.zeros((1 << 20) + 1, dtype=dtype))
+    window = window_cls([("x", param)], merge_device="cpu")
+    param.grad = torch.zeros_like(param)
+    param.grad[-1] = float("nan")
+    window.spill()
+    with pytest.raises(ValueError, match="Nonfinite accumulation"):
+        window.take(1)
+    assert window._active and set(window._buffers) == {id(param)}
 
 
 def test_two_lanes_join_and_retain_order(monkeypatch):

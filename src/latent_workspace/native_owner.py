@@ -36,9 +36,8 @@ from . import binding_objective as bo
 from .distillation_objective import SCHEMA as DISTILLATION_SCHEMA
 from .distillation_objective import validate_objective as validate_distillation_objective
 from .distillation_targets import DistillationTargets
-from .native_audit import finite_tree, master_hashes, tree_hash
+from .native_audit import AuditedCPUWindow, finite_tree, master_hashes, tree_hash
 from .native_memory import NativeMemoryCausalLM
-from .offload import CompleteCPUWindow
 from .optimizer_state import (
     checkpoint_policy,
     require,
@@ -502,7 +501,7 @@ class NativeFullUpdateOwner:
         elif self._has_preservation:
             self._preservation_plan = tuple(self.preservation.window(rows))
         self.plan, self.cursor = tuple((k, n) for k, n in rows), 0
-        self.window = CompleteCPUWindow(self.named, merge_device="cpu")
+        self.window = AuditedCPUWindow(self.named, merge_device="cpu")
 
     def _poison(self):
         if self.window is not None:

@@ -9,6 +9,7 @@ import statistics
 import subprocess
 import sys
 import time
+from itertools import permutations
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -17,6 +18,7 @@ sys.path[:0] = [str(ROOT / "src"), str(ROOT / "scripts")]
 import torch  # noqa: E402
 import v27_x2_host as host  # noqa: E402
 
+from latent_workspace.native_audit import AuditedCPUWindow  # noqa: E402
 from latent_workspace.native_owner import convert_gradients  # noqa: E402
 from latent_workspace.offload import CompleteCPUWindow  # noqa: E402
 from latent_workspace.optimizer_state import require, tree_hash  # noqa: E402
@@ -59,7 +61,8 @@ def sample(named, masters, mode):
     torch.accelerator.memory.empty_host_cache()
     baseline = torch.cuda.memory.host_memory_stats()["allocated_bytes.current"]
     started = time.monotonic()
-    window = CompleteCPUWindow(named, require_cuda=True, merge_device="cpu")
+    kind = AuditedCPUWindow if mode == "bounded" else CompleteCPUWindow
+    window = kind(named, require_cuda=True, merge_device="cpu")
     for row in range(3):
         for j, (_, param) in enumerate(named):
             param.grad = torch.full_like(param, ((-1) ** row) * (j + 1) / (row + 1))
@@ -67,9 +70,10 @@ def sample(named, masters, mode):
     torch.cuda.synchronize()
     consumed = time.monotonic()
     bank, transfer = window.take(3)
+    taken = time.monotonic()
     events = []
     pool = host.CudaPool(torch.device("cuda:0"))
-    if mode == "grouped":
+    if mode in ("grouped", "bounded"):
         callback = host.GroupedReturn(pool, FLOOR, events.append, group_bytes=TARGET)
     else:
         callback = host.ReturnIdle(pool, FLOOR, events.append, bf16=True)
@@ -98,6 +102,8 @@ def sample(named, masters, mode):
         unrelated_pinned=baseline,
         pinned_allocated_plus_logical_fp32=max(band),
         spill_seconds=consumed - started,
+        take_seconds=taken - consumed,
+        convert_return_seconds=finished - taken,
         take_convert_return_seconds=finished - consumed,
         total_seconds=finished - started,
         events=events,
@@ -117,10 +123,8 @@ def main():
         name: torch.nn.Parameter(torch.zeros_like(p, device="cpu", dtype=torch.float32))
         for name, p in native
     }
-    modes = ("classic", "grouped")
-    samples = [
-        sample(native, masters, m) for i in range(5) for m in (modes if i % 2 == 0 else modes[::-1])
-    ]
+    modes = ("classic", "grouped", "bounded")
+    samples = [sample(native, masters, m) for order in (modes, *permutations(modes)) for m in order]
     require(torch.equal(sentinel, torch.arange(8)), "Unrelated allocation changed")
     require(
         len({s["grad_sha256"] for s in samples}) == 1
@@ -143,14 +147,16 @@ def main():
                 peak_gpu_reserved=torch.cuda.max_memory_reserved(),
                 target_bytes=TARGET,
                 samples=samples,
-                warmups=2,
+                warmups=len(modes),
                 sentinel_unchanged=True,
                 median={
                     m: {
-                        k: statistics.median(s[k] for s in samples[2:] if s["mode"] == m)
+                        k: statistics.median(s[k] for s in samples[len(modes) :] if s["mode"] == m)
                         for k in (
                             "pinned_allocated_plus_logical_fp32",
                             "spill_seconds",
+                            "take_seconds",
+                            "convert_return_seconds",
                             "take_convert_return_seconds",
                             "total_seconds",
                         )

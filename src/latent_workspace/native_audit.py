@@ -13,10 +13,13 @@ from concurrent.futures import ThreadPoolExecutor
 
 import torch
 
-from .optimizer_state import rng_state
+from .offload import CompleteCPUWindow
+from .optimizer_state import require, rng_state
 
 _BLOCK = 1 << 20
 _PARALLEL_BYTES = 64 << 20
+_EXPONENT = {torch.float32: (torch.int32, 0x7F800000), torch.bfloat16: (torch.int16, 0x7F80)}
+_MIN_ELEMENTS = 65536
 
 
 def tree_hash(value):
@@ -48,20 +51,66 @@ def tree_hash(value):
     return digest.hexdigest()
 
 
+def _exponent_blocks(value):
+    # Integer views retain signalling NaNs. Removing sign and mantissa gives
+    # exactly one maximal exponent code, shared by infinities and all NaNs.
+    integer, mask = _EXPONENT[value.dtype]
+    bits = value.detach().view(-1).view(integer)
+    for block in bits.split(_BLOCK):
+        yield block.bitwise_and(mask)
+
+
 def finite_tree(value):
     if isinstance(value, torch.Tensor):
         # Keep a single reduction on accelerators and never allocate an
         # entire contiguous copy just to split a non-contiguous tensor.
-        if value.device.type == "cpu" and value.is_contiguous() and value.numel() > _BLOCK:
-            return all(
-                bool(torch.isfinite(chunk).all()) for chunk in value.detach().view(-1).split(_BLOCK)
-            )
+        if (
+            value.device.type == "cpu"
+            and value.is_contiguous()
+            and not value.is_neg()
+            and value.dtype in _EXPONENT
+            and value.numel() >= _MIN_ELEMENTS
+        ):
+            mask = _EXPONENT[value.dtype][1]
+            return all(int(exp.amax()) != mask for exp in _exponent_blocks(value))
         return bool(torch.isfinite(value).all())
     if isinstance(value, dict):
         return all(finite_tree(v) for v in value.values())
     if isinstance(value, (tuple, list)):
         return all(finite_tree(v) for v in value)
     return not isinstance(value, float) or math.isfinite(value)
+
+
+class AuditedCPUWindow(CompleteCPUWindow):
+    """Same spill and complete-window contract, with bounded CPU finite checks.
+
+    Keep the promoted CompleteCPUWindow source-identical for direct reference.
+    No ownership is released until every gradient and the full window pass.
+    """
+
+    @torch.no_grad()
+    def take(self, expected_spills):
+        self._require_active()
+        require(type(expected_spills) is int and expected_spills > 0, "Positive window length")
+        require(self._spill_count == expected_spills, "Incomplete accumulation window")
+        require(
+            set(self._buffers) == set(self._specs_by_id) == self._seen_parameter_ids,
+            "Missing gradient ownership",
+        )
+        values = {}
+        for spec in self._specs:
+            self._validate_parameter(spec)
+            require(spec.parameter.grad is None, "Unspilled gradient")
+            buffer = self._buffers[id(spec.parameter)]
+            self._validate_buffer(spec, buffer)
+            require(finite_tree(buffer), "Nonfinite accumulation")
+            values[spec.name] = buffer
+        receipt = self.statistics()
+        receipt.update(consumed_parameter_count=len(values), consumer="CPU master plus FP32 bridge")
+        # All device gradients were checked absent. Reset window bookkeeping;
+        # values is now the sole owner of the CPU sums, not the staging bank.
+        self.discard()
+        return values, receipt
 
 
 def _parallel(masters):
