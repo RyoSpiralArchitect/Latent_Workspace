@@ -1,4 +1,4 @@
-"""X2-FT01 admission and receipt replay. This module never starts a job or deletes a file."""
+"""X2-FT02 admission and receipt replay. This module never starts a job or deletes a file."""
 
 from __future__ import annotations
 
@@ -12,18 +12,43 @@ from latent_workspace import execution as ex
 need = ex.require
 exact = ft.common.exact
 ROOT = ft.old.ROOT
-PLAN = "configs/v27/X2_FT_01.json"
-PIN = "25deecdbe6448c3606214426150705b50b99de5037737133bd033ed61c23d29a"
+PLAN = "configs/v27/X2_FT_02.json"
+PIN = "214222996f81ab2339683ca080d43292ea8f589abcdd5d29112734db46f7340a"
 BOOTH = ROOT / "provenance/engineering/v27_booth01_original_20261226"
 PRIOR = ROOT / "provenance/inventory/v27_x2_prior_weights_20261226/DELETED.json"
-TINY = "V27_X2_FT01_TINY_PASS_NOT_7B"
-CHECKED = "V27_X2_FT01_TWO_EXACT_REPLAYS_NOT_TRAINING"
-TRAINED = "V27_X2_FT01_TWO_FULL_UPDATES_32_EACH_NOT_QUALITY"
+TINY = "V27_X2_FT02_TINY_PASS_NOT_7B"
+CHECKED = "V27_X2_FT02_TWO_EXACT_REPLAYS_NOT_TRAINING"
+TRAINED = "V27_X2_FT02_TWO_FULL_UPDATES_32_EACH_NOT_QUALITY"
 
 
 def validate(plan):
     need(ex.digest(ROOT / PLAN) == PIN, "Unmodified execution plan")
     exact(plan, ex.read(ROOT / PLAN), "committed plan")
+    prior = ROOT / "configs/v27/X2_FT_01.json"
+    recovery = plan["recovery"]
+    need(ex.digest(prior) == recovery["prior_plan_sha256"], "Original FT01 recipe")
+    first = ex.read(prior)
+    trial_fields = {
+        "schema",
+        "worktree",
+        "output_root",
+        "qualification_test_files",
+        "qualification_cases",
+    }
+    frozen = {k: v for k, v in first.items() if k not in trial_fields}
+    exact({k: plan[k] for k in frozen}, frozen, "Frozen FT01 numerical and exposure fields")
+    need(
+        set(plan) == set(first) | {"recovery"}
+        and plan["qualification_test_files"]
+        == first["qualification_test_files"] + ["tests/test_v27_x2_host.py"]
+        and plan["qualification_cases"] == first["qualification_cases"] + 19,
+        "Retain entire FT01 suite",
+    )
+    for path, key in (
+        (recovery["protocol"], "protocol_sha256"),
+        (recovery["archive"], "archive_sha256"),
+    ):
+        need(ex.digest(ROOT / path) == recovery[key], "Pinned recovery record")
     deps = plan["prerequisites"]
     for path, field in (
         (BOOTH / "EVIDENCE.json", "booth_evidence_sha256"),
@@ -184,8 +209,13 @@ def check_learner(raw, role, plan, ledger):
         "Exact role, route and positions",
     )
     folder = raw / role
+    if role == "canary_I":
+        ft.host.reference(folder, plan["recovery"]["reference"])
     for i in range(1 + int(replay), stop + 1):
         step = ex.read(folder / f"step{i}.json")
+        ft.host.inspect(
+            folder, i, step["update"], plan["resources"]["host_abort_available_gib"] * ex.GIB
+        )
         meta = ledger[i - 1]
         rows = step["rows"]
         cursor = step["cursors"]
