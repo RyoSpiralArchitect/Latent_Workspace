@@ -37,6 +37,21 @@ def check():
     require(all(int(pid) == os.getpid() for pid in listing), "Foreign CUDA process")
 
 
+def admit_cuda():
+    """Check the GPU lease before creating this process's CUDA context."""
+    require(not torch.cuda.is_initialized(), "Unexpected CUDA context")
+    check()
+    rows = subprocess.check_output(
+        ["nvidia-smi", "--query-gpu=memory.free", "--format=csv,noheader,nounits"], text=True
+    ).splitlines()
+    require(len(rows) == 1 and int(rows[0]) * MIB >= 31 * GIB, "Idle CUDA only")
+    free, total = torch.cuda.mem_get_info()
+    check()
+    require(free >= 4 * GIB + 3 * GIB // 4, "Fixture cap and device floor")
+    torch.cuda.set_per_process_memory_fraction(4 * GIB / total)
+    return dict(before_free_mib=int(rows[0]), context_free_bytes=free)
+
+
 @torch.no_grad()
 def sample(named, masters, mode):
     check()
@@ -92,10 +107,7 @@ def sample(named, masters, mode):
 def main():
     torch.set_num_threads(2)
     torch.set_num_interop_threads(1)
-    check()
-    free, total = torch.cuda.mem_get_info()
-    require(free >= 31 * GIB, "Idle CUDA only")
-    torch.cuda.set_per_process_memory_fraction(4 * GIB / total)
+    admission = admit_cuda()
     sentinel = torch.arange(8, pin_memory=True)
     native = [
         (f"p{i}", torch.nn.Parameter(torch.empty(n << 19, dtype=torch.bfloat16, device="cuda")))
@@ -124,6 +136,7 @@ def main():
                     "process RSS and optimizer scratch"
                 ),
                 torch=torch.__version__,
+                admission=admission,
                 device=torch.cuda.get_device_name(),
                 native_mib=SIZES,
                 cap_bytes=4 * GIB,

@@ -23,17 +23,13 @@ GIB = 1 << 30
 
 
 def main():
-    from measure_cuda import check
+    from measure_cuda import admit_cuda, check
 
     torch.set_num_threads(2)
     torch.set_num_interop_threads(1)
     gpu = os.environ["LTWS_TEST_DEVICE"] == "cuda"
     if gpu:
-        check()
-        free, total = torch.cuda.mem_get_info()
-        if free < 31 * GIB:
-            raise RuntimeError("Idle CUDA only")
-        torch.cuda.set_per_process_memory_fraction(4 * GIB / total)
+        admission = admit_cuda()
     else:
         if os.environ["CUDA_VISIBLE_DEVICES"] != "" or torch.cuda.is_initialized():
             raise RuntimeError("Masked CPU only")
@@ -45,6 +41,7 @@ def main():
     info = dict(
         device="cuda" if gpu else "cpu",
         cuda_initialized=torch.cuda.is_initialized(),
+        admission=admission if gpu else None,
         peak_reserved_bytes=torch.cuda.max_memory_reserved() if gpu else None,
         torch=torch.__version__,
         exit_code=int(code),
