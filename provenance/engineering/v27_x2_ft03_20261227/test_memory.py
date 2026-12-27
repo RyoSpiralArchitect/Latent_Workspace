@@ -12,6 +12,46 @@ sys.path.insert(0, str(HERE))
 import verify_local as replay  # noqa: E402
 
 
+def test_real_header_projection_with_simulated_pool(tmp_path, monkeypatch):
+    """Run the actual callback on metadata, not on allocated 7B gradients."""
+    import projection
+
+    monkeypatch.syspath_prepend(str(replay.ROOT / "tests"))
+    import test_v27_x2_efficiency as fixture
+
+    plan = replay.read(replay.ROOT / replay.gate.PLAN)
+    forecast = projection.predict()
+    assert forecast == replay.read(HERE / "PROJECTION.json")
+    assert forecast["type"] == "PROJECTION_NOT_TELEMETRY"
+    sizes = replay.read(HERE / "HEADER_SIZES.json")["parameter_bytes"]
+    snapshot = fixture.Pool.snapshot
+    floor = plan["resources"]["host_abort_available_gib"] * replay.GIB
+    create = fixture.host.step_boundary
+
+    def boundary(device, output, step, toy_floor, *, group_bytes):
+        assert toy_floor == 400
+        return create(device, output, step, floor, group_bytes=group_bytes)
+
+    def available(pool):
+        return snapshot(pool) | {"available": 112 * replay.GIB}
+
+    monkeypatch.setattr(fixture.Pool, "snapshot", available)
+    monkeypatch.setattr(fixture, "SIZES", sizes)
+    monkeypatch.setattr(fixture, "BUDGET", forecast["group_target"])
+    monkeypatch.setattr(fixture.host, "step_boundary", boundary)
+    result = fixture.run(tmp_path, monkeypatch)
+    stats, files = replay.release_files(tmp_path, 1, result, plan)
+    assert stats["conversion_groups"] == forecast["group_count"] == 14
+    assert len(files) == 15 and set(tmp_path.iterdir()) == files
+    records = {a["group_index"]: a for a in map(replay.read, files) if "group_index" in a}
+    for i, group in enumerate(forecast["groups"]):
+        item = records[i]
+        assert item["bf16_bytes"] == sizes[group["start_inclusive"] : group["end_exclusive"]]
+        for key in ("before", "after"):
+            bank = item[key]["pinned"]["allocated_bytes.current"] - 12  # unrelated live bytes
+            assert bank + group["fp32_bytes"] == group[key + "_drain"]
+
+
 @pytest.mark.parametrize("case", ["ok", "missing", "extra", "wrong-index", "wrong-budget"])
 def test_complete_conversion_inventory(tmp_path, monkeypatch, case):
     """Keep the original grouped-return fixture; scale bytes, not the live policy."""

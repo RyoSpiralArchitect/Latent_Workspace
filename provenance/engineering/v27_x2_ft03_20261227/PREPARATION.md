@@ -54,7 +54,26 @@ launch belongs to the standalone sampling tool.
    They are not a free-generation evaluation or evidence of improved
    general capability.
 
-The separate offline evidence suite passed **38/38** on the Mac.
+## Conversion envelope, not machine memory
+
+[Header sizes](HEADER_SIZES.json) match the three FT01 header hashes.
+The [calculation](projection.py) uses the 291-parameter order from the
+original inline update, also checked against the legacy state hash. A
+counter-only simulation of the actual FT03 hook places **13 intermediate
+drains** and one final drain after the staging release; [all group
+boundaries](PROJECTION.json) agree. One group's final tensor can carry
+its size over the 1 GiB target.
+
+Assuming power-of-two pinned blocks and immediate unused-block return,
+the BF16-to-FP32 conversion band peaks at **27.9072 GiB** versus **42.0015
+GiB** with the last drain only. Including both rounded banks before
+conversion gives **30.0010 GiB**. These figures exclude existing masters,
+other state, optimizer work, snapshots and allocator/system overhead.
+They are not sampled RAM, GPU memory, or evidence that admission will pass.
+
+## Fixture checks
+
+The separate offline evidence suite passed **39/39** on the Mac.
 It covers the exact source inventory and two digest conventions,
 single-unit resource shortfalls, release-group corruption, the historical
 step boundary, and the passive training analysis. The initial toy
