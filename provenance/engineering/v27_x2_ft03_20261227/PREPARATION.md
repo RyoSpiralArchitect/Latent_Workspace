@@ -8,6 +8,15 @@ restore nor a scientific result. Old expression gate **FAIL** · winner
 [Frozen settings](../../../configs/v27/X2_FT_03.json) ·
 [Preflight record](PREFLIGHT.json) · [Storage identity](ORIGINAL_STORAGE.json)
 
+**First prelaunch sample:** [Disk hold](PRELAUNCH.json), not a failed
+training attempt. After relocating one verified inactive tmpfs tree, the
+operator reported 116.52 GiB of available host RAM and 32,110 MiB free
+GPU memory with no compute clients. The persistent disk had **82.50 GiB**
+available against 123.75 GiB required (41.25 GiB short). No phase was
+claimed at this observation. Do not use a compression estimate as a lease.
+All thresholds remain in force. Restore guidance and the storage ledger
+remain private on the operator and the Mac.
+
 Both machines independently selected 1,065 source files at
 `f6e0b5a44167326ba56ab2e1bdad7c8953c5b5b4`. The identical seal has SHA-256
 `9477f3c19143377c7b780c43e4c13b3bb7584dc5d42fc77fc68fbd712ae0d69f`.
