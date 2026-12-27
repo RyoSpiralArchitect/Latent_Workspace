@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Exclusive V27 X2-FT02: seal → tiny CPU and CUDA → real canaries → gated pair.
+"""Exclusive V27 X2-FT03: seal → tiny CPU and CUDA → real canaries → gated pair.
 
 No automatic retry, resume, deletion, evaluation generation, or release. The only
 persisted restore is the same-route replay from each engineering canary.
@@ -33,14 +33,14 @@ import v27_x2_training as ft  # noqa: E402
 from latent_workspace import execution as ex  # noqa: E402
 
 ENTRY = "scripts/run_v27_x2_ft.py"
-OUT = Path("/home/ryospiralarchitect/spiralreality/SpiralReality/latent-v27-x2-ft02-20261226")
+OUT = Path("/home/ryospiralarchitect/spiralreality/SpiralReality/latent-v27-x2-ft03-20261227")
 SOURCE = Path(
-    "/home/ryospiralarchitect/spiralreality/SpiralReality/worktrees/latent-v27-x2-ft02-20261226"
+    "/home/ryospiralarchitect/spiralreality/SpiralReality/worktrees/latent-v27-x2-ft03-20261227"
 )
 LEDGER = Path(
-    "/home/ryospiralarchitect/spiralreality/SpiralReality/worktrees/latent-v27-x2-retention02-20261226"
+    "/home/ryospiralarchitect/spiralreality/SpiralReality/worktrees/latent-v27-x2-retention03-20261227"
 )
-RECORD = "provenance/engineering/v27_x2_ft02_20261226"
+RECORD = "provenance/engineering/v27_x2_ft03_20261227"
 need = ex.require
 
 
@@ -199,7 +199,7 @@ def admission(args, training):
     ex.require(all(not (raw / r).exists() for r in roles), "No role reuse")
     args.output, args.checkpoints = raw, ckpt
     return dict(
-        controller="v27-x2-ft02",
+        controller="v27-x2-ft03",
         roles=list(roles),
         commands=[RUN.role_command(args, r) for r in roles],
         seal=seal,
