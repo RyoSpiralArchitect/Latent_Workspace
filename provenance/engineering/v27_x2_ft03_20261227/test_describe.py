@@ -1,6 +1,7 @@
 """Counterexample tests for the offline readback, not trained-model evidence."""
 
 import copy
+import json
 import sys
 from pathlib import Path
 
@@ -51,6 +52,20 @@ def test_three_denominators_and_alias(data):
     assert pair["rows"]["first"] == dict(n=256, both=128, I_only=128, W_only=0, neither=0)
     assert pair["layouts"]["change_pair"]["I_only"] == 64
     assert pair["windows"]["both_first"]["I_only"] == 32
+
+
+@pytest.mark.parametrize("route", ["inline", "workspace"])
+def test_physical_positions_round_trip_without_weakening_checks(data, route):
+    groups, w, i, c = data
+    result = d.binding(i if route == "inline" else c, groups, w, route)
+    parsed = json.loads(d.ex.canonical(result))
+    assert d.same_costs(parsed, result)
+    for row, task in zip(result["rows"], (r for group in groups for r in group), strict=True):
+        assert row["physical"] == list(d.meter.bank.x1.parse(task)[:2])
+    parsed["rows"][0]["physical"][0] ^= 1
+    assert not d.same_costs(parsed, result)
+    parsed["rows"][0]["physical"][0] = float(result["rows"][0]["physical"][0])
+    assert not d.same_costs(parsed, result)
 
 
 @pytest.mark.parametrize("attack", ["order", "role", "witness", "missing", "route", "copy"])

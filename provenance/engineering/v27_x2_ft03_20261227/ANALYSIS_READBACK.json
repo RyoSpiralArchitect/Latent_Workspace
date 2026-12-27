@@ -1,0 +1,42 @@
+{
+  "scope": "Mac-only supplemental analysis after successful verification of training. No changes to the execution source, data, tolerances or receipts.",
+  "original_reader": {
+    "commit": "3fc68d7c9f19c9092356f8623849962f065a647d",
+    "sha256": "55e166567c79cce7a3efa133d4c0f258bd2cc842bbe07a196c4abd0a50c43f63"
+  },
+  "first_readback": {
+    "exit_code": 1,
+    "traceback": [
+      "Traceback (most recent call last):",
+      "  File \"provenance/engineering/v27_x2_ft03_20261227/describe.py\", line 412, in <module>",
+      "    main()",
+      "    ~~~~^^",
+      "  File \"provenance/engineering/v27_x2_ft03_20261227/describe.py\", line 396, in main",
+      "    need(",
+      "    ~~~~^",
+      "        same_costs(ex.read(table), overview) and same_costs(ex.read_gz(path), cells),",
+      "        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "        \"Offline replay drift\",",
+      "        ^^^^^^^^^^^^^^^^^^^^^^^",
+      "    )",
+      "    ^",
+      "  File \"src/latent_workspace/execution.py\", line 54, in require",
+      "    raise ValueError(message)",
+      "ValueError: Offline replay drift"
+    ],
+    "checks": [
+      "summary True True",
+      "cells False True",
+      "[(('cells/I/rows/[]/physical', 'list', 'tuple'), 256), (('cells/W/rows/[]/physical', 'list', 'tuple'), 256)] 2"
+    ],
+    "finding": "512 physical fields: in-memory tuple versus stored JSON array. Both canonical JSON comparisons were equal."
+  },
+  "correction": "Construct only the physical field as a list at the point of creation. Leave strict type and numerical comparisons unchanged. Read existing files; do not rewrite.",
+  "reader_sha256": "a3d5accc7e7382ffdd3fee25d9107a60a83da9e7672f04304f4c4f392ff6b55b",
+  "unchanged_pre_and_post_sha256": {
+    "PASSIVE.json": "aa20d296eae4ecc5bf943c5e5d44ee7ab41f11d564c46389080210557b2d0f36",
+    "CELLS.json.gz": "898da53c3fe69981df43fd7bce1dea6353120d8b207cceb1dcf85d90373ce486"
+  },
+  "replay": "PASSIVE_REPLAY_MATCH",
+  "terminal_sha256": "8aa2cd1ba8c03ed04e777f430d0057671d8ad962cdc037abd4adfd91b43933ad"
+}

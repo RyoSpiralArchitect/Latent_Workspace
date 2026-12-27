@@ -157,7 +157,8 @@ def enrich(row, rec, task):
         cluster=task["cluster"],
         side=task["side"],
         question_role=("edited" if task["edited"] == task["subject"] else "stable"),
-        physical=meter.bank.x1.parse(task)[:2],
+        # JSON stores these two zero-based line indices as an array.
+        physical=list(meter.bank.x1.parse(task)[:2]),
         lower=row["winner"] == row["target"],
         eos_after_gold=row["teacher_eos"],
         duplicate_match=row["matching_cells"] != "none" and len(row["matching_cells"]) > 1,
