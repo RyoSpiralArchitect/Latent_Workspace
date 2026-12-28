@@ -14,6 +14,7 @@ import v27_x2_witness as meter
 
 from latent_workspace import binding_objective as bo
 from latent_workspace import execution as ex
+from latent_workspace import native_audit as audit
 
 need = ex.require
 common = old.common
@@ -111,7 +112,7 @@ def prepare(core, args, plan, seal, cfg, ctx, objective):
 
 def teacher(core, args, plan, seal):
     from latent_workspace import teacher_targets
-    from latent_workspace.optimizer_state import tree_hash
+    from latent_workspace.native_audit import tree_hash
 
     cfg = recipe(plan)
     ctx = inputs(plan, cfg)
@@ -258,9 +259,7 @@ def restore(graph, config, contract, ctx, core, args, setup, guard, kwargs, orig
     )
     del payload
     gc.collect()
-    common.exact(
-        common.fingerprint(owner), ex.read(folder / f"STATE_{name}.json"), "restored state"
-    )
+    common.exact(audit.fingerprint(owner), ex.read(folder / f"STATE_{name}.json"), "restored state")
     common.exact(
         cursor(owner, ctx, 1), ex.read(folder / f"CURSORS_{name}.json"), "restored histories"
     )
@@ -274,12 +273,12 @@ def restore(graph, config, contract, ctx, core, args, setup, guard, kwargs, orig
 
 def accumulated(owner):
     """Read-only hash at a completed spill, never change the next gradient."""
-    from latent_workspace.optimizer_state import tree_hash
+    from latent_workspace.native_audit import tree_hash
 
     return tree_hash({s.name: owner.window._buffers[id(s.parameter)] for s in owner.window._specs})
 
 
-def update(owner, ctx, guard, output, step, *, checking, host_floor=None):
+def update(owner, ctx, guard, output, step, *, checking, host_floor=None, group_bytes=0):
     """One actual scheduled v4 step. The only additional forward observer is passive."""
     bank = owner.binding
     need(owner.completed_steps == step - 1, "one contiguous window")
@@ -348,11 +347,15 @@ def update(owner, ctx, guard, output, step, *, checking, host_floor=None):
     # The exact same observer replayed offline. A malformed record blocks the update.
     display = meter.window(ctx.groups[i], meta, receipts[n:], bank.route)
     guard(f"step{step}:before_update")
-    callback = None if host_floor is None else host.step_boundary(device, output, step, host_floor)
+    callback = (
+        None
+        if host_floor is None
+        else host.step_boundary(device, output, step, host_floor, group_bytes=group_bytes)
+    )
     result = owner.step(host_boundary=callback)
     if callback is not None:
         need(callback.index == 2, "Both host boundaries")
-        host.inspect(output, step, result, host_floor)
+        host.inspect(output, step, result, host_floor, group_bytes=group_bytes)
     need(
         owner.completed_steps == step
         and any(x["master_changed"] for x in result["changes"])
@@ -362,7 +365,7 @@ def update(owner, ctx, guard, output, step, *, checking, host_floor=None):
     record = dict(
         rows=receipts,
         update=result,
-        state=common.fingerprint(owner),
+        state=audit.fingerprint(owner),
         witness=display,
         cursors=cursor(owner, ctx, step),
     )
@@ -401,7 +404,7 @@ def learner(core, args, plan, seal):
         owner = restore(graph, config, contract, ctx, core, args, setup, guard, kwargs, reference)
     else:
         owner = NativeFullUpdateOwner(graph, config=config, run_contract=contract, **kwargs)
-        initial = common.fingerprint(owner)
+        initial = audit.fingerprint(owner)
         need(
             initial["completed_steps"] == 0 and initial["native"] == old.original_sha256(cfg),
             "new independent original",
@@ -431,6 +434,7 @@ def learner(core, args, plan, seal):
             step,
             checking=checking,
             host_floor=plan["resources"]["host_abort_available_gib"] * ex.GIB,
+            group_bytes=host.conversion_budget(plan),
         )
         seen += len(observed["rows"])
         if role == "canary_I" and step == 1:

@@ -1,0 +1,148 @@
+{
+  "inputs": {
+    "provenance/engineering/v27_x2_efficiency01_20261227/measure_cpu.py": "bddc0f47f3858fe82cf2be08693ea73ea04a9fd29dd5b92fc4fa98dc65622a8b",
+    "scripts/run_native_7b_canary.py": "7371cf85f09d6c8c0d2f5c464d77fee149d8e156c6c134451566ae2bd3cfcc80",
+    "src/latent_workspace/native_audit.py": "fa30f1c0af9a67e1771ed9c45e26b9ca016a2e428d19a07bc7ac58ac36abe339",
+    "src/latent_workspace/optimizer_state.py": "337e2988e3727a53fb43310afa4899f69453c9453fcbb4720e836656553beb1c"
+  },
+  "machine": "x86_64",
+  "native_mib": [
+    32,
+    28,
+    8,
+    2,
+    28,
+    8,
+    2,
+    28,
+    32
+  ],
+  "python": "3.12.14",
+  "results": {
+    "fingerprint": {
+      "exact": "ac9e966e0c228512ecc791d164a8db6850ca99b6c7f621d4411738cd15b3c6f3",
+      "median_seconds": {
+        "candidate": 0.08603529748506844,
+        "reference": 0.2548109579947777
+      },
+      "python_traced_peak_bytes": {
+        "candidate": 53751,
+        "reference": 67110146
+      },
+      "ratio": 2.961702527256334,
+      "seconds": {
+        "candidate": [
+          0.0867000879952684,
+          0.08622773096431047,
+          0.08628196606878191,
+          0.08488139905966818,
+          0.08584286400582641,
+          0.0858214320614934
+        ],
+        "reference": [
+          0.2573021469870582,
+          0.25125814497005194,
+          0.25126729696057737,
+          0.25721410603728145,
+          0.25614711502566934,
+          0.2534748009638861
+        ]
+      }
+    },
+    "finite": {
+      "exact": "3ec9c36d532292318a9ef606c97d964ccbd3e430c2d57058c93d2bb9a053332f",
+      "median_seconds": {
+        "candidate": 0.014274906541686505,
+        "reference": 0.1450936424662359
+      },
+      "python_traced_peak_bytes": {
+        "candidate": 2584,
+        "reference": 584
+      },
+      "ratio": 10.164244651446513,
+      "seconds": {
+        "candidate": [
+          0.01512047799769789,
+          0.013852686039172113,
+          0.014599271002225578,
+          0.013950542081147432,
+          0.015378688112832606,
+          0.01368486590217799
+        ],
+        "reference": [
+          0.14319929899647832,
+          0.1424255280289799,
+          0.14896181097719818,
+          0.14353984699118882,
+          0.1479837540537119,
+          0.146647437941283
+        ]
+      }
+    },
+    "per_master": {
+      "exact": "04d743a4063f1a3e0d1d703374ee7d1617001ee84dae06b8d613595d327e0461",
+      "median_seconds": {
+        "candidate": 0.044473601039499044,
+        "reference": 0.20462758792564273
+      },
+      "python_traced_peak_bytes": {
+        "candidate": 13240,
+        "reference": 67113017
+      },
+      "ratio": 4.6011022976058,
+      "seconds": {
+        "candidate": [
+          0.04375744110438973,
+          0.044313622056506574,
+          0.044633580022491515,
+          0.04410832794383168,
+          0.04844298807438463,
+          0.04646264004986733
+        ],
+        "reference": [
+          0.2050702238921076,
+          0.20418495195917785,
+          0.20102003193460405,
+          0.20876739907544106,
+          0.2068043570034206,
+          0.20338655298110098
+        ]
+      }
+    },
+    "spill": {
+      "exact": "ed4c8b3c062b751217b4690732d1ebf0c4f4eef717b1da25a6ee942bb02acade",
+      "median_seconds": {
+        "candidate": 0.04080750601133332,
+        "reference": 0.07282086956547573
+      },
+      "python_traced_peak_bytes": {
+        "candidate": 1498,
+        "reference": 33555249
+      },
+      "ratio": 1.7844969390006697,
+      "seconds": {
+        "candidate": [
+          0.040920761064626276,
+          0.04173104895744473,
+          0.04169658897444606,
+          0.04069425095804036,
+          0.03974904294591397,
+          0.04005490709096193
+        ],
+        "reference": [
+          0.07260929397307336,
+          0.07388665806502104,
+          0.07316150702536106,
+          0.07271164108533412,
+          0.07212571904528886,
+          0.07293009804561734
+        ]
+      }
+    }
+  },
+  "scope": "paired CPU synthetic reads only; no training or 7B timing",
+  "system": "Linux",
+  "threads": 2,
+  "torch": "2.13.0+cu132",
+  "source": "258491afd535f1b234d159caecb8d19c4fee7c66"
+}
