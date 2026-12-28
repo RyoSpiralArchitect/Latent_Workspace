@@ -106,9 +106,7 @@ def reproduce_o(view, labels, fixed, rows, extra):
     report = one_body(view, labels, rows, extra, fixed)
     pair.reader.ensure(
         report,
-        dict(
-            rows=old["rows"], edit=old["edit"], assignment=old["assignment"], mean=prev["rows"]
-        ),
+        dict(rows=old["rows"], edit=old["edit"], assignment=old["assignment"], mean=prev["rows"]),
         "same arithmetic as O",
     )
     return report
