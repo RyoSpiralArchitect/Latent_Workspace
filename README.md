@@ -21,8 +21,9 @@ dated evidence.
 (27 December 2026). On a random 19M-parameter CUDA fixture, a three-row
 step without per-row debug hashes fell from 368 to 291 ms with identical
 update and state digests. This is not 7B timing or a quality result.
-[FT02](provenance/engineering/v27_x2_ft02_20261226/README.md) stopped at
-host admission. No new 7B role started.
+For [FT02](provenance/engineering/v27_x2_ft02_20261226/README.md), the 7B teacher
+completed. The inline learner stopped at host admission **before model
+load**. No learner update was observed; the terminal count remains null.
 
 **V27 · [X2 teaching-route experiment](docs/v27/X2_FT_01.md)** (26 December 2026).
 The [first attempt](provenance/engineering/v27_x2_ft01_20261226/README.md)
