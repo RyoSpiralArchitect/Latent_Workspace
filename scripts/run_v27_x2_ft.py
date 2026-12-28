@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Exclusive V27 X2-FT01: seal → tiny CPU and CUDA → real canaries → gated pair.
+"""Exclusive V27 X2-FT02: seal → tiny CPU and CUDA → real canaries → gated pair.
 
 No automatic retry, resume, deletion, evaluation generation, or release. The only
 persisted restore is the same-route replay from each engineering canary.
@@ -27,14 +27,14 @@ import v27_x2_training as ft  # noqa: E402
 from latent_workspace import execution as ex  # noqa: E402
 
 ENTRY = "scripts/run_v27_x2_ft.py"
-OUT = Path("/home/ryospiralarchitect/spiralreality/SpiralReality/latent-v27-x2-ft01-20261226")
+OUT = Path("/home/ryospiralarchitect/spiralreality/SpiralReality/latent-v27-x2-ft02-20261226")
 SOURCE = Path(
-    "/home/ryospiralarchitect/spiralreality/SpiralReality/worktrees/latent-v27-x2-ft01-20261226"
+    "/home/ryospiralarchitect/spiralreality/SpiralReality/worktrees/latent-v27-x2-ft02-20261226"
 )
 LEDGER = Path(
-    "/home/ryospiralarchitect/spiralreality/SpiralReality/worktrees/latent-v27-x2-retention-20261226"
+    "/home/ryospiralarchitect/spiralreality/SpiralReality/worktrees/latent-v27-x2-retention02-20261226"
 )
-RECORD = "provenance/engineering/v27_x2_ft01_20261226"
+RECORD = "provenance/engineering/v27_x2_ft02_20261226"
 need = ex.require
 
 
@@ -199,7 +199,7 @@ def phase(args, training):
                 source_check=check,
                 qualification=qualified,
                 checkpoints=str(ckpt),
-                controller="v27-x2-ft01",
+                controller="v27-x2-ft02",
             ),
         )
     roles = ft.TRAIN if training else ft.CHECKS
