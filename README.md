@@ -17,6 +17,14 @@ dated evidence.
 
 ## Reading this repository
 
+**V28 plan · [Where does an edit stop?](docs/v28/EDIT_SCOPE_01.md)**
+(28 December 2026). Can the model reconstruct which answers should
+change for the question at hand? Start with
+[David's two layouts](docs/v28/ORDER_BRIDGE_01.md), test
+[four independent edits of one record](docs/v28/SCOPE_MATRIX_01.md),
+then ask whether [one read improves the next](docs/v28/READER_01.md).
+Design and offline checks only; no new inference or training.
+
 **V27 · [Paired full updates](provenance/engineering/v27_x2_ft03_20261227/README.md)
 and [30,720 Booth replies](provenance/engineering/v27_booth01_pair01_20261228/README.md)**
 (28 December 2026). FT03 completed 32 scientific updates per teaching
@@ -44,7 +52,7 @@ passed small CPU/CUDA qualification and both teacher checks, then
 stopped before the first engineering save on the host memory reserve.
 One check update observed; neither scientific body started.
 
-**[V28 design](docs/v28/SHARED_READOUT_01.md) · [original-only route bounds](provenance/engineering/v28_booth_route_bounds01_20261226/README.md).**
+**[Initial V28 proposal](docs/v28/SHARED_READOUT_01.md) · [original-only route bounds](provenance/engineering/v28_booth_route_bounds01_20261226/README.md).**
 Even hindsight selection per reply solves only 11/128 full Booth
 exchanges. A symmetric first-logit mean recovers 18 double misses but
 loses 101 net starts relative to Workspace. No continuation was generated
