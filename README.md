@@ -17,13 +17,22 @@ dated evidence.
 
 ## Reading this repository
 
+**V27 · [Booth-01: who, which booth, which word?](provenance/engineering/v27_booth01_original_20261226/README.md)**
+(26 December 2026). On the same original Mistral, inline → native
+Workspace improved bare composed answers from 1,349 to 1,631 of 2,048:
+−3 on the first word, +285 on the second. All eight answers around
+an edit were right in 37 → 73 of 256 cases, but both assignments
+survived in just 0 → 8 of 128. Lookup fell 1,024 → 777 of 1,024.
+[Replay and limits](provenance/engineering/v27_booth01_original_20261226/REPLAY.md).
+Original only. No full-FT qualification or release decision.
+
 **V27 · [X2 pre-FT decision and review map](docs/v27/FT_READINESS_01.md)**
 (25 December 2026). A location can be readable without the requested word
 winning the first free decision. The next comparison isolates the route
 of the same 256 teaching rows, not a layer or a punctuation trick.
 The [input-only dossier](provenance/engineering/v27_x2_readiness01_20261225/README.md)
-locks a new control panel and rechecks the real schedule. No Booth answers
-or V27 full updates were acquired; calibration and launch remain on hold.
+locked the panel and rechecked the schedule before any Booth answers.
+The original readout above does not lift the previous hold on full FT.
 
 **V26 development readout (December 2026):** the [matched main BoolQ
 report](provenance/engineering/v26_paired_boolq_20261203/README.md) compares
