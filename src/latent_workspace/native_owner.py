@@ -36,17 +36,15 @@ from . import binding_objective as bo
 from .distillation_objective import SCHEMA as DISTILLATION_SCHEMA
 from .distillation_objective import validate_objective as validate_distillation_objective
 from .distillation_targets import DistillationTargets
+from .native_audit import AuditedCPUWindow, finite_tree, gradients_finite, master_hashes, tree_hash
 from .native_memory import NativeMemoryCausalLM
-from .offload import CompleteCPUWindow
 from .optimizer_state import (
     checkpoint_policy,
-    finite_tree,
     require,
     restore_rng,
     rng_state,
     snapshot,
     tensor_schema,
-    tree_hash,
     validate_optimizer,
     validate_rng,
 )
@@ -272,6 +270,25 @@ def _gradient_l2(grads):
     return float(torch.linalg.vector_norm(torch.stack(norms)))
 
 
+@torch.no_grad()
+def convert_gradients(masters, gradients, *, host_boundary=None):
+    """Take ownership of a validated window; no reordering, clipping or update."""
+    if host_boundary is not None:
+        # Staging is no longer live. The BF16 sums are still owned by
+        # gradients; reserve an entire FP32 gradient set before copying.
+        expansion = sum(m.nbytes for m in masters.values())
+        host_boundary("after_take", expansion)
+    converted = getattr(host_boundary, "converted", None)
+    for name, master in masters.items():
+        source_bytes = gradients[name].nbytes
+        master.grad = gradients.pop(name).float()
+        if converted is not None:
+            converted(source_bytes)
+    require(not gradients, "Unexpected gradients")
+    if host_boundary is not None:
+        host_boundary("after_conversion", 0)
+
+
 class _ProjectedState(dict):
     """Hash one native cast at a time instead of materializing a second 7B model."""
 
@@ -351,7 +368,7 @@ class NativeFullUpdateOwner:
                 else _master_state[name].detach().clone()
             )
             tensor_schema(value, param.shape, torch.float32)
-            require(bool(torch.isfinite(value).all()), "Nonfinite master")
+            require(finite_tree(value), "Nonfinite master")
             self.masters[name] = nn.Parameter(value)
         self.optimizer = native_optimizer(self.masters.values(), config)
         self._optimizer_policy = self._get_optimizer_policy()
@@ -484,7 +501,7 @@ class NativeFullUpdateOwner:
         elif self._has_preservation:
             self._preservation_plan = tuple(self.preservation.window(rows))
         self.plan, self.cursor = tuple((k, n) for k, n in rows), 0
-        self.window = CompleteCPUWindow(self.named, merge_device="cpu")
+        self.window = AuditedCPUWindow(self.named, merge_device="cpu")
 
     def _poison(self):
         if self.window is not None:
@@ -530,9 +547,7 @@ class NativeFullUpdateOwner:
                 )
             loss.backward()
             require(
-                all(
-                    p.grad is not None and bool(torch.isfinite(p.grad).all()) for _, p in self.named
-                ),
+                gradients_finite(self.named),
                 "Missing/nonfinite physical gradient",
             )
             transfer = self.window.spill()
@@ -602,7 +617,7 @@ class NativeFullUpdateOwner:
                 loss = loss + scaled_kl
         loss.backward()
         require(
-            all(p.grad is not None and bool(torch.isfinite(p.grad).all()) for _, p in self.named),
+            gradients_finite(self.named),
             "Missing/nonfinite physical gradient",
         )
         native_grad_l2 = _gradient_l2(p.grad for _, p in self.named)
@@ -635,7 +650,9 @@ class NativeFullUpdateOwner:
     def step(self, *, host_boundary=None):
         """Consume one window, optionally observing two host ownership boundaries.
 
-        The callback sees only a phase and a byte count, never live tensors.
+        The callback sees only phases and byte counts, never live tensors.
+        Its optional converted(nbytes) hook runs after dropping the source,
+        in the same parameter order. No call can precede a successful take.
         It must not mutate numerics or RNG. A failed boundary poisons the owner
         before the optimizer can run. Default execution is unchanged.
         """
@@ -643,38 +660,30 @@ class NativeFullUpdateOwner:
         require(self.window is not None and self.cursor == len(self.plan), "Incomplete window")
         try:
             gradients, transfer = self.window.take(len(self.plan))
-            if host_boundary is not None:
-                # Staging is no longer live. The BF16 sums are still owned by
-                # gradients; reserve an entire FP32 gradient set before copying.
-                expansion = sum(m.numel() * m.element_size() for m in self.masters.values())
-                host_boundary("after_take", expansion)
-            for name, master in self.masters.items():
-                master.grad = gradients.pop(name).float()
-            require(not gradients, "Unexpected gradients")
-            if host_boundary is not None:
-                host_boundary("after_conversion", 0)
+            convert_gradients(self.masters, gradients, host_boundary=host_boundary)
             norm = torch.nn.utils.clip_grad_norm_(
                 list(self.masters.values()), self.config.max_grad_norm, error_if_nonfinite=True
             )
-            before = {n: tree_hash(p) for n, p in self.masters.items()}
+            before = master_hashes(self.masters)
             self.optimizer.step()
             self.optimizer.zero_grad(set_to_none=True)
             require(
                 finite_tree(self.masters) and finite_tree(self.optimizer.state_dict()),
                 "Nonfinite optimizer result",
             )
+            after = master_hashes(self.masters)
             changes = []
             for name, native in self.named:
                 master = self.masters[name]
                 cast = master.detach().to(native.dtype)
-                require(bool(torch.isfinite(cast).all()), "Nonfinite native cast")
+                require(finite_tree(cast), "Nonfinite native cast")
                 changed = int((native.detach().cpu() != cast).count_nonzero())
                 native.copy_(cast, non_blocking=False)
                 require(torch.equal(native.detach().cpu(), cast), "Native cast/copy mismatch")
                 changes.append(
                     dict(
                         name=name,
-                        master_changed=tree_hash(master) != before[name],
+                        master_changed=after[name] != before[name],
                         native_changed_elements=changed,
                     )
                 )
