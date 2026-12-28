@@ -1,6 +1,8 @@
 """Counterexample tests for the offline readback, not trained-model evidence."""
 
 import copy
+import os
+import subprocess
 import sys
 from pathlib import Path
 
@@ -10,6 +12,18 @@ HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE.parents[2] / "tests")]
 import describe as d  # noqa: E402
 import test_v27_x2_witness as fake  # noqa: E402
+
+
+def test_standalone_help_without_pythonpath(tmp_path):
+    result = subprocess.run(
+        [sys.executable, "-I", "-B", str(HERE / "describe.py"), "--help"],
+        cwd=tmp_path,
+        env={**os.environ, "CUDA_VISIBLE_DEVICES": ""},
+        capture_output=True,
+        check=True,
+        text=True,
+    )
+    assert "usage:" in result.stdout and "--write" in result.stdout
 
 
 @pytest.fixture(scope="module")
