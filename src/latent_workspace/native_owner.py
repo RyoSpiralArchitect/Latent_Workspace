@@ -632,14 +632,27 @@ class NativeFullUpdateOwner:
         )
 
     @torch.no_grad()
-    def step(self):
+    def step(self, *, host_boundary=None):
+        """Consume one window, optionally observing two host ownership boundaries.
+
+        The callback sees only a phase and a byte count, never live tensors.
+        It must not mutate numerics or RNG. A failed boundary poisons the owner
+        before the optimizer can run. Default execution is unchanged.
+        """
         self._validate()
         require(self.window is not None and self.cursor == len(self.plan), "Incomplete window")
         try:
             gradients, transfer = self.window.take(len(self.plan))
+            if host_boundary is not None:
+                # Staging is no longer live. The BF16 sums are still owned by
+                # gradients; reserve an entire FP32 gradient set before copying.
+                expansion = sum(m.numel() * m.element_size() for m in self.masters.values())
+                host_boundary("after_take", expansion)
             for name, master in self.masters.items():
                 master.grad = gradients.pop(name).float()
             require(not gradients, "Unexpected gradients")
+            if host_boundary is not None:
+                host_boundary("after_conversion", 0)
             norm = torch.nn.utils.clip_grad_norm_(
                 list(self.masters.values()), self.config.max_grad_norm, error_if_nonfinite=True
             )

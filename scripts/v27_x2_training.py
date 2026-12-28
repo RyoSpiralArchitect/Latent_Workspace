@@ -9,6 +9,7 @@ from types import SimpleNamespace
 
 import run_v26_phase_b as old
 import v27_ft_bridge as bridge
+import v27_x2_host as host
 import v27_x2_witness as meter
 
 from latent_workspace import binding_objective as bo
@@ -19,7 +20,7 @@ common = old.common
 CHECKS = ("teacher", "canary_I", "replay_I", "canary_W", "replay_W")
 TRAIN = ("arm_I", "arm_W")
 ROLES = CHECKS + TRAIN
-STATUS = {r: f"X2_FT01_{r.upper()}_COMPLETE" for r in ROLES}
+STATUS = {r: f"X2_FT02_{r.upper()}_COMPLETE" for r in ROLES}
 UPDATES = dict(zip(ROLES, (0, 2, 1, 2, 1, 32, 32), strict=True))
 NAMES = {
     r: f"{r}_step{1 if r.startswith('canary') else 32}.pt"
@@ -278,7 +279,7 @@ def accumulated(owner):
     return tree_hash({s.name: owner.window._buffers[id(s.parameter)] for s in owner.window._specs})
 
 
-def update(owner, ctx, guard, output, step, *, checking):
+def update(owner, ctx, guard, output, step, *, checking, host_floor=None):
     """One actual scheduled v4 step. The only additional forward observer is passive."""
     bank = owner.binding
     need(owner.completed_steps == step - 1, "one contiguous window")
@@ -347,7 +348,11 @@ def update(owner, ctx, guard, output, step, *, checking):
     # The exact same observer replayed offline. A malformed record blocks the update.
     display = meter.window(ctx.groups[i], meta, receipts[n:], bank.route)
     guard(f"step{step}:before_update")
-    result = owner.step()
+    callback = None if host_floor is None else host.step_boundary(device, output, step, host_floor)
+    result = owner.step(host_boundary=callback)
+    if callback is not None:
+        need(callback.index == 2, "Both host boundaries")
+        host.inspect(output, step, result, host_floor)
     need(
         owner.completed_steps == step
         and any(x["master_changed"] for x in result["changes"])
@@ -418,8 +423,18 @@ def learner(core, args, plan, seal):
     seen = 0
     for step in range(2 if replay else 1, stop + 1):
         print(f"{role}: {route} update {step}/{stop}", flush=True)
-        observed = update(owner, ctx, guard, out, step, checking=checking)
+        observed = update(
+            owner,
+            ctx,
+            guard,
+            out,
+            step,
+            checking=checking,
+            host_floor=plan["resources"]["host_abort_available_gib"] * ex.GIB,
+        )
         seen += len(observed["rows"])
+        if role == "canary_I" and step == 1:
+            host.reference(out, plan["recovery"]["reference"])
         if replay:
             common.exact(
                 observed, ex.read(out.parent / reference / "step2.json"), "fresh process v4"

@@ -19,11 +19,11 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 EXPECTED = Path(
-    "/home/ryospiralarchitect/spiralreality/SpiralReality/worktrees/latent-v27-x2-ft01-20261226"
+    "/home/ryospiralarchitect/spiralreality/SpiralReality/worktrees/latent-v27-x2-ft02-20261226"
 )
-OUT = Path("/home/ryospiralarchitect/spiralreality/SpiralReality/latent-v27-x2-ft01-20261226")
+OUT = Path("/home/ryospiralarchitect/spiralreality/SpiralReality/latent-v27-x2-ft02-20261226")
 OP = Path(
-    "/home/ryospiralarchitect/spiralreality/SpiralReality/latent-v27-x2-ft01-20261226-operator"
+    "/home/ryospiralarchitect/spiralreality/SpiralReality/latent-v27-x2-ft02-20261226-operator"
 )
 SEAL = OUT / "SEAL.json"
 PYTHON = (
