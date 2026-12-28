@@ -16,7 +16,7 @@ from pathlib import Path
 from statistics import fmean
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE))
+sys.path[:0] = [str(HERE), str(HERE.parents[2] / "scripts"), str(HERE.parents[2] / "src")]
 import v27_x2_position_pairs as position  # noqa: E402
 import v27_x2_witness as meter  # noqa: E402
 import verify_local as replay  # noqa: E402
