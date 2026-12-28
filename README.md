@@ -17,12 +17,25 @@ dated evidence.
 
 ## Reading this repository
 
+**V27 · [Paired full updates](provenance/engineering/v27_x2_ft03_20261227/README.md)
+and [30,720 Booth replies](provenance/engineering/v27_booth01_pair01_20261228/README.md)**
+(28 December 2026). FT03 completed 32 scientific updates per teaching
+route. Requiring eight bare answers around an edit, inline-trained →
+Workspace-trained scored **106 → 116 / 256** reading through Workspace
+but **76 → 65 / 256** reading inline. With both assignments required,
+Workspace readout reached only 18/128. No general winner.
+[Which answers improved?](provenance/engineering/v27_booth01_stability01_20261228/README.md)
+Ten of eleven Workspace gains repaired answers that should *not* change;
+five only needed the right stop.
+[Order-sensitive examples](provenance/engineering/v27_booth01_pair01_20261228/ORDER.md)
+and [attempts and replay versions](docs/v27/RESULTS_01.md).
+
 **V27 · [Full-update memory and speed](provenance/engineering/v27_x2_efficiency01_20261227/README.md)**
 (27 December 2026). On a random 19M-parameter CUDA fixture, a three-row
 step without per-row debug hashes fell from 368 to 291 ms with identical
 update and state digests. This is not 7B timing or a quality result.
 [FT02](provenance/engineering/v27_x2_ft02_20261226/README.md) stopped at
-host admission. No new 7B role started.
+host admission. No new 7B role started in that attempt.
 
 **V27 · [X2 teaching-route experiment](docs/v27/X2_FT_01.md)** (26 December 2026).
 The [first attempt](provenance/engineering/v27_x2_ft01_20261226/README.md)
