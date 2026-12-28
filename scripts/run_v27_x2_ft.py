@@ -7,7 +7,6 @@ persisted restore is the same-route replay from each engineering canary.
 
 from __future__ import annotations
 
-import argparse
 import os
 import subprocess
 import sys
@@ -21,6 +20,13 @@ sys.path[:0] = [str(ROOT / "src"), str(ROOT / "scripts")]
 from qualification_isolation import isolate_cli_before_imports  # noqa: E402
 
 isolate_cli_before_imports()
+if __name__ == "__main__" and sys.argv[1:2] in (["dispatch-checks"], ["dispatch-training"]):
+    from v27_x2_supervisor import supervise
+
+    os.environ["CUBLAS_WORKSPACE_CONFIG"] = ":4096:8"
+    os.environ["LTWS_CPU_SDPA_BACKEND"] = "math"
+    raise SystemExit(supervise(sys.argv[1:]))
+
 import v27_x2_gate as audit  # noqa: E402
 import v27_x2_training as ft  # noqa: E402
 
@@ -172,8 +178,9 @@ RUN = Run(
 BODIES = dict.fromkeys(ft.ROLES, authorized)
 
 
-def phase(args, training):
-    source, core, seal, check, plan = RUN.preflight(args)
+def admission(args, training):
+    """Read-only validation in a short-lived CPU-masked process."""
+    _, _, seal, check, plan = RUN.preflight(args)
     qualified = RUN.qualification(args.qualification, seal, plan)
     raw, ckpt = args.output.resolve(), args.checkpoints.resolve()
     ex.require(
@@ -188,63 +195,61 @@ def phase(args, training):
     else:
         retirement = None
         ex.require(not raw.exists() and not ckpt.exists(), "Fresh trial only")
-        raw.mkdir(parents=True, exist_ok=False)
-        ckpt.mkdir(parents=True, exist_ok=False)
-        ex.write_new(
-            raw / "STARTED.json",
-            dict(
-                seal=seal,
-                plan=plan,
-                pid=os.getpid(),
-                source_check=check,
-                qualification=qualified,
-                checkpoints=str(ckpt),
-                controller="v27-x2-ft02",
-            ),
-        )
     roles = ft.TRAIN if training else ft.CHECKS
     ex.require(all(not (raw / r).exists() for r in roles), "No role reuse")
-    phase_dir.mkdir(exist_ok=False)
-    ex.write_new(
-        phase_dir / "STARTED.json",
-        dict(seal=seal, plan=plan, roles=list(roles), pid=os.getpid(), retirement=retirement),
-    )
     args.output, args.checkpoints = raw, ckpt
-    began = time.monotonic()
-    result = dict(status=ex.INCOMPLETE, completed_roles=[], **ex.CEILING)
-    result["native_weight_updates"] = None
+    return dict(
+        controller="v27-x2-ft02",
+        roles=list(roles),
+        commands=[RUN.role_command(args, r) for r in roles],
+        seal=seal,
+        check=check,
+        plan=plan,
+        qualified=qualified,
+        retirement=retirement,
+        initial=ex.CEILING
+        | dict(
+            status=ex.INCOMPLETE, completed_roles=[], role_manifests={}, native_weight_updates=None
+        ),
+    )
+
+
+def finish_phase(args, training, context, result, began):
+    raw, ckpt = args.output, args.checkpoints
+    phase_dir = raw.parent / ("training" if training else "checks")
+    roles = ft.TRAIN if training else ft.CHECKS
     try:
-        result["role_manifests"] = {}
-        for role in roles:
-            command = RUN.role_command(args, role)
-            with (raw / f"{role}.log").open("x") as log:
-                child = subprocess.Popen(command, cwd=ROOT, stdout=log, stderr=subprocess.STDOUT)
-                ex.write_new(raw / f"DISPATCH_{role}.json", dict(pid=child.pid, command=command))
-                code = child.wait()
-            ex.require(code == 0, f"{role} exited {code}; stop without retry")
-            result["role_manifests"][role] = audit.role_receipt(raw, role, seal, plan)
-            result["completed_roles"].append(role)
-        for r in roles:
-            need(result["role_manifests"][r] == ex.manifest(raw / r), "Immutable receipts")
-            if r in ft.NAMES:
-                ft.state_file(SimpleNamespace(checkpoints=ckpt), raw / r, r)
-        need(
-            {f.name for f in ckpt.iterdir()} == {ft.NAMES[r] for r in roles if r in ft.NAMES},
-            "Exact checkpoint set",
-        )
-        result["summary"] = (
-            audit.summary(raw, plan) if training else audit.checks_summary(raw, plan)
-        )
-        source.verify(ROOT, seal, ENTRY)
-        ex.require(
-            core.identity() == seal
-            and RUN.qualification(args.qualification, seal, plan) == qualified,
-            "Source/qualification unchanged",
-        )
-        result.update(
-            native_weight_updates=sum(ft.UPDATES[r] for r in roles),
-            status=audit.TRAINED if training else audit.CHECKED,
-        )
+        if "error" not in result:
+            source, core, seal, check, plan = RUN.preflight(args)
+            qualified = context["qualified"]
+            need(
+                seal == context["seal"]
+                and plan == context["plan"]
+                and check == context["check"]
+                and list(roles) == result["completed_roles"] == context["roles"],
+                "Immutable admission and full role order",
+            )
+            for r in roles:
+                need(result["role_manifests"][r] == ex.manifest(raw / r), "Immutable receipts")
+                if r in ft.NAMES:
+                    ft.state_file(SimpleNamespace(checkpoints=ckpt), raw / r, r)
+            need(
+                {f.name for f in ckpt.iterdir()} == {ft.NAMES[r] for r in roles if r in ft.NAMES},
+                "Exact checkpoint set",
+            )
+            result["summary"] = (
+                audit.summary(raw, plan) if training else audit.checks_summary(raw, plan)
+            )
+            source.verify(ROOT, seal, ENTRY)
+            ex.require(
+                core.identity() == seal
+                and RUN.qualification(args.qualification, seal, plan) == qualified,
+                "Source/qualification unchanged",
+            )
+            result.update(
+                native_weight_updates=sum(ft.UPDATES[r] for r in roles),
+                status=audit.TRAINED if training else audit.CHECKED,
+            )
     except BaseException as exc:
         result.update(error=f"{type(exc).__name__}: {exc}", traceback=traceback.format_exc())
     result["elapsed_seconds"] = time.monotonic() - began
@@ -267,13 +272,7 @@ def phase(args, training):
 
 def main(argv=None):
     argv = sys.argv[1:] if argv is None else argv
-    if argv and argv[0] in ("dispatch-checks", "dispatch-training"):
-        parser = argparse.ArgumentParser()
-        parser.add_argument("command", choices=("dispatch-checks", "dispatch-training"))
-        for field in ("seal", "output", "checkpoints", "qualification"):
-            parser.add_argument(f"--{field}", type=Path, required=True)
-        args = parser.parse_args(argv)
-        return phase(args, args.command == "dispatch-training")
+    ex.require(not argv or not argv[0].startswith("dispatch-"), "Use the sealed cold entry point")
     ex.require(
         argv and argv[0] in ("prepare-seal", "qualify", "run-role"),
         "Use the gated dispatch-checks and dispatch-training",
