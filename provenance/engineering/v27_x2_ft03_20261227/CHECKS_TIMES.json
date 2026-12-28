@@ -1,0 +1,189 @@
+{
+  "boundary": "Descriptive wall time only. Neither an admission gate nor a causal estimate.",
+  "reference": {
+    "FT01": {
+      "n": 69,
+      "rows_s": 188.64130292530172,
+      "legacy_s": 167.9511268142378,
+      "x_s": 20.69017611106392,
+      "hash_interval_s": 506.95511065237224,
+      "update_s": 104.89875874400605,
+      "timed_s": 800.49517232168,
+      "excluding_hash_interval_s": 293.54006166930776
+    },
+    "FT03": {
+      "n": 69,
+      "rows_s": 187.75279337191023,
+      "legacy_s": 167.06509145209566,
+      "x_s": 20.68770191981457,
+      "hash_interval_s": 222.49199010129087,
+      "update_s": 62.62960418895818,
+      "timed_s": 472.8743876621593,
+      "excluding_hash_interval_s": 250.3823975608684
+    },
+    "FT03_minus_FT01_s": {
+      "timed_s": -327.6207846595207,
+      "rows_s": -0.8885095533914864,
+      "hash_interval_s": -284.4631205510814,
+      "update_s": -42.26915455504786,
+      "excluding_hash_interval_s": -43.15766410843935
+    }
+  },
+  "notes": [
+    "Identical first inline step bytes. RAM, cache and load can differ.",
+    "Row time includes spill and bookkeeping, excluding the hash interval.",
+    "Only checks hash each gradient. In science this interval times the clock calls.",
+    "Update includes state fingerprinting. Checkpoint IO is outside these timers.",
+    "Return time is part of update. Snapshot samples are separate journal reads."
+  ],
+  "checks": {
+    "canary_I": {
+      "updates": 2,
+      "row_count": 143,
+      "timers": {
+        "rows_s": 388.7251993304817,
+        "legacy_s": 347.29179540870246,
+        "x_s": 41.433403921779245,
+        "hash_interval_s": 460.91957449761685,
+        "update_s": 124.30222937697545,
+        "timed_s": 973.947003205074,
+        "excluding_hash_interval_s": 513.0274287074571
+      },
+      "measured_elapsed_s": 1140.4450213880045,
+      "outside_timers_s": 166.49801818293054,
+      "return_s_inside_update": 3.064406292862259,
+      "snapshot_separate_journal_gib": {
+        "checkpoint_write": 87.46028900146484,
+        "payload_hash": 88.50626754760742
+      },
+      "windows": [
+        {
+          "n": 69,
+          "rows_s": 187.75279337191023,
+          "legacy_s": 167.06509145209566,
+          "x_s": 20.68770191981457,
+          "hash_interval_s": 222.49199010129087,
+          "update_s": 62.62960418895818,
+          "timed_s": 472.8743876621593,
+          "excluding_hash_interval_s": 250.3823975608684
+        },
+        {
+          "n": 74,
+          "rows_s": 200.97240595857147,
+          "legacy_s": 180.2267039566068,
+          "x_s": 20.745702001964673,
+          "hash_interval_s": 238.42758439632598,
+          "update_s": 61.672625188017264,
+          "timed_s": 501.0726155429147,
+          "excluding_hash_interval_s": 262.64503114658874
+        }
+      ]
+    },
+    "replay_I": {
+      "updates": 1,
+      "row_count": 74,
+      "timers": {
+        "rows_s": 201.32700982189272,
+        "legacy_s": 180.66132865299005,
+        "x_s": 20.665681168902665,
+        "hash_interval_s": 237.73535207810346,
+        "update_s": 71.79599207104184,
+        "timed_s": 510.858353971038,
+        "excluding_hash_interval_s": 273.12300189293455
+      },
+      "measured_elapsed_s": 660.4225785940653,
+      "outside_timers_s": 149.56422462302726,
+      "return_s_inside_update": 1.630958540015854,
+      "snapshot_separate_journal_gib": {
+        "checkpoint_read": 117.83986282348633,
+        "payload_hash": 89.04589462280273
+      },
+      "windows": [
+        {
+          "n": 74,
+          "rows_s": 201.32700982189272,
+          "legacy_s": 180.66132865299005,
+          "x_s": 20.665681168902665,
+          "hash_interval_s": 237.73535207810346,
+          "update_s": 71.79599207104184,
+          "timed_s": 510.858353971038,
+          "excluding_hash_interval_s": 273.12300189293455
+        }
+      ]
+    },
+    "canary_W": {
+      "updates": 2,
+      "row_count": 143,
+      "timers": {
+        "rows_s": 389.9348615476629,
+        "legacy_s": 348.4352394740563,
+        "x_s": 41.49962207360659,
+        "hash_interval_s": 461.8127058505779,
+        "update_s": 123.53009935899172,
+        "timed_s": 975.2776667572325,
+        "excluding_hash_interval_s": 513.4649609066546
+      },
+      "measured_elapsed_s": 1144.8246862899978,
+      "outside_timers_s": 169.54701953276526,
+      "return_s_inside_update": 2.9182436153059825,
+      "snapshot_separate_journal_gib": {
+        "checkpoint_write": 88.33475112915039,
+        "payload_hash": 88.9982795715332
+      },
+      "windows": [
+        {
+          "n": 69,
+          "rows_s": 189.50447890162468,
+          "legacy_s": 168.79175220429897,
+          "x_s": 20.712726697325706,
+          "hash_interval_s": 222.82999815768562,
+          "update_s": 61.98699884896632,
+          "timed_s": 474.3214759082766,
+          "excluding_hash_interval_s": 251.491477750591
+        },
+        {
+          "n": 74,
+          "rows_s": 200.4303826460382,
+          "legacy_s": 179.64348726975732,
+          "x_s": 20.78689537628088,
+          "hash_interval_s": 238.9827076928923,
+          "update_s": 61.5431005100254,
+          "timed_s": 500.9561908489559,
+          "excluding_hash_interval_s": 261.9734831560636
+        }
+      ]
+    },
+    "replay_W": {
+      "updates": 1,
+      "row_count": 74,
+      "timers": {
+        "rows_s": 201.52788910258096,
+        "legacy_s": 180.48646440461744,
+        "x_s": 21.04142469796352,
+        "hash_interval_s": 238.01647356618196,
+        "update_s": 67.56404869200196,
+        "timed_s": 507.1084113607649,
+        "excluding_hash_interval_s": 269.0919377945829
+      },
+      "measured_elapsed_s": 649.2077741470421,
+      "outside_timers_s": 142.0993627862772,
+      "return_s_inside_update": 1.5493478109128773,
+      "snapshot_separate_journal_gib": {
+        "checkpoint_read": 117.93975067138672,
+        "payload_hash": 89.85330200195312
+      },
+      "windows": [
+        {
+          "n": 74,
+          "rows_s": 201.52788910258096,
+          "legacy_s": 180.48646440461744,
+          "x_s": 21.04142469796352,
+          "hash_interval_s": 238.01647356618196,
+          "update_s": 67.56404869200196,
+          "timed_s": 507.1084113607649,
+          "excluding_hash_interval_s": 269.0919377945829
+        }
+      ]
+    }
+  }
+}

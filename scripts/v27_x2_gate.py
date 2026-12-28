@@ -1,4 +1,4 @@
-"""X2-FT02 admission and receipt replay. This module never starts a job or deletes a file."""
+"""X2-FT03 admission and receipt replay. This module never starts a job or deletes a file."""
 
 from __future__ import annotations
 
@@ -12,13 +12,13 @@ from latent_workspace import execution as ex
 need = ex.require
 exact = ft.common.exact
 ROOT = ft.old.ROOT
-PLAN = "configs/v27/X2_FT_02.json"
-PIN = "214222996f81ab2339683ca080d43292ea8f589abcdd5d29112734db46f7340a"
+PLAN = "configs/v27/X2_FT_03.json"
+PIN = "204e8659881e5b4bb7b6951da1f5cf29fbc3c461be9657c737d310f7c4adb30a"
 BOOTH = ROOT / "provenance/engineering/v27_booth01_original_20261226"
 PRIOR = ROOT / "provenance/inventory/v27_x2_prior_weights_20261226/DELETED.json"
-TINY = "V27_X2_FT02_TINY_PASS_NOT_7B"
-CHECKED = "V27_X2_FT02_TWO_EXACT_REPLAYS_NOT_TRAINING"
-TRAINED = "V27_X2_FT02_TWO_FULL_UPDATES_32_EACH_NOT_QUALITY"
+TINY = "V27_X2_FT03_TINY_PASS_NOT_7B"
+CHECKED = "V27_X2_FT03_TWO_EXACT_REPLAYS_NOT_TRAINING"
+TRAINED = "V27_X2_FT03_TWO_FULL_UPDATES_32_EACH_NOT_QUALITY"
 
 
 def validate(plan):
@@ -37,12 +37,40 @@ def validate(plan):
     }
     frozen = {k: v for k, v in first.items() if k not in trial_fields}
     exact({k: plan[k] for k in frozen}, frozen, "Frozen FT01 numerical and exposure fields")
+    for name in ("ft02_plan", "ft02_archive", "ft02_result", "ft03_protocol"):
+        path = ROOT / recovery[name]
+        need(not path.is_symlink() and ex.digest(path) == recovery[name + "_sha256"], name)
+    second = ex.read(ROOT / recovery["ft02_plan"])
+    exact(
+        {k: recovery[k] for k in second["recovery"]},
+        second["recovery"],
+        "Preserve FT02 recovery pins",
+    )
+    exact(
+        {k: v for k, v in plan.items() if k not in trial_fields and k != "recovery"},
+        {k: v for k, v in second.items() if k not in trial_fields and k != "recovery"},
+        "Preserve FT02 scientific fields",
+    )
+    need(
+        plan["schema"] == "ltws-v27-x2-ft-03"
+        and ft.host.conversion_budget(plan) == 1 << 30
+        and all(plan[k] not in (first[k], second[k]) for k in ("output_root", "worktree")),
+        "Independent FT03 with explicit 1 GiB conversion budget",
+    )
     need(
         set(plan) == set(first) | {"recovery"}
-        and plan["qualification_test_files"]
+        and second["qualification_test_files"]
         == first["qualification_test_files"] + ["tests/test_v27_x2_host.py"]
-        and plan["qualification_cases"] == first["qualification_cases"] + 19,
-        "Retain entire FT01 suite",
+        and second["qualification_cases"] == first["qualification_cases"] + 19
+        and plan["qualification_test_files"]
+        == second["qualification_test_files"]
+        + [
+            "tests/test_v27_host_imports.py",
+            "tests/test_native_audit.py",
+            "tests/test_v27_x2_efficiency.py",
+        ]
+        and plan["qualification_cases"] == second["qualification_cases"] + 55,
+        "Retain FT01 and FT02 suites and include all controller and conversion cases",
     )
     for path, key in (
         (recovery["protocol"], "protocol_sha256"),
