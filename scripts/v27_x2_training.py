@@ -21,7 +21,7 @@ common = old.common
 CHECKS = ("teacher", "canary_I", "replay_I", "canary_W", "replay_W")
 TRAIN = ("arm_I", "arm_W")
 ROLES = CHECKS + TRAIN
-STATUS = {r: f"X2_FT02_{r.upper()}_COMPLETE" for r in ROLES}
+STATUS = {r: f"X2_FT03_{r.upper()}_COMPLETE" for r in ROLES}
 UPDATES = dict(zip(ROLES, (0, 2, 1, 2, 1, 32, 32), strict=True))
 NAMES = {
     r: f"{r}_step{1 if r.startswith('canary') else 32}.pt"
